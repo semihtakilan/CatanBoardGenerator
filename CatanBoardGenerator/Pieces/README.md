@@ -1,0 +1,56 @@
+# Tahta parçalarının görselleri
+
+Uygulama tahtayı iki görünümde çizer. Her görünümün görselleri bu klasördedir;
+dosyayı aynı adla değiştirmek, uygulamadaki parçayı değiştirmek için yeterlidir.
+
+## 3D set — bizim baskı setimiz
+
+Bu görseller, setin baskı dosyalarından (`Catan_baski_paketi` içindeki 3MF plakaları)
+bilgisayarda üretildi: her parça kendi modeli ve kendi filament rengiyle, masaya
+70° yukarıdan bakılarak çizildi.
+
+| Dosya | Ne |
+| --- | --- |
+| `set3d_tile_<arazi>_<n>.png` | Çerçevesinin içinde bir karo. Her tasarım ayrı dosya: orman 1–6, tepe 1–5, tarla 1–6, mera 1–6, dağ 1–5, çöl 1–2. 420 × 550 piksel; görselin ortası çerçevenin masadaki ortasıdır. |
+| `set3d_token_<sayı>.png` | Sayı pulu, tam üstten. 2–12 (7 yok). |
+| `set3d_port_<tür>_d<0–5>.png` | Liman parçası, geniş kenarı altı yönden birine bakacak şekilde. `d0`: kara sağda; sonra saat yönünün tersine altıda bir tur. |
+
+Arazi adları: `forest` (orman), `hills` (tepe), `fields` (tarla), `pasture` (mera),
+`mountains` (dağ), `desert` (çöl). Liman türleri: `any` (3:1) ve beş kaynak.
+
+Tasarımların sırası (`<n>`), uygulamada kurulum adımında gösterilen adla aynıdır:
+
+- Orman: Oduncu kampı, Kadim ağaç, Haydut kampı, Druid çemberi, Ağaç köyü, Karanlık çamlık
+- Tepe: Kızıl kanyon, Kaya kemeri, Peri bacaları, Tuğla harmanı, Kızıl uçurum
+- Tarla: Yel değirmeni, Hasat günü, Harman yeri, Beylik kulesi, Güvercinlik, Ulu meşe
+- Mera: Yumuşak tepeler, Taş duvarlar, Koç kayası, Sürü yolu, Yalnız meşe, Çoban
+- Dağ: İkiz kuleler, Maden ocağı, Dağ kapısı, Ejder ini, Bin iğne
+- Çöl: Kumul denizi, Kervan
+
+## Klasik — düz karton tahta
+
+`classic_tile_<arazi>.png`: krem kenarlıklı, boyama tarzında karolar (600 × 693 piksel).
+Bunlar bu uygulama için çizilmiş özgün resimlerdir; kutu oyununun kendi çizimleri değildir.
+Hepsi projenin kökündeki `Tools/classic_tiles.py` ile üretilir; betik hiçbir fotoğraf ya da
+tarama kullanmaz, resmi rastgele sayılardan kurar:
+
+| Dosya | Ne |
+| --- | --- |
+| `classic_tile_mountains.png` | Soldan ışık alan, mor-lacivert gölgeli karlı sıradağ. |
+| `classic_tile_pasture.png` | Yumuşak fırçalı çayır; koyun sürüleri, kayalar, küçük bir gölcük. |
+| `classic_tile_desert.png` | Soluk kumullar ve birkaç kuru çalı. |
+| `classic_tile_hills.png` | Aşı boyası kil tepeleri, koyu bir çukur, kurutma sehpaları ve tuğla yığınları. |
+| `classic_tile_fields.png` | İki blok buğday ve aralarında demetlerin dizildiği anız. |
+| `classic_tile_forest.png` | Bir açıklığın çevresinde yapraklı ağaçlar, birkaç çam ve sararan ağaç. |
+
+Başka bir kompozisyon için tohum sayısını değiştir (şimdiki resimler `--seed 7`):
+`python3 Tools/classic_tiles.py forest CatanBoardGenerator/Pieces/classic_tile_forest.png --seed 23`
+
+Kendi karolarının fotoğrafını kullanmak istersen, karoyu tam üstten çekip altıgen
+şeklinde kırparak aynı adla buraya koyman yeterli (PNG ya da JPEG).
+
+Klasik görünümde sayı pulları, limanlar, deniz ve kumsal kodla çizilir.
+
+## Görseli olmayan parça
+
+Bir görsel silinirse uygulama o parçayı düz renkle çizer; hiçbir şey bozulmaz.
