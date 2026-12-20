@@ -144,12 +144,13 @@ struct NumberToken: View {
 struct PrintedToken: View {
     let number: Int
     var width: CGFloat
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let height = width * BoardLayout.foreshortening
         ZStack {
             Ellipse().fill(Color(hex: 0x9B8C66)).frame(width: width, height: height).offset(y: max(1, width * 0.06))
-            if let art = PieceArt.token(number) {
+            if let art = PieceArt.token(number, pixels: width * 27 / 26 * displayScale) {
                 // The picture is 27 mm across, the token in it 26 mm.
                 Image(uiImage: art)
                     .resizable()
@@ -367,6 +368,7 @@ struct BoardPicture: View {
     var stage: SetupStage? = nil
     /// Let the frame's side tips run off the edges to make the island larger.
     var bleed = false
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         GeometryReader { geo in
@@ -416,7 +418,7 @@ struct BoardPicture: View {
         let u = layout.unit
         switch look {
         case .set3d:
-            if let art = PieceArt.tile(tile, look) {
+            if let art = PieceArt.tile(tile, look, pixels: u * 84 * BoardLayout.mm * displayScale) {
                 // Each picture shows 84 × 110 mm around the middle of the tile's frame.
                 Image(uiImage: art)
                     .resizable()
@@ -488,7 +490,7 @@ struct BoardPicture: View {
         let ports = island.ports.sorted { $0.y + $0.dy < $1.y + $1.dy }
         ForEach(ports.indices, id: \.self) { i in
             let port = ports[i]
-            if let art = PieceArt.port(port.type, direction: direction(port)) {
+            if let art = PieceArt.port(port.type, direction: direction(port), pixels: u * 48 * BoardLayout.mm * displayScale) {
                 // Each picture shows 48 × 56 mm around the middle of the piece.
                 Image(uiImage: art)
                     .resizable()

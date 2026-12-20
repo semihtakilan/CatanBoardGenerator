@@ -9,11 +9,20 @@ Bu görseller, setin baskı dosyalarından (`Catan_baski_paketi` içindeki 3MF p
 bilgisayarda üretildi: her parça kendi modeli ve kendi filament rengiyle, masaya
 70° yukarıdan bakılarak çizildi.
 
+Her parça iki boyda var. Adı `_hd` ile biten, iki kat ayrıntılı kopyadır (milimetre başına
+10 piksel, pullarda 20): harita iyice yakınlaştırılınca yüklenir, harita yeniden sığınca
+bırakılır. Böylece yakınlaştırma yalnızca kullanılırken bellek harcar. Bir parçayı
+değiştirirsen ikisini birden değiştir.
+
+Çizen program `Tools/set3d_render.swift` (SceneKit, sabit ortografik kamera). Girdisi her
+parçanın 3MF plakasından çıkarılmış üçgenleri ve renkleridir; dosya biçimi programın
+başında yazıyor.
+
 | Dosya | Ne |
 | --- | --- |
-| `set3d_tile_<arazi>_<n>.png` | Çerçevesinin içinde bir karo. Her tasarım ayrı dosya: orman 1–6, tepe 1–5, tarla 1–6, mera 1–6, dağ 1–5, çöl 1–2. 420 × 550 piksel; görselin ortası çerçevenin masadaki ortasıdır. |
-| `set3d_token_<sayı>.png` | Sayı pulu, tam üstten. 2–12 (7 yok). |
-| `set3d_port_<tür>_d<0–5>.png` | Liman parçası, geniş kenarı altı yönden birine bakacak şekilde. `d0`: kara sağda; sonra saat yönünün tersine altıda bir tur. |
+| `set3d_tile_<arazi>_<n>.png` | Çerçevesinin içinde bir karo. Her tasarım ayrı dosya: orman 1–6, tepe 1–5, tarla 1–6, mera 1–6, dağ 1–5, çöl 1–2. 420 × 550 piksel (`_hd`: 840 × 1100); görselin ortası çerçevenin masadaki ortasıdır. |
+| `set3d_token_<sayı>.png` | Sayı pulu, tam üstten. 2–12 (7 yok). 270 × 270 piksel (`_hd`: 540 × 540). |
+| `set3d_port_<tür>_d<0–5>.png` | Liman parçası, geniş kenarı altı yönden birine bakacak şekilde. `d0`: kara sağda; sonra saat yönünün tersine altıda bir tur. 240 × 280 piksel (`_hd`: 480 × 560). |
 
 Arazi adları: `forest` (orman), `hills` (tepe), `fields` (tarla), `pasture` (mera),
 `mountains` (dağ), `desert` (çöl). Liman türleri: `any` (3:1) ve beş kaynak.
