@@ -16,6 +16,7 @@ struct BoardScreen: View {
     @State private var pastStep = 0
     @State private var showForm = false
     @State private var showScore = false
+    @State private var showSettings = false
 
     private var isPast: Bool {
         if case .pastBoard = route { return true }
@@ -67,6 +68,22 @@ struct BoardScreen: View {
                             .foregroundStyle(Theme.muted)
                     }
                 }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                // Tonight's island can take new settings without going back to the settings screen.
+                if !isPast && phase == .overview {
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "slider.horizontal.3").fontWeight(.semibold)
+                    }
+                    .accessibilityLabel("Ada ayarları")
+                }
+            }
+        }
+        .sheet(isPresented: $showSettings) {
+            if let config {
+                IslandSettingsSheet(current: config, avoidClustersSetting: app.avoidClusters)
             }
         }
         .sheet(isPresented: $showForm) {
@@ -265,9 +282,11 @@ private struct ScoreSheet: View {
     }
 }
 
-private struct SheetHeight: PreferenceKey {
-    static let defaultValue: CGFloat = 220
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+/// The height a sheet's content asks for, so the sheet can be just as tall.
+struct SheetHeight: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    // Views that do not measure report the default; the measured height is the largest.
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// "Denge 91/100" with the pip spread per resource.

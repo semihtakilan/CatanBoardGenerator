@@ -86,13 +86,27 @@ final class AppState: ObservableObject {
 
     /// Builds a new island from the current settings and opens it.
     func buildIsland() {
+        makeIsland()
+        boardPath = [.liveBoard]
+    }
+
+    /// A new island with these settings, for the board already on screen. The settings
+    /// screen takes them too, so it always describes the island on the table.
+    func rebuildIsland(pack: Pack, mode: Mode, avoidClusters: Bool, shufflePorts: Bool) {
+        self.pack = pack
+        self.mode = mode
+        self.avoidClusters = avoidClusters
+        self.shufflePorts = shufflePorts
+        makeIsland()
+    }
+
+    private func makeIsland() {
         counter += 1
         let balanced = mode == .balanced
         island = IslandConfig(pack: pack, mode: mode, avoidClusters: balanced && avoidClusters,
                               shufflePorts: shufflePorts, seed: counter)
         setupStep = 0
         save()
-        boardPath = [.liveBoard]
     }
 
     /// Back to the island already on the table.
