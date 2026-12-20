@@ -130,9 +130,9 @@ struct SettingsScreen: View {
                         .frame(width: 64, height: 64)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 } else {
-                    Image(systemName: "hexagon.grid.3x3.fill")
-                        .font(.system(size: 37, weight: .medium))
-                        .foregroundStyle(Theme.highlight)
+                    // Drawn rather than a system symbol, so it shows on every iOS version.
+                    PackGlyph(pack: .base, color: Theme.highlight)
+                        .frame(width: 44, height: 44)
                 }
             }
             VStack(alignment: .leading, spacing: 5) {
@@ -183,7 +183,7 @@ private struct PackCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
-                    PackGlyph(pack: pack, on: selected)
+                    PackGlyph(pack: pack, color: selected ? Theme.chocolate : Color(hex: 0xCDBB9E))
                         .frame(width: 54, height: 48)
                     Spacer(minLength: 0)
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
@@ -215,7 +215,7 @@ private struct PackCard: View {
 /// The outline of the island each box builds.
 private struct PackGlyph: View {
     let pack: Pack
-    let on: Bool
+    let color: Color
 
     var body: some View {
         Canvas { context, size in
@@ -228,7 +228,7 @@ private struct PackGlyph: View {
                 let left = (size.width - CGFloat(n) * u) / 2
                 for c in 0..<n {
                     let rect = CGRect(x: left + CGFloat(c) * u, y: top + CGFloat(r) * 0.866 * u, width: u, height: u * 1.1547).insetBy(dx: 0.7, dy: 0.7)
-                    context.fill(Hexagon().path(in: rect), with: .color(on ? Theme.chocolate : Color(hex: 0xCDBB9E)))
+                    context.fill(Hexagon().path(in: rect), with: .color(color))
                 }
             }
         }
@@ -292,19 +292,60 @@ private struct LookPreview: View {
     var body: some View {
         GeometryReader { geo in
             let squash: CGFloat = look == .set3d ? BoardLayout.foreshortening : 1
-            let u = geo.size.width / 2.55
+            // The classic corner sits smaller and higher, so its beach and painted water
+            // show below the tiles.
+            let u = geo.size.width / (look == .classic ? 3.4 : 2.55)
+            let lift = look == .classic ? 1.0 : 0.433
             ZStack {
+                if look == .classic {
+                    ClassicPreviewSea(cells: LookPreview.sample.map { CGPoint(x: $0.x, y: $0.y - lift) }, unit: u)
+                }
                 ForEach(LookPreview.sample.indices, id: \.self) { i in
                     let item = LookPreview.sample[i]
                     let tile = Tile(terrain: item.terrain, number: 0, letter: "", variant: item.variant)
                     TileThumb(tile: tile, look: look)
                         .frame(width: look == .set3d ? u * 84 * BoardLayout.mm : u, height: look == .set3d ? u * 110 * BoardLayout.mm : u * 1.1547)
                         .position(x: geo.size.width / 2 + item.x * u,
-                                  y: geo.size.height / 2 + (item.y - 0.433) * u * squash)
+                                  y: geo.size.height / 2 + (item.y - lift) * u * squash)
                 }
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// The classic board's painted water and beach behind the preview's tiles, drawn the way
+/// the board itself draws them (see `ClassicShore`).
+private struct ClassicPreviewSea: View {
+    /// Tile middles, in tile widths from the preview's middle.
+    let cells: [CGPoint]
+    /// Points per tile width.
+    let unit: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            let u = unit
+            func hexagon(_ cell: CGPoint, _ scale: CGFloat) -> Path {
+                let w = u * scale, h = w * 1.1547
+                let middle = CGPoint(x: size.width / 2 + cell.x * u, y: size.height / 2 + cell.y * u)
+                return Hexagon().path(in: CGRect(x: middle.x - w / 2, y: middle.y - h / 2, width: w, height: h))
+            }
+            if let art = PieceArt.classicSea() {
+                context.fill(Path(CGRect(origin: .zero, size: size)),
+                             with: .tiledImage(Image(uiImage: art), scale: u * 2.1 / max(1, art.size.width)))
+            }
+            let beach = CGFloat(ClassicShore.beach * 2)
+            context.drawLayer { layer in
+                layer.addFilter(.blur(radius: u * 0.16))
+                for cell in cells { layer.fill(hexagon(cell, 1.72), with: .color(Color(hex: 0x8FD0F2).opacity(0.42))) }
+            }
+            context.drawLayer { layer in
+                layer.addFilter(.blur(radius: u * 0.028))
+                for cell in cells { layer.fill(hexagon(cell, beach + 0.13), with: .color(.white.opacity(0.85))) }
+            }
+            for cell in cells { context.fill(hexagon(cell, beach + 0.05), with: .color(Color(hex: 0xD2B475))) }
+            for cell in cells { context.fill(hexagon(cell, beach), with: .color(Color(hex: 0xEEDCA4))) }
+        }
     }
 }
 
