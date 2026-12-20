@@ -73,6 +73,11 @@ final class JourneyTests: XCTestCase {
         }
     }
 
+    /// The island picture on the board screen.
+    private func board() -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Ada haritası. 1. sıra: '")).firstMatch
+    }
+
     /// Closes a sheet by tapping the dimmed screen above it, the way a thumb would.
     private func closeSheet(showing element: XCUIElement) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
@@ -147,6 +152,22 @@ final class JourneyTests: XCTestCase {
         expect(text("Çok dengeli"))
         snap("tahta-denge")
         closeSheet(showing: text("Spiral dizilim · 6 ve 8 ayrı · Kümelenme düşük"))
+
+        // Pinch to look closer and drag around; the fit button brings the whole island back.
+        let fit = app.buttons["Haritayı sığdır"]
+        XCTAssertFalse(fit.exists, "the whole island is in view to begin with")
+        board().pinch(withScale: 2.6, velocity: 2)
+        expect(fit)
+        snap("tahta-yakin")
+        board().swipeLeft()
+        snap("tahta-yakin-kaydirildi")
+        fit.tap()
+        expectGone(fit)
+        // A double-tap zooms in, and another fits it back.
+        board().doubleTap()
+        expect(fit)
+        board().doubleTap()
+        expectGone(fit)
 
         // Shuffle, then undo all the way back.
         app.buttons["Karıştır"].tap()
@@ -342,6 +363,13 @@ final class JourneyTests: XCTestCase {
             snap("gorunum-3d")
             app.buttons["Klasik"].tap()
             snap("gorunum-klasik")
+            board().pinch(withScale: 3, velocity: 2)
+            expect(app.buttons["Haritayı sığdır"])
+            snap("gorunum-klasik-yakin")
+            app.buttons["3D set"].tap()
+            expectGone(app.buttons["Haritayı sığdır"])
+            snap("gorunum-3d-sigdi")
+            app.buttons["Klasik"].tap()
             XCTAssertTrue(app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Ada haritası. 1. sıra: '")).firstMatch.exists
                 || app.images.matching(NSPredicate(format: "label BEGINSWITH 'Ada haritası. 1. sıra: '")).firstMatch.exists,
                 "the board describes itself to VoiceOver")
