@@ -87,6 +87,7 @@ struct ZoomableBoard: View {
         // A new island, or the other look, starts with the whole island in view.
         .onChange(of: island.config) { reset() }
         .onChange(of: look) { reset() }
+        .onDisappear { PieceArt.dropFullDetail() }
     }
 
     // MARK: What is shown
@@ -223,6 +224,8 @@ struct ZoomableBoard: View {
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) { layoutScale = scale }
+        // Back near the whole island, the ordinary pictures are sharp enough.
+        if scale < 1.5 { PieceArt.dropFullDetail() }
     }
 
     private func reset() {
@@ -236,5 +239,6 @@ struct ZoomableBoard: View {
             drag = .zero
             dragBase = nil
         }
+        PieceArt.dropFullDetail()
     }
 }

@@ -10,6 +10,10 @@ import BoardCore
 ///     set3d_token_<number>         the number tokens, seen from above
 ///     set3d_port_<type>_d<0…5>     the ports, turned to face each of the six directions
 ///
+/// Each also comes at twice the detail, with `_hd` after its name, for a board zoomed in
+/// far enough to need it. Those are loaded only then and let go when the board fits again,
+/// so the zoom costs memory only while it is used.
+///
 /// Classic look — flat cardboard-style tiles and sea painted for this app:
 ///
 ///     classic_tile_<terrain>
@@ -18,6 +22,8 @@ import BoardCore
 /// A piece whose image is missing is drawn in code instead, so the app keeps working.
 enum PieceArt {
     private static var cache: [String: UIImage?] = [:]
+    /// The `_hd` pictures in use, dropped by `dropFullDetail()` and under memory pressure.
+    private static let fullDetail = NSCache<NSString, UIImage>()
 
     private static func image(_ name: String) -> UIImage? {
         if let hit = cache[name] { return hit }
@@ -25,6 +31,23 @@ enum PieceArt {
         let image = UIImage(named: name) ?? UIImage(named: name + ".jpg") ?? UIImage(named: name + ".jpeg")
         cache[name] = image
         return image
+    }
+
+    /// A 3D piece's picture, sharp enough to cover `pixels` screen pixels across. The
+    /// ordinary picture is used up to a little enlargement; past that, the `_hd` one.
+    private static func piece(_ name: String, pixels: CGFloat) -> UIImage? {
+        let ordinary = image(name)
+        guard let ordinary, pixels > ordinary.size.width * ordinary.scale * 1.15 else { return ordinary }
+        if let hit = fullDetail.object(forKey: name as NSString) { return hit }
+        guard let url = Bundle.main.url(forResource: name + "_hd", withExtension: "png"),
+              let sharp = UIImage(contentsOfFile: url.path) else { return ordinary }
+        fullDetail.setObject(sharp, forKey: name as NSString, cost: Int(sharp.size.width * sharp.size.height * 4))
+        return sharp
+    }
+
+    /// Lets go of the `_hd` pictures, once the board no longer needs them.
+    static func dropFullDetail() {
+        fullDetail.removeAllObjects()
     }
 
     /// The printed set's tile designs, in the order of their image numbers.
@@ -46,9 +69,10 @@ enum PieceArt {
         designs[tile.terrain]?[design(tile)] ?? tile.terrain.info.name
     }
 
-    static func tile(_ tile: Tile, _ look: Look) -> UIImage? {
+    /// `pixels`: how many screen pixels the picture covers across; 0 for a small one.
+    static func tile(_ tile: Tile, _ look: Look, pixels: CGFloat = 0) -> UIImage? {
         switch look {
-        case .set3d: return image("set3d_tile_\(tile.terrain.rawValue)_\(design(tile) + 1)")
+        case .set3d: return piece("set3d_tile_\(tile.terrain.rawValue)_\(design(tile) + 1)", pixels: pixels)
         case .classic: return image("classic_tile_\(tile.terrain.rawValue)")
         }
     }
@@ -64,13 +88,13 @@ enum PieceArt {
     }
 
     /// The printed token. The classic look draws its tokens in code.
-    static func token(_ number: Int) -> UIImage? {
-        image("set3d_token_\(number)")
+    static func token(_ number: Int, pixels: CGFloat = 0) -> UIImage? {
+        piece("set3d_token_\(number)", pixels: pixels)
     }
 
     /// The printed port, turned so its wide side faces the land. `direction` counts
     /// sixths of a turn counter-clockwise from "land to the right".
-    static func port(_ type: PortType, direction: Int) -> UIImage? {
-        image("set3d_port_\(type.rawValue)_d\(((direction % 6) + 6) % 6)")
+    static func port(_ type: PortType, direction: Int, pixels: CGFloat = 0) -> UIImage? {
+        piece("set3d_port_\(type.rawValue)_d\(((direction % 6) + 6) % 6)", pixels: pixels)
     }
 }
