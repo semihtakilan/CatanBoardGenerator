@@ -42,6 +42,7 @@ tarama kullanmaz, resmi rastgele sayılardan kurar:
 | `classic_tile_hills.png` | Aşı boyası kil tepeleri, koyu bir çukur, kurutma sehpaları ve tuğla yığınları. |
 | `classic_tile_fields.png` | İki blok buğday ve aralarında demetlerin dizildiği anız. |
 | `classic_tile_forest.png` | Bir açıklığın çevresinde yapraklı ağaçlar, birkaç çam ve sararan ağaç. |
+| `classic_sea.jpg` | Uzun, yatay fırça darbeli mavi deniz (1024 × 1024). Dikişsiz tekrar eder; tahta onu çerçevenin üstüne döşer. |
 
 Başka bir kompozisyon için tohum sayısını değiştir (şimdiki resimler `--seed 7`):
 `python3 Tools/classic_tiles.py forest CatanBoardGenerator/Pieces/classic_tile_forest.png --seed 23`
@@ -49,7 +50,12 @@ Başka bir kompozisyon için tohum sayısını değiştir (şimdiki resimler `--
 Kendi karolarının fotoğrafını kullanmak istersen, karoyu tam üstten çekip altıgen
 şeklinde kırparak aynı adla buraya koyman yeterli (PNG ya da JPEG).
 
-Klasik görünümde sayı pulları, limanlar, deniz ve kumsal kodla çizilir.
+Deniz resmi aynı betikle üretilir:
+`python3 Tools/classic_tiles.py sea CatanBoardGenerator/Pieces/classic_sea.jpg`
+
+Klasik görünümde sayı pulları, kıyı (sığlık, köpük, kumsal, çakıllar, kayalar), ahşap
+iskeleler ve yelkeninde oranı yazan liman gemileri kodla çizilir; kumsal adanın kendi
+kıyısını izler ve her ada için hep aynı çıkar.
 
 ## Görseli olmayan parça
 

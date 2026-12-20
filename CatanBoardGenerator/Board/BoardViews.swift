@@ -192,28 +192,108 @@ struct PortChip: View {
     }
 }
 
-/// A small trade card over the wooden walkways of the flat board.
-private struct ClassicPortCard: View {
+/// The flat board's port: a little sailing ship moored off the jetties, its sail saying
+/// what the port trades.
+private struct ClassicPortShip: View {
     let type: PortType
-    var width: CGFloat
+    /// Points per tile width.
+    let unit: CGFloat
+
+    static let size = CGSize(width: 0.44, height: 0.47)
 
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: type.terrain?.info.symbol ?? "sailboat.fill")
-                .font(.system(size: width * 0.2, weight: .bold))
-                .foregroundStyle(Color(hex: 0x76543A))
-                .lineLimit(1)
-            Text(type.rate)
-                .font(.system(size: width * 0.25, weight: .heavy, design: .rounded))
-                .foregroundStyle(Color(hex: 0x3D2B1F))
-                .fixedSize()
+        let w = unit * ClassicPortShip.size.width, h = unit * ClassicPortShip.size.height
+        ZStack {
+            Canvas { context, size in
+                let W = size.width, H = size.height
+                let line = unit * 0.008
+                func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: W * x, y: H * y) }
+
+                // The water stirred round the hull.
+                context.fill(Path(ellipseIn: CGRect(x: W * 0.02, y: H * 0.87, width: W * 0.96, height: H * 0.11)),
+                             with: .color(.white.opacity(0.5)))
+
+                // The hull, bow to the right.
+                var hull = Path()
+                hull.move(to: at(0.06, 0.78))
+                hull.addLine(to: at(0.84, 0.78))
+                hull.addQuadCurve(to: at(0.99, 0.69), control: at(0.93, 0.78))
+                hull.addQuadCurve(to: at(0.76, 0.94), control: at(0.95, 0.90))
+                hull.addLine(to: at(0.20, 0.94))
+                hull.addQuadCurve(to: at(0.06, 0.78), control: at(0.08, 0.92))
+                hull.closeSubpath()
+                context.fill(hull, with: .linearGradient(Gradient(colors: [Color(hex: 0xA0703F), Color(hex: 0x5A3920)]),
+                                                         startPoint: at(0, 0.78), endPoint: at(0, 0.94)))
+                var strake = Path()
+                strake.move(to: at(0.12, 0.855))
+                strake.addLine(to: at(0.88, 0.855))
+                context.stroke(strake, with: .color(Color(hex: 0x3B2414).opacity(0.55)), lineWidth: line * 0.8)
+                context.stroke(hull, with: .color(Color(hex: 0x3B2414)), lineWidth: line)
+
+                // Mast and pennant.
+                var mast = Path()
+                mast.move(to: at(0.5, 0.80))
+                mast.addLine(to: at(0.5, 0.03))
+                context.stroke(mast, with: .color(Color(hex: 0x4A2F1B)), lineWidth: unit * 0.014)
+                var flag = Path()
+                flag.move(to: at(0.5, 0.02))
+                flag.addLine(to: at(0.65, 0.05))
+                flag.addLine(to: at(0.5, 0.085))
+                flag.closeSubpath()
+                context.fill(flag, with: .color(Color(hex: 0xC8452C)))
+
+                // The sail, filling with the wind.
+                let top: CGFloat = 0.09, bottom: CGFloat = 0.70, left: CGFloat = 0.17, right: CGFloat = 0.83
+                var sail = Path()
+                sail.move(to: at(left, top))
+                sail.addLine(to: at(right, top))
+                sail.addQuadCurve(to: at(right - 0.02, bottom), control: at(right + 0.05, (top + bottom) / 2))
+                sail.addQuadCurve(to: at(left + 0.02, bottom), control: at(0.5, bottom + 0.07))
+                sail.addQuadCurve(to: at(left, top), control: at(left - 0.05, (top + bottom) / 2))
+                context.fill(sail, with: .linearGradient(Gradient(colors: [Color(hex: 0xFFF9EA), Color(hex: 0xE4D5B2)]),
+                                                         startPoint: at(left, top), endPoint: at(right, bottom)))
+                context.stroke(sail, with: .color(Color(hex: 0x8A775A)), lineWidth: line)
+                var yard = Path()
+                yard.move(to: at(0.11, top))
+                yard.addLine(to: at(0.89, top))
+                context.stroke(yard, with: .color(Color(hex: 0x4A2F1B)), style: StrokeStyle(lineWidth: unit * 0.014, lineCap: .round))
+            }
+            VStack(spacing: 0) {
+                if let terrain = type.terrain {
+                    Image(systemName: terrain.info.symbol)
+                        .font(.system(size: unit * 0.105, weight: .bold))
+                        .foregroundStyle(ClassicPortShip.ink(terrain))
+                        .frame(height: unit * 0.12)
+                } else {
+                    Text("?")
+                        .font(.system(size: unit * 0.12, weight: .black, design: .serif))
+                        .foregroundStyle(Color(hex: 0x3D2B1F))
+                        .frame(height: unit * 0.12)
+                }
+                Text(type.rate)
+                    .font(.system(size: unit * 0.1, weight: .heavy, design: .serif))
+                    .foregroundStyle(Color(hex: 0x3D2B1F))
+                    .fixedSize()
+            }
+            // The middle of the sail, which sits above the middle of the picture.
+            .offset(y: -h * 0.09)
         }
-        .padding(.horizontal, width * 0.08)
-        .frame(width: width, height: width * 0.43)
-        .background(Color(hex: 0xF4E8C9), in: RoundedRectangle(cornerRadius: width * 0.11, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: width * 0.11, style: .continuous).strokeBorder(Color(hex: 0x76543A), lineWidth: max(1, width * 0.045)))
-        .shadow(color: .black.opacity(0.3), radius: width * 0.05, y: width * 0.045)
+        .frame(width: w, height: h)
+        .shadow(color: .black.opacity(0.28), radius: unit * 0.02, y: unit * 0.015)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(type.name)
+    }
+
+    /// The resource's colour, deep enough to read on the pale sail.
+    static func ink(_ terrain: Terrain) -> Color {
+        switch terrain {
+        case .forest: return Color(hex: 0x4E6B2C)
+        case .hills: return Color(hex: 0xA3452A)
+        case .pasture: return Color(hex: 0x3E8B41)
+        case .fields: return Color(hex: 0xC08A12)
+        case .mountains: return Color(hex: 0x5B606B)
+        case .desert: return Color(hex: 0x8A7444)
+        }
     }
 }
 
@@ -420,49 +500,11 @@ struct BoardPicture: View {
         }
     }
 
-    /// The classic look's piers: two planks from the port to the corners it serves.
+    /// The classic look's jetties: one from each corner the port serves, running off the
+    /// beach into the water and leaning a little apart, like the arms of a harbour.
     private func piers(_ layout: BoardLayout) -> some View {
-        let planks = island.ports.flatMap { port in
-            [-1.0, 1.0].map { side -> (CGPoint, CGPoint) in
-                let nx = -port.dy * 0.2887 * side
-                let ny = port.dx * 0.2887 * side
-                return (
-                    layout.point(port.x + port.dx * 0.16 + nx, port.y + port.dy * 0.16 + ny),
-                    layout.point(port.x + port.dx * 0.5 + nx, port.y + port.dy * 0.5 + ny)
-                )
-            }
-        }
-        return ZStack {
-            Path { path in
-                for (start, end) in planks {
-                    path.move(to: start)
-                    path.addLine(to: end)
-                }
-            }
-            .stroke(Color(hex: 0x604127), style: StrokeStyle(lineWidth: max(4, layout.unit * 0.12), lineCap: .round))
-            Path { path in
-                for (start, end) in planks {
-                    path.move(to: start)
-                    path.addLine(to: end)
-                }
-            }
-            .stroke(Color(hex: 0xB48A58), style: StrokeStyle(lineWidth: max(2.5, layout.unit * 0.075), lineCap: .round))
-            Path { path in
-                for (start, end) in planks {
-                    for t: CGFloat in [0.35, 0.58, 0.81] {
-                        let x = start.x + (end.x - start.x) * t
-                        let y = start.y + (end.y - start.y) * t
-                        let dx = end.x - start.x, dy = end.y - start.y
-                        let length = max(1, hypot(dx, dy))
-                        let half = layout.unit * 0.045
-                        path.move(to: CGPoint(x: x - dy / length * half, y: y + dx / length * half))
-                        path.addLine(to: CGPoint(x: x + dy / length * half, y: y - dx / length * half))
-                    }
-                }
-            }
-            .stroke(Color(hex: 0x65482D).opacity(0.8), style: StrokeStyle(lineWidth: max(1, layout.unit * 0.018), lineCap: .round))
-        }
-        .opacity(portsDimmed ? 0.3 : 1)
+        ClassicJetties(ports: island.ports, layout: layout)
+            .opacity(portsDimmed ? 0.3 : 1)
     }
 
     @ViewBuilder
@@ -482,8 +524,8 @@ struct BoardPicture: View {
                     .opacity(portsDimmed ? 0.3 : 1)
                     .position(spot)
             } else {
-                let spot = layout.point(port.x + port.dx * 0.17, port.y + port.dy * 0.17)
-                ClassicPortCard(type: port.type, width: u * 0.48)
+                let spot = layout.point(port.x + port.dx * 0.18, port.y + port.dy * 0.18)
+                ClassicPortShip(type: port.type, unit: u)
                     .overlay {
                         if stage == .ports {
                             RoundedRectangle(cornerRadius: u * 0.08, style: .continuous)
@@ -570,27 +612,19 @@ private struct SeaLayer: View {
                 }
                 inside.stroke(waves, with: .color(.white.opacity(0.6)), style: waveStyle)
             case .classic:
-                let water = GraphicsContext.Shading.linearGradient(
-                    Gradient(colors: [Color(hex: 0x3F8DCB), Color(hex: 0x2470B4)]),
-                    startPoint: CGPoint(x: bounds.minX, y: bounds.minY), endPoint: CGPoint(x: bounds.maxX, y: bounds.maxY))
+                // Painted water: a square about two tiles wide, repeated over the frame.
+                let water: GraphicsContext.Shading
+                if let art = PieceArt.classicSea() {
+                    water = .tiledImage(Image(uiImage: art), origin: layout.origin, scale: u * 2.1 / max(1, art.size.width))
+                } else {
+                    water = .linearGradient(Gradient(colors: [Color(hex: 0x3F8DCB), Color(hex: 0x2470B4)]),
+                                            startPoint: CGPoint(x: bounds.minX, y: bounds.minY), endPoint: CGPoint(x: bounds.maxX, y: bounds.maxY))
+                }
                 context.fill(frame, with: water)
-                context.stroke(frame, with: .color(Color(hex: 0x2F7EC0)), style: rounded)
+                context.stroke(frame, with: water, style: rounded)
                 var inside = context
                 inside.clip(to: frame)
-                inside.stroke(waves, with: .color(.white.opacity(0.35)), style: waveStyle)
-                // Shallow water, then a sandy shore all the way round the land.
-                inside.drawLayer { layer in
-                    layer.addFilter(.blur(radius: u * 0.1))
-                    for cell in g.cells {
-                        layer.fill(hexagon(cell.cx, cell.cy, scale: 1.3), with: .color(Color(hex: 0x86C4EE)))
-                    }
-                }
-                inside.drawLayer { layer in
-                    layer.addFilter(.blur(radius: u * 0.02))
-                    for cell in g.cells {
-                        layer.fill(hexagon(cell.cx, cell.cy, scale: 1.13), with: .color(Color(hex: 0xE8D5A0)))
-                    }
-                }
+                ClassicShore(island: island, layout: layout).draw(in: &inside, hexagon: { hexagon($0, $1, scale: $2) })
             }
         }
         .accessibilityHidden(true)
