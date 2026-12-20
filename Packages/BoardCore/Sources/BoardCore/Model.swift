@@ -37,7 +37,7 @@ public struct IslandConfig: Codable, Hashable, Sendable {
     public var avoidClusters: Bool
     /// Shuffle the ports too; otherwise they sit in the fixed order.
     public var shufflePorts: Bool
-    /// The island's number ("Ada #7").
+    /// Picks the island: the same seed always gives the same island.
     public var seed: Int
 
     public init(pack: Pack, mode: Mode, avoidClusters: Bool, shufflePorts: Bool, seed: Int) {

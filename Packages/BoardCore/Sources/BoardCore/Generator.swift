@@ -1,6 +1,6 @@
 import Foundation
 
-/// Small deterministic generator (mulberry32), so "Ada #7" is the same island every time.
+/// Small deterministic generator (mulberry32), so a seed is the same island every time.
 struct SeededRandom {
     private var state: UInt32
 

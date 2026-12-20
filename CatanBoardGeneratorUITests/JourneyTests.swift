@@ -124,8 +124,7 @@ final class JourneyTests: XCTestCase {
         expect(button(startingWith: "Adayı kur, 30 parça · 3D set · Dengeli"))
         buildIsland()
         expect(text("Bu akşamın adası"))
-        expect(text("5–6 oyuncu · Dengeli · Ada #1"))
-        XCTAssertFalse(app.buttons["Önceki adaya dön"].exists, "first island: nothing to go back to")
+        expect(text("5–6 oyuncu · Dengeli"))
         snap("tahta-genisleme-3d")
         app.buttons["Adım adım kur"].tap()
         expect(text("ADIM 1 / 32"))
@@ -135,11 +134,11 @@ final class JourneyTests: XCTestCase {
         app.buttons["Ayarlara dön"].tap()
         expect(text("Masadaki ada"))
         button(startingWith: "Masadaki ada").tap()
-        expect(text("5–6 oyuncu · Dengeli · Ada #1"))
+        expect(text("5–6 oyuncu · Dengeli"))
         app.buttons["Ayarlara dön"].tap()
         button(startingWith: "Temel oyun").tap()
         buildIsland()
-        expect(text("Temel · Dengeli · Ada #2"))
+        expect(text("Temel · Dengeli"))
         snap("tahta-temel-3d")
 
         // The balance score waits behind its button, so the island has the screen.
@@ -169,21 +168,14 @@ final class JourneyTests: XCTestCase {
         board().doubleTap()
         expectGone(fit)
 
-        // Shuffle, then undo all the way back.
+        // Shuffle: a new island with the same settings. Earlier islands are not kept,
+        // so there is nothing to go back to.
+        let before = board().label
         app.buttons["Karıştır"].tap()
-        expect(text("Temel · Dengeli · Ada #3"))
-        app.buttons["Önceki adaya dön"].tap()
-        expect(text("Temel · Dengeli · Ada #2"))
-        app.buttons["Önceki adaya dön"].tap()
-        expect(text("5–6 oyuncu · Dengeli · Ada #1"))
-        XCTAssertFalse(app.buttons["Önceki adaya dön"].exists)
-        app.buttons["Karıştır"].tap()
-        expect(text("5–6 oyuncu · Dengeli · Ada #4"))
-        app.buttons["Ayarlara dön"].tap()
-        expect(button(startingWith: "Adayı kur, 30 parça"), "undo brought the settings back to the 5–6 box")
-        button(startingWith: "Temel oyun").tap()
-        buildIsland()
-        expect(text("Temel · Dengeli · Ada #5"))
+        wait(for: [expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: board())], timeout: 5)
+        expect(text("Temel · Dengeli"))
+        XCTAssertFalse(app.buttons["Önceki adaya dön"].exists, "no undo button")
+        XCTAssertEqual(app.buttons.matching(identifier: "Karıştır").count, 1)
 
         // The other look.
         app.buttons["Klasik"].tap()
@@ -211,7 +203,7 @@ final class JourneyTests: XCTestCase {
         app.terminate()
         app.launch()
         expect(text("Masadaki ada"))
-        expect(text("Ada #5 · Kurulum yarıda kaldı"))
+        expect(text("Kurulum yarıda kaldı"))
         snap("ayarlar-masadaki-ada")
         button(startingWith: "Masadaki ada").tap()
         app.buttons["Devam et"].tap()
@@ -266,7 +258,7 @@ final class JourneyTests: XCTestCase {
         title.tap()
         title.typeText("Son turda en uzun yol")
         snap("yeni-ani")
-        expect(text("Ada #5 · Temel · Dengeli"), "tonight's island is offered")
+        expect(text("Temel · Dengeli"), "tonight's island is offered")
 
         // Cancel with unsaved changes asks first.
         app.buttons["Vazgeç"].tap()
@@ -287,9 +279,8 @@ final class JourneyTests: XCTestCase {
         expect(text("O akşamın tahtası"))
         snap("ani-detayi")
         button(startingWith: "O akşamın tahtası").tap()
-        expect(text("Temel · Dengeli · Ada #5"))
+        expect(text("Temel · Dengeli"))
         XCTAssertFalse(app.buttons["Karıştır"].exists, "a past island cannot be reshuffled")
-        XCTAssertFalse(app.buttons["Önceki adaya dön"].exists)
         expect(app.buttons["Adım adım kur"])
         snap("gecmis-tahta")
         app.buttons["Anıya dön"].tap()
