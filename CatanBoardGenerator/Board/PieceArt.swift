@@ -10,9 +10,10 @@ import BoardCore
 ///     set3d_token_<number>         the number tokens, seen from above
 ///     set3d_port_<type>_d<0…5>     the ports, turned to face each of the six directions
 ///
-/// Classic look — flat cardboard-style tiles drawn for this app:
+/// Classic look — flat cardboard-style tiles and sea painted for this app:
 ///
 ///     classic_tile_<terrain>
+///     classic_sea                  painted water, repeated over the sea frame
 ///
 /// A piece whose image is missing is drawn in code instead, so the app keeps working.
 enum PieceArt {
@@ -55,6 +56,11 @@ enum PieceArt {
     /// A terrain's picture when no particular tile is meant.
     static func sample(_ terrain: Terrain, _ look: Look) -> UIImage? {
         tile(Tile(terrain: terrain, number: 0, letter: "", variant: 0), look)
+    }
+
+    /// The classic look's painted water: a square that repeats without a seam.
+    static func classicSea() -> UIImage? {
+        image("classic_sea")
     }
 
     /// The printed token. The classic look draws its tokens in code.

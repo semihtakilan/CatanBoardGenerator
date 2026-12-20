@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Paints the classic look's tiles (CatanBoardGenerator/Pieces/classic_tile_<terrain>.png).
+"""Paints the classic look's tiles (CatanBoardGenerator/Pieces/classic_tile_<terrain>.png)
+and its sea (classic_sea.jpg).
 
 Original pictures, made from nothing but random numbers and the shapes described below;
 no photograph or scan goes into them.
@@ -8,6 +9,10 @@ no photograph or scan goes into them.
     python3 Tools/classic_tiles.py pasture OUTPUT.png [--seed N] [--size 600]
 
 Terrains: mountains, pasture, desert, hills, fields, forest.
+
+    python3 Tools/classic_tiles.py sea CatanBoardGenerator/Pieces/classic_sea.jpg
+
+The sea is a square that repeats without a seam; the app lays it over the sea frame.
 
 Needs numpy and Pillow.
 """
@@ -868,8 +873,116 @@ def paint_forest(seed=7, size=600, quality=2):
     return card(colour, halo, broad, rng, s, size, quality)
 
 
+# --- Sea: painted water that repeats without a seam -----------------------------------
+
+def blur_wrap(field, sigma):
+    """Gaussian blur that wraps round the edges, so the result still repeats."""
+    h, w = field.shape
+    fy = np.fft.fftfreq(h)[:, None]
+    fx = np.fft.rfftfreq(w)[None, :]
+    transfer = np.exp(-2 * (np.pi * sigma) ** 2 * (fx * fx + fy * fy))
+    return np.fft.irfft2(np.fft.rfft2(field) * transfer, s=field.shape)
+
+
+def sample_wrap(field, y, x):
+    """The field's value at fractional positions, wrapping round the edges."""
+    h, w = field.shape
+    x0, y0 = np.floor(x).astype(np.intp), np.floor(y).astype(np.intp)
+    tx, ty = x - x0, y - y0
+    x0, y0 = x0 % w, y0 % h
+    x1, y1 = (x0 + 1) % w, (y0 + 1) % h
+    a, b = field[y0, x0], field[y0, x1]
+    c, d = field[y1, x0], field[y1, x1]
+    return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty
+
+
+def perlin_wrap(x, y, rng, period):
+    """Gradient noise that repeats every `period` lattice cells both ways."""
+    perm = rng.permutation(256)
+    perm = np.concatenate([perm, perm])
+    angles = rng.uniform(0, 2 * np.pi, 256)
+    gx, gy = np.cos(angles), np.sin(angles)
+    xi, yi = np.floor(x).astype(int), np.floor(y).astype(int)
+    xf, yf = x - xi, y - yi
+
+    def corner(ix, iy, dx, dy):
+        g = perm[perm[ix % period] + iy % period]
+        return gx[g] * dx + gy[g] * dy
+
+    u = xf * xf * xf * (xf * (xf * 6 - 15) + 10)
+    v = yf * yf * yf * (yf * (yf * 6 - 15) + 10)
+    a = corner(xi, yi, xf, yf)
+    b = corner(xi + 1, yi, xf - 1, yf)
+    c = corner(xi, yi + 1, xf, yf - 1)
+    d = corner(xi + 1, yi + 1, xf - 1, yf - 1)
+    return (a + u * (b - a) + v * (c + u * (d - c) - (a + u * (b - a)))) * 1.5
+
+
+def fbm_wrap(u, v, rng, base, octaves=4, gain=0.5, stretch=1):
+    """Fractal noise over the unit square (u, v in 0…1) that repeats at its edges.
+    `stretch` packs more cells across than down, for long horizontal swells."""
+    total, amp, norm = 0.0, 1.0, 0.0
+    across, down = base * stretch, base
+    for _ in range(octaves):
+        total = total + amp * perlin_wrap(u * across, v * down, rng, max(across, down))
+        norm += amp
+        amp *= gain
+        across, down = across * 2, down * 2
+    return total / norm
+
+
+def strokes_wrap(rng, fx, fy, grain, length, step, s):
+    """Brush strokes like `strokes`, on a surface that repeats."""
+    h, w = fx.shape
+    specks = blur_wrap(rng.standard_normal((h, w)), grain * s)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    total = specks.copy()
+    for sign in (1, -1):
+        px, py = xx.copy(), yy.copy()
+        for _ in range(length):
+            sx, sy = sample_wrap(fx, py, px), sample_wrap(fy, py, px)
+            px += sign * sx * step * s
+            py += sign * sy * step * s
+            total += sample_wrap(specks, py, px)
+    total -= total.mean()
+    return total / (total.std() + 1e-6)
+
+
+def paint_sea(seed=7, size=1024, quality=1):
+    """Open water in long, nearly level strokes of blue, darker and lighter swells
+    drifting through it and the odd fleck of white where a wave catches the light.
+    The app shows one square about two tiles wide and repeats it."""
+    deep = rgb(36, 104, 180)
+    blue = rgb(50, 130, 204)
+    light = rgb(80, 158, 222)
+    glint = rgb(140, 194, 238)
+
+    rng = np.random.default_rng(seed)
+    n = size * quality
+    s = n / 1024
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    u, v = xx / n, yy / n
+
+    # The brush runs nearly level, rocking gently with the swell.
+    angle = 0.30 * fbm_wrap(u, v, rng, 3, 3)
+    fx, fy = np.cos(angle), np.sin(angle)
+    broad = strokes_wrap(rng, fx, fy, 4.5, 20, 3.2, s)
+    fine = strokes_wrap(rng, fx, fy, 1.7, 14, 2.4, s)
+
+    # Gentle swells only: strong patches would show the square repeating.
+    swell = fbm_wrap(u, v, rng, 3, 4, stretch=2)
+    tone = 0.50 + 0.15 * swell + 0.085 * broad + 0.035 * fine
+    colour = ramp(tone, (0.10, deep), (0.42, blue), (0.70, light), (1.00, glint))
+    flecks = smoothstep(2.6, 3.6, fine + 0.5 * broad)
+    colour = mix(colour, flat(rgb(236, 246, 252), colour), flecks * 0.35)
+
+    image = Image.fromarray((np.clip(colour, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+    return image.resize((size, size), Image.LANCZOS) if quality > 1 else image
+
+
 PAINTERS = {"mountains": paint_mountains, "pasture": paint_pasture, "desert": paint_desert,
-            "hills": paint_hills, "fields": paint_fields, "forest": paint_forest}
+            "hills": paint_hills, "fields": paint_fields, "forest": paint_forest,
+            "sea": paint_sea}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -878,5 +991,8 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--size", type=int, default=600, help="width in pixels (height follows)")
     args = parser.parse_args()
-    PAINTERS[args.terrain](args.seed, args.size).save(args.output)
+    if args.terrain == "sea":
+        paint_sea(args.seed, 1024 if args.size == 600 else args.size).save(args.output, quality=90)
+    else:
+        PAINTERS[args.terrain](args.seed, args.size).save(args.output)
     print("wrote", args.output)
