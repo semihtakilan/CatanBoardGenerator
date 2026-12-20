@@ -106,10 +106,8 @@ extension PortType {
 extension IslandConfig {
     var packName: String { pack == .base ? "Temel" : "5–6 oyuncu" }
     var modeName: String { mode == .balanced ? "Dengeli" : "Rastgele" }
-    /// "Ada #7 · Temel · Dengeli"
-    var label: String { "Ada #\(seed) · \(packName) · \(modeName)" }
-    /// "Temel · Dengeli · Ada #7"
-    var subtitle: String { "\(packName) · \(modeName) · Ada #\(seed)" }
+    /// "Temel · Dengeli"
+    var label: String { "\(packName) · \(modeName)" }
 }
 
 extension Date {

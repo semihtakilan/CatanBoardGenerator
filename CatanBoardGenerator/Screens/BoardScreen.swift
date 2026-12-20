@@ -62,7 +62,7 @@ struct BoardScreen: View {
                         .font(.display(17, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     if let config {
-                        Text(config.subtitle)
+                        Text(config.label)
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.muted)
                     }
@@ -110,18 +110,6 @@ struct BoardScreen: View {
             switch phase {
             case .overview:
                 HStack(spacing: 10) {
-                    if !isPast && app.canUndo {
-                        Button {
-                            app.undo()
-                        } label: {
-                            Image(systemName: "arrow.uturn.backward")
-                                .font(.system(size: 18, weight: .semibold))
-                                .frame(width: 54, height: 54)
-                        }
-                        .buttonStyle(SecondaryButtonStyle())
-                        .frame(width: 54)
-                        .accessibilityLabel("Önceki adaya dön")
-                    }
                     if !isPast {
                         Button {
                             app.shuffle()
@@ -129,8 +117,6 @@ struct BoardScreen: View {
                             Label("Karıştır", systemImage: "shuffle")
                         }
                         .buttonStyle(SecondaryButtonStyle())
-                        // With the undo button in the row, the main button needs the room.
-                        .frame(maxWidth: app.canUndo ? 118 : .infinity)
                     }
                     Button {
                         step = current

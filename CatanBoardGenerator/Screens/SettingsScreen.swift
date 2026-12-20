@@ -21,7 +21,7 @@ struct SettingsScreen: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Masadaki ada")
                                     .font(.display(17))
-                                Text(app.setupStep > 0 ? "Ada #\(island.seed) · Kurulum yarıda kaldı" : island.label)
+                                Text(app.setupStep > 0 ? "Kurulum yarıda kaldı" : island.label)
                                     .font(.system(size: 13))
                                     .foregroundStyle(Theme.muted)
                                     .lineLimit(1)
