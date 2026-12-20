@@ -92,8 +92,9 @@ struct BoardScreen: View {
             ChoicePills(options: [(Look.set3d, "3D set"), (Look.classic, "Klasik")], selection: $app.look, compact: true)
                 .frame(maxWidth: 230)
 
-            // The board runs from edge to edge of the screen, so the island is as large as it can be.
-            BoardCanvas(island: island, look: app.look, stage: phase == .setup ? stage(current, island) : nil)
+            // The board runs from edge to edge of the screen, so the island is as large as it
+            // can be; pinching or double-tapping it looks closer.
+            ZoomableBoard(island: island, look: app.look, stage: phase == .setup ? stage(current, island) : nil)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.horizontal, -16)
                 .animation(.snappy(duration: 0.25), value: current)
