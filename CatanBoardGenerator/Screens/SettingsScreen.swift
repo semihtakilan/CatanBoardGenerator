@@ -44,46 +44,16 @@ struct SettingsScreen: View {
                     .buttonStyle(.plain)
                 }
 
-                group("Oyun") {
-                    HStack(spacing: 10) {
-                        PackCard(pack: .base, title: "Temel oyun", detail: "3–4 oyuncu\n19 parça", selected: app.pack == .base) { app.pack = .base }
-                        PackCard(pack: .ext, title: "5–6 genişleme", detail: "5–6 oyuncu\n30 parça", selected: app.pack == .ext) { app.pack = .ext }
-                    }
-                }
+                PackChoice(pack: $app.pack)
 
-                group("Görünüm") {
+                ChoiceGroup("Görünüm") {
                     HStack(spacing: 10) {
                         LookCard(look: .set3d, title: "Bizim 3D set", detail: "Kendi baskı parçalarımız", selected: app.look == .set3d) { app.look = .set3d }
                         LookCard(look: .classic, title: "Klasik", detail: "Düz karton tahta", selected: app.look == .classic) { app.look = .classic }
                     }
                 }
 
-                group("Dağılım") {
-                    ChoicePills(options: [(Mode.balanced, "Dengeli"), (Mode.random, "Rastgele")], selection: $app.mode)
-
-                    Text(app.mode == .balanced ? "Kaynaklar ve şans adaya eşit yayılır." : "Kural yok, tamamen şans. Kaos sevenlere.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.muted)
-                        .padding(.horizontal, 2)
-
-                    VStack(spacing: 0) {
-                        RuleRow(title: "Aynı kaynaklar kümelenmesin", isOn: $app.avoidClusters, locked: app.mode == .random)
-                        Divider().overlay(Theme.line)
-                        RuleRow(title: "Limanları da karıştır", isOn: $app.shufflePorts, locked: false)
-                    }
-                    .card()
-
-                    HStack(alignment: .top, spacing: 10) {
-                        NumberToken(number: 8, size: 30)
-                            .accessibilityHidden(true)
-                        Text("Sayı pulları A'dan başlayıp spiral sırayla dizilir. Bu dizilişte 6 ve 8 hiç yan yana gelmez.")
-                            .font(.system(size: 13))
-                            .foregroundStyle(Theme.soft)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, 2)
-                    .padding(.top, 4)
-                }
+                DistributionChoice(mode: $app.mode, avoidClusters: $app.avoidClusters, shufflePorts: $app.shufflePorts)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -164,10 +134,77 @@ struct SettingsScreen: View {
         .shadow(color: Theme.deepSea.opacity(0.2), radius: 14, y: 7)
     }
 
-    private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+}
+
+/// A titled section of island settings.
+struct ChoiceGroup<Content: View>: View {
+    let title: String
+    let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(title).sectionLabel()
-            content()
+            content
+        }
+    }
+}
+
+/// "Oyun": the box the island is built from. Used on the settings screen and in the
+/// board's settings sheet.
+struct PackChoice: View {
+    @Binding var pack: Pack
+
+    var body: some View {
+        ChoiceGroup("Oyun") {
+            HStack(spacing: 10) {
+                PackCard(pack: .base, title: "Temel oyun", detail: "3–4 oyuncu\n19 parça", selected: pack == .base) { pack = .base }
+                PackCard(pack: .ext, title: "5–6 genişleme", detail: "5–6 oyuncu\n30 parça", selected: pack == .ext) { pack = .ext }
+            }
+        }
+    }
+}
+
+/// "Dağılım": balanced or random, and the rules a balanced island follows.
+struct DistributionChoice: View {
+    @Binding var mode: Mode
+    @Binding var avoidClusters: Bool
+    @Binding var shufflePorts: Bool
+    /// The note on how the number tokens are laid out.
+    var showsTokenNote = true
+
+    var body: some View {
+        ChoiceGroup("Dağılım") {
+            ChoicePills(options: [(Mode.balanced, "Dengeli"), (Mode.random, "Rastgele")], selection: $mode)
+
+            Text(mode == .balanced ? "Kaynaklar ve şans adaya eşit yayılır." : "Kural yok, tamamen şans. Kaos sevenlere.")
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 2)
+
+            VStack(spacing: 0) {
+                RuleRow(title: "Aynı kaynaklar kümelenmesin", isOn: $avoidClusters, locked: mode == .random)
+                Divider().overlay(Theme.line)
+                RuleRow(title: "Limanları da karıştır", isOn: $shufflePorts, locked: false)
+            }
+            .card()
+
+            if showsTokenNote {
+                HStack(alignment: .top, spacing: 10) {
+                    NumberToken(number: 8, size: 30)
+                        .accessibilityHidden(true)
+                    Text("Sayı pulları A'dan başlayıp spiral sırayla dizilir. Bu dizilişte 6 ve 8 hiç yan yana gelmez.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 2)
+                .padding(.top, 4)
+            }
         }
     }
 }

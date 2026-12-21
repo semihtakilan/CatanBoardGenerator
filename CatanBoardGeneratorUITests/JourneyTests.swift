@@ -177,6 +177,28 @@ final class JourneyTests: XCTestCase {
         XCTAssertFalse(app.buttons["Önceki adaya dön"].exists, "no undo button")
         XCTAssertEqual(app.buttons.matching(identifier: "Karıştır").count, 1)
 
+        // The island's settings open in a sheet on the board, so changing them needs no
+        // trip back to the settings screen.
+        let islandSettings = app.buttons["Ada ayarları"]
+        islandSettings.tap()
+        expect(text("Ada ayarları"))
+        button(startingWith: "5–6 genişleme").tap()
+        snap("ada-ayarlari")
+        app.buttons["Bu ayarlarla yeni ada kur"].tap()
+        expectGone(text("Ada ayarları"))
+        expect(text("5–6 oyuncu · Dengeli"))
+        // Closing the sheet without building keeps the island as it was.
+        islandSettings.tap()
+        expect(text("Ada ayarları"))
+        button(startingWith: "Temel oyun").tap()
+        closeSheet(showing: text("Ada ayarları"))
+        expect(text("5–6 oyuncu · Dengeli"))
+        // Back to the base game for the setup below.
+        islandSettings.tap()
+        button(startingWith: "Temel oyun").tap()
+        app.buttons["Bu ayarlarla yeni ada kur"].tap()
+        expect(text("Temel · Dengeli"))
+
         // The other look.
         app.buttons["Klasik"].tap()
         snap("tahta-temel-klasik")
@@ -436,4 +458,5 @@ final class JourneyTests: XCTestCase {
         expect(app.images["Oyun fotoğrafı"])
         snap("ani-detayi-fotograf")
     }
+
 }
