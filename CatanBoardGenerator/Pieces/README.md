@@ -62,9 +62,10 @@ Kendi karolarının fotoğrafını kullanmak istersen, karoyu tam üstten çekip
 Deniz resmi aynı betikle üretilir:
 `python3 Tools/classic_tiles.py sea CatanBoardGenerator/Pieces/classic_sea.jpg`
 
-Klasik görünümde sayı pulları, kıyı (sığlık, köpük, kumsal, çakıllar, kayalar), ahşap
-iskeleler ve yelkeninde oranı yazan liman gemileri kodla çizilir; kumsal adanın kendi
-kıyısını izler ve her ada için hep aynı çıkar.
+Klasik görünümde sayı pulları, kıyı (sığlık, köpük, ince kum şeridi, çakıllar, kayalar),
+ahşap iskeleler ve yelkeninde oranı yazan liman gemileri kodla çizilir. Kıyıdaki kum,
+iki karo arasındaki kum kadar geniştir (`ClassicShore.beach`); adanın kendi kıyısını izler
+ve her ada için hep aynı çıkar.
 
 ## Görseli olmayan parça
 

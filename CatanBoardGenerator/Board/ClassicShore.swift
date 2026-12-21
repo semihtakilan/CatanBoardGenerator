@@ -2,7 +2,7 @@ import SwiftUI
 import BoardCore
 
 /// The classic board's coast, drawn over its painted water: pale shallows, the white line of
-/// the surf, a wide beach with grit and pebbles, and rocks a little way offshore.
+/// the surf, a narrow strip of sand with grit and pebbles, and rocks a little way offshore.
 ///
 /// It follows the island's own outline, so every board, of either size, gets its beach.
 /// Where things lie is decided by the island's number, so a board always looks the same.
@@ -10,9 +10,10 @@ struct ClassicShore {
     let island: Island
     let layout: BoardLayout
 
-    /// The beach reaches this far from a coastal tile's middle, in tile widths (the tile's
-    /// own edge is at 0.5).
-    static let beach: Double = 0.655
+    /// The sand reaches this far from a coastal tile's middle, in tile widths (the tile's
+    /// own edge is at 0.5). Past the edge it is as wide as the sand between two tiles, the
+    /// gap between them and a tile's painted rim, so the coast has no beach of its own.
+    static let beach: Double = 0.572
 
     /// One side of a land tile that faces the sea.
     private struct Edge {
@@ -77,14 +78,14 @@ struct ClassicShore {
         // Flecks of foam just off the beach, and here and there a few rocks.
         for edge in coast {
             for _ in 0..<7 {
-                let out = random.between(0.70, 0.78)
+                let out = ClassicShore.beach + random.between(0.045, 0.125)
                 let p = spot(edge, out: out, along: random.between(-1, 1) * reach(out))
                 let w = u * random.between(0.018, 0.05), h = w * random.between(0.25, 0.4)
                 context.fill(Path(ellipseIn: CGRect(x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)),
                              with: .color(.white.opacity(random.between(0.45, 0.8))))
             }
             guard !edge.port, random.next() < 0.42 else { continue }
-            let out = random.between(0.76, 0.86), along = random.between(-0.18, 0.18)
+            let out = ClassicShore.beach + random.between(0.105, 0.205), along = random.between(-0.18, 0.18)
             let side: Double = random.next() < 0.5 ? -1 : 1
             for k in 0..<(1 + Int(random.next() * 2.6)) {
                 let p = spot(edge, out: out + random.between(-0.035, 0.035), along: along + Double(k) * 0.055 * side)
@@ -107,15 +108,15 @@ struct ClassicShore {
 
         // Grit and pebbles on the sand.
         for edge in coast {
-            for _ in 0..<16 {
+            for _ in 0..<7 {
                 let out = random.between(0.5, ClassicShore.beach - 0.01)
                 let p = spot(edge, out: out, along: random.between(-1, 1) * reach(out))
                 let r = u * random.between(0.005, 0.012)
                 context.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
                              with: .color(Color(hex: 0x9A8457).opacity(random.between(0.3, 0.65))))
             }
-            for _ in 0..<2 {
-                let out = random.between(0.53, ClassicShore.beach - 0.03)
+            for _ in 0..<1 {
+                let out = random.between(0.52, ClassicShore.beach - 0.02)
                 let p = spot(edge, out: out, along: random.between(-1, 1) * reach(out))
                 let w = u * random.between(0.014, 0.024), h = w * 0.72
                 let pebble = CGRect(x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)
