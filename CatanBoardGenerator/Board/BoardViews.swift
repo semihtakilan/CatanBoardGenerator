@@ -165,14 +165,20 @@ struct PrintedToken: View {
     }
 }
 
-/// The marker that says what a port trades.
+/// The marker that says what a port trades: a picture of the resource itself, ringed in
+/// the resource's colour, or "3:1".
 struct PortChip: View {
     let type: PortType
     var size: CGFloat = 26
 
     var body: some View {
+        let picture = type.terrain.flatMap(PieceArt.resource)
         ZStack {
-            if let terrain = type.terrain {
+            if let terrain = type.terrain, let picture {
+                Circle().fill(Color(hex: 0xFFF8E7))
+                ResourcePicture(image: picture, side: size * 0.74)
+                Circle().strokeBorder(terrain.info.face, lineWidth: max(1.5, size * 0.085))
+            } else if let terrain = type.terrain {
                 Circle().fill(terrain.info.face)
                 Image(systemName: terrain.info.symbol)
                     .resizable()
@@ -187,9 +193,27 @@ struct PortChip: View {
                     .fixedSize()
             }
             Circle().strokeBorder(type.terrain == nil ? Theme.chocolate.opacity(0.55) : .white.opacity(0.9), lineWidth: max(1, size * 0.07))
+                .opacity(picture == nil ? 1 : 0)
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.3), radius: 1, y: 1)
+    }
+}
+
+/// A resource's picture at marker size, with a hair of shadow so pale things (a sheep,
+/// a wheat sheaf) stand clear of the pale ground they are shown on.
+struct ResourcePicture: View {
+    let image: UIImage
+    let side: CGFloat
+
+    var body: some View {
+        Image(uiImage: image)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: side, height: side)
+            .shadow(color: Color(hex: 0x2B1D14).opacity(0.55), radius: max(0.4, side * 0.02), y: side * 0.015)
+            .accessibilityHidden(true)
     }
 }
 
@@ -200,7 +224,7 @@ private struct ClassicPortShip: View {
     /// Points per tile width.
     let unit: CGFloat
 
-    static let size = CGSize(width: 0.44, height: 0.47)
+    static let size = CGSize(width: 0.49, height: 0.52)
 
     var body: some View {
         let w = unit * ClassicPortShip.size.width, h = unit * ClassicPortShip.size.height
@@ -260,7 +284,11 @@ private struct ClassicPortShip: View {
                 context.stroke(yard, with: .color(Color(hex: 0x4A2F1B)), style: StrokeStyle(lineWidth: unit * 0.014, lineCap: .round))
             }
             VStack(spacing: 0) {
-                if let terrain = type.terrain {
+                if let terrain = type.terrain, let picture = PieceArt.resource(terrain) {
+                    // The picture has most of the sail: it is what tells the ports apart.
+                    ResourcePicture(image: picture, side: unit * 0.2)
+                        .frame(height: unit * 0.185)
+                } else if let terrain = type.terrain {
                     Image(systemName: terrain.info.symbol)
                         .font(.system(size: unit * 0.105, weight: .bold))
                         .foregroundStyle(ClassicPortShip.ink(terrain))
@@ -272,7 +300,7 @@ private struct ClassicPortShip: View {
                         .frame(height: unit * 0.12)
                 }
                 Text(type.rate)
-                    .font(.system(size: unit * 0.1, weight: .heavy, design: .serif))
+                    .font(.system(size: unit * (type.terrain == nil ? 0.1 : 0.085), weight: .heavy, design: .serif))
                     .foregroundStyle(Color(hex: 0x3D2B1F))
                     .fixedSize()
             }
@@ -516,7 +544,7 @@ struct BoardPicture: View {
             let port = island.ports[i]
             if look == .set3d {
                 let spot = layout.point(port.x + port.dx * 0.3, port.y + port.dy * 0.3, height: 14 * BoardLayout.mm)
-                PortChip(type: port.type, size: u * 0.36)
+                PortChip(type: port.type, size: u * 0.42)
                     .background {
                         if stage == .ports {
                             Circle().stroke(Theme.highlight, lineWidth: 3).padding(-4)

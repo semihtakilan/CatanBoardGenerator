@@ -19,6 +19,10 @@ import BoardCore
 ///     classic_tile_<terrain>
 ///     classic_sea                  painted water, repeated over the sea frame
 ///
+/// Both looks — what a port trades, shown by the thing itself:
+///
+///     resource_<terrain>           logs, bricks, a sheep, a wheat sheaf, a rock
+///
 /// A piece whose image is missing is drawn in code instead, so the app keeps working.
 enum PieceArt {
     private static var cache: [String: UIImage?] = [:]
@@ -43,6 +47,11 @@ enum PieceArt {
               let sharp = UIImage(contentsOfFile: url.path) else { return ordinary }
         fullDetail.setObject(sharp, forKey: name as NSString, cost: Int(sharp.size.width * sharp.size.height * 4))
         return sharp
+    }
+
+    /// The thing a terrain's resource is known by, cut out of the owners' resource cards.
+    static func resource(_ terrain: Terrain) -> UIImage? {
+        image("resource_\(terrain.rawValue)")
     }
 
     /// Lets go of the `_hd` pictures, once the board no longer needs them.

@@ -67,6 +67,30 @@ ahşap iskeleler ve yelkeninde oranı yazan liman gemileri kodla çizilir. Kıy�
 iki karo arasındaki kum kadar geniştir (`ClassicShore.beach`); adanın kendi kıyısını izler
 ve her ada için hep aynı çıkar.
 
+## Liman simgeleri (iki görünümde de)
+
+`resource_<arazi>.png` (320 × 320, saydam zemin): limanın neyi takas ettiğini gösteren
+resimler. Kendi kaynak kartlarımızın ortasındaki nesnelerden kesildi:
+
+| Dosya | Kaynak | Resim |
+|---|---|---|
+| `resource_forest` | Odun | kütükler |
+| `resource_hills` | Tuğla | tuğla yığını |
+| `resource_pasture` | Yün | koyun |
+| `resource_fields` | Buğday | buğday demeti |
+| `resource_mountains` | Maden | kaya |
+
+3D görünümde yuvarlak rozetin, klasik görünümde geminin yelkeninin üstünde durur; 3:1
+limanlar yazıyla gösterilir. Bir kartı değiştirirsen simgeyi yeniden üret:
+
+```
+swiftc -O Tools/resource_icons.swift -o /tmp/resource_icons
+/tmp/resource_icons <kart resmi> CatanBoardGenerator/Pieces/resource_forest.png 0.2 0.3 0.6 0.35
+```
+
+Son dört sayı nesnenin kart üzerindeki yerini verir (soldan, üstten, genişlik, yükseklik;
+resmin oranı olarak). Nesne, macOS'un konu ayırma özelliğiyle arka plandan ayrılır.
+
 ## Görseli olmayan parça
 
 Bir görsel silinirse uygulama o parçayı düz renkle çizer; hiçbir şey bozulmaz.
