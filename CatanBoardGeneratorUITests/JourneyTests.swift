@@ -63,14 +63,13 @@ final class JourneyTests: XCTestCase {
         wait(for: [gone], timeout: 5)
     }
 
-    /// Taps "Adayı kur". A tap that lands while the board screen is still sliding away
-    /// can be swallowed, so it is tried once more if no board appears. A swallowed tap
-    /// builds nothing, so this never builds two islands.
-    private func buildIsland() {
-        button(startingWith: "Adayı kur").tap()
-        if !text("Bu akşamın adası").waitForExistence(timeout: 3) {
-            button(startingWith: "Adayı kur").tap()
-        }
+    /// Builds a new island from the board's settings sheet with this box.
+    private func buildIsland(_ pack: String) {
+        app.buttons["Ada ayarları"].tap()
+        expect(text("Ada ayarları"))
+        button(startingWith: pack).tap()
+        app.buttons["Bu ayarlarla yeni ada kur"].tap()
+        expectGone(text("Ada ayarları"))
     }
 
     /// The island picture on the board screen.
@@ -101,12 +100,19 @@ final class JourneyTests: XCTestCase {
     // MARK: The journey
 
     func test1GameNight() {
-        // Settings
-        expect(app.navigationBars["Yeni ada kur"])
-        XCTAssertFalse(text("Masadaki ada").exists, "no island yet, so nothing to reopen")
-        snap("ayarlar")
+        // The app opens on tonight's island, built from the default settings, with the tabs
+        // below it. There is no settings screen to go back to.
+        expect(text("Bu akşamın adası"))
+        expect(text("Temel · Dengeli"))
+        expect(app.tabBars.buttons["Anılar"])
+        XCTAssertFalse(app.buttons["Ayarlara dön"].exists)
+        snap("acilis")
 
-        // Random mode locks the balance rule; balanced mode gives it back.
+        // The settings open in a sheet. Random mode locks the balance rule; balanced mode
+        // gives it back.
+        let islandSettings = app.buttons["Ada ayarları"]
+        islandSettings.tap()
+        expect(text("Ada ayarları"))
         let rule = app.switches["Aynı kaynaklar kümelenmesin"]
         expect(rule)
         XCTAssertEqual(rule.value as? String, "1")
@@ -121,23 +127,26 @@ final class JourneyTests: XCTestCase {
 
         // The 5–6 player box: 30 tiles, then the tokens, then the ports.
         button(startingWith: "5–6 genişleme").tap()
-        expect(button(startingWith: "Adayı kur, 30 parça · 3D set · Dengeli"))
-        buildIsland()
-        expect(text("Bu akşamın adası"))
+        snap("ada-ayarlari")
+        app.buttons["Bu ayarlarla yeni ada kur"].tap()
+        expectGone(text("Ada ayarları"))
         expect(text("5–6 oyuncu · Dengeli"))
         snap("tahta-genisleme-3d")
         app.buttons["Adım adım kur"].tap()
         expect(text("ADIM 1 / 32"))
+        expectGone(app.tabBars.buttons["Anılar"])
         app.buttons["Vazgeç"].tap()
+        expect(app.tabBars.buttons["Anılar"], "the tabs come back with the island at rest")
 
-        // Back to settings, base game. The island on the table can be reopened.
-        app.buttons["Ayarlara dön"].tap()
-        expect(text("Masadaki ada"))
-        button(startingWith: "Masadaki ada").tap()
-        expect(text("5–6 oyuncu · Dengeli"))
-        app.buttons["Ayarlara dön"].tap()
+        // Closing the sheet without building keeps the island as it was.
+        islandSettings.tap()
+        expect(text("Ada ayarları"))
         button(startingWith: "Temel oyun").tap()
-        buildIsland()
+        closeSheet(showing: text("Ada ayarları"))
+        expect(text("5–6 oyuncu · Dengeli"))
+
+        // Back to the base game.
+        buildIsland("Temel oyun")
         expect(text("Temel · Dengeli"))
         snap("tahta-temel-3d")
 
@@ -177,28 +186,6 @@ final class JourneyTests: XCTestCase {
         XCTAssertFalse(app.buttons["Önceki adaya dön"].exists, "no undo button")
         XCTAssertEqual(app.buttons.matching(identifier: "Karıştır").count, 1)
 
-        // The island's settings open in a sheet on the board, so changing them needs no
-        // trip back to the settings screen.
-        let islandSettings = app.buttons["Ada ayarları"]
-        islandSettings.tap()
-        expect(text("Ada ayarları"))
-        button(startingWith: "5–6 genişleme").tap()
-        snap("ada-ayarlari")
-        app.buttons["Bu ayarlarla yeni ada kur"].tap()
-        expectGone(text("Ada ayarları"))
-        expect(text("5–6 oyuncu · Dengeli"))
-        // Closing the sheet without building keeps the island as it was.
-        islandSettings.tap()
-        expect(text("Ada ayarları"))
-        button(startingWith: "Temel oyun").tap()
-        closeSheet(showing: text("Ada ayarları"))
-        expect(text("5–6 oyuncu · Dengeli"))
-        // Back to the base game for the setup below.
-        islandSettings.tap()
-        button(startingWith: "Temel oyun").tap()
-        app.buttons["Bu ayarlarla yeni ada kur"].tap()
-        expect(text("Temel · Dengeli"))
-
         // The other look.
         app.buttons["Klasik"].tap()
         snap("tahta-temel-klasik")
@@ -221,13 +208,13 @@ final class JourneyTests: XCTestCase {
         app.buttons["Devam et"].tap()
         expect(text("ADIM 9 / 21"), "setup resumes where it was left")
 
-        // Closing the app half way keeps the place.
+        // Closing the app half way keeps the place: it opens on the same island, ready to go on.
         app.terminate()
         app.launch()
-        expect(text("Masadaki ada"))
-        expect(text("Kurulum yarıda kaldı"))
-        snap("ayarlar-masadaki-ada")
-        button(startingWith: "Masadaki ada").tap()
+        expect(text("Bu akşamın adası"))
+        expect(text("Temel · Dengeli"))
+        expect(app.buttons["Devam et"])
+        snap("acilis-yarim-kurulum")
         app.buttons["Devam et"].tap()
         expect(text("ADIM 9 / 21"))
 
@@ -368,10 +355,8 @@ final class JourneyTests: XCTestCase {
     /// Both looks draw an island of each size.
     func test3BothLooks() {
         for pack in ["Temel oyun", "5–6 genişleme"] {
-            expect(app.navigationBars["Yeni ada kur"])
-            button(startingWith: pack).tap()
-            buildIsland()
             expect(text("Bu akşamın adası"))
+            buildIsland(pack)
             app.buttons["3D set"].tap()
             snap("gorunum-3d")
             app.buttons["Klasik"].tap()
@@ -410,7 +395,6 @@ final class JourneyTests: XCTestCase {
             app.buttons["3D set"].tap()
             snap("kurulum-limanlar-3d")
             app.buttons["Kurulumdan çık"].tap()
-            app.buttons["Ayarlara dön"].tap()
         }
     }
 

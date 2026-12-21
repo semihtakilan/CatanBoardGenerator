@@ -46,9 +46,9 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $app.tab) {
-            NavigationStack(path: $app.boardPath) {
-                SettingsScreen()
-                    .navigationDestination(for: Route.self) { BoardScreen(route: $0) }
+            // The app opens on tonight's island: its settings are a sheet on the board.
+            NavigationStack {
+                BoardScreen(route: .liveBoard)
             }
             .tabItem { Label("Tahta", systemImage: "hexagon.fill") }
             .tag(AppTab.board)

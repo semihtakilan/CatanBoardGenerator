@@ -2,7 +2,8 @@ import SwiftUI
 import BoardCore
 
 /// The generated island: overview, the step-by-step setup, and the "ready" state that
-/// leads on to adding a memory. The balance score waits behind a small button, so the
+/// leads on to adding a memory. Tonight's island is the first thing the app shows; its
+/// settings open in a sheet. The balance score waits behind a small button, so the
 /// island has the screen to itself.
 struct BoardScreen: View {
     let route: Route
@@ -42,20 +43,25 @@ struct BoardScreen: View {
             if let config {
                 content(IslandStore.shared.island(for: config))
             } else {
-                // Only reachable if the saved island was lost; send the player back.
-                ContentUnavailableView("Henüz ada yok", systemImage: "hexagon", description: Text("Ayarlardan bir ada kur."))
+                // Not reached: the app builds an island on its first launch.
+                ContentUnavailableView("Henüz ada yok", systemImage: "hexagon")
             }
         }
         .background(Theme.bg.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .tabBar)
+        // The tabs show with tonight's island at rest; the setup and a past island have the
+        // screen to themselves.
+        .toolbar(isPast || phase != .overview ? .hidden : .visible, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button(action: back) {
-                    Image(systemName: "chevron.left").fontWeight(.semibold)
+                // Tonight's island at rest is the first screen, with nowhere to go back to.
+                if isPast || phase != .overview {
+                    Button(action: back) {
+                        Image(systemName: "chevron.left").fontWeight(.semibold)
+                    }
+                    .accessibilityLabel(backLabel)
                 }
-                .accessibilityLabel(backLabel)
             }
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
@@ -70,7 +76,7 @@ struct BoardScreen: View {
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                // Tonight's island can take new settings without going back to the settings screen.
+                // Tonight's island takes new settings here.
                 if !isPast && phase == .overview {
                     Button {
                         showSettings = true
@@ -200,7 +206,7 @@ struct BoardScreen: View {
         switch phase {
         case .setup: return "Kurulumdan çık"
         case .done: return "Tahtaya dön"
-        case .overview: return isPast ? "Anıya dön" : "Ayarlara dön"
+        case .overview: return "Anıya dön"
         }
     }
 
@@ -211,13 +217,7 @@ struct BoardScreen: View {
             phase = .overview
             return
         }
-        if isPast {
-            dismiss()
-        } else {
-            // Emptying the path ourselves, rather than asking the stack to pop, means the
-            // path is already right when the settings screen is tapped a moment later.
-            app.boardPath = []
-        }
+        dismiss()
     }
 }
 

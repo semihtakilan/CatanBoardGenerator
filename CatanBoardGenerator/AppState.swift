@@ -21,11 +21,10 @@ enum Route: Hashable {
 }
 
 /// Settings and tonight's island. Saved on every change, so closing the app loses
-/// nothing: the island waits on the settings screen, setup progress included.
+/// nothing: the board opens on the same island, setup progress included.
 /// Earlier islands are not kept: a shuffle replaces the island for good.
 final class AppState: ObservableObject {
     @Published var tab: AppTab = .board
-    @Published var boardPath: [Route] = []
     @Published var memoriesPath = NavigationPath()
 
     @Published var pack: Pack { didSet { save() } }
@@ -34,7 +33,8 @@ final class AppState: ObservableObject {
     @Published var avoidClusters: Bool { didSet { save() } }
     @Published var shufflePorts: Bool { didSet { save() } }
 
-    /// Tonight's island, once one has been built.
+    /// Tonight's island. The first launch builds one from the default settings, so the
+    /// board always has an island to show.
     @Published private(set) var island: IslandConfig?
     /// Where the step-by-step setup was left.
     @Published var setupStep: Int { didSet { save() } }
@@ -68,6 +68,7 @@ final class AppState: ObservableObject {
         island = saved.island
         setupStep = saved.setupStep
         counter = saved.counter
+        if island == nil { makeIsland() }
     }
 
     private func save() {
@@ -78,20 +79,7 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// "19 parça · 3D set · Dengeli"
-    var summary: String {
-        [pack == .base ? "19 parça" : "30 parça", look == .set3d ? "3D set" : "Klasik", mode == .balanced ? "Dengeli" : "Rastgele"]
-            .joined(separator: " · ")
-    }
-
-    /// Builds a new island from the current settings and opens it.
-    func buildIsland() {
-        makeIsland()
-        boardPath = [.liveBoard]
-    }
-
-    /// A new island with these settings, for the board already on screen. The settings
-    /// screen takes them too, so it always describes the island on the table.
+    /// A new island with these settings. They are kept for the islands after it.
     func rebuildIsland(pack: Pack, mode: Mode, avoidClusters: Bool, shufflePorts: Bool) {
         self.pack = pack
         self.mode = mode
@@ -109,12 +97,6 @@ final class AppState: ObservableObject {
         save()
     }
 
-    /// Back to the island already on the table.
-    func openIsland() {
-        guard island != nil else { return }
-        boardPath = [.liveBoard]
-    }
-
     /// A new island with the same settings.
     func shuffle() {
         guard var next = island else { return }
@@ -127,7 +109,6 @@ final class AppState: ObservableObject {
 
     /// After a memory was added straight from the finished setup.
     func showMemories() {
-        boardPath = []
         memoriesPath = NavigationPath()
         tab = .memories
     }
