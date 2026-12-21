@@ -1,0 +1,342 @@
+import SwiftUI
+import SwiftData
+import BoardCore
+
+/// "Oyuncular": everyone in the group, ranked by their wins. A player opens to their own
+/// page with their photo, their figures and the games they played.
+struct PlayersScreen: View {
+    @Query(sort: \Player.createdAt) private var players: [Player]
+    @Query private var memories: [GameMemory]
+    @State private var showForm = false
+
+    var body: some View {
+        Group {
+            if players.isEmpty {
+                empty
+            } else {
+                list
+            }
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationTitle("Oyuncular")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if players.count < Player.rosterLimit {
+                    Button {
+                        showForm = true
+                    } label: {
+                        Image(systemName: "plus").fontWeight(.semibold)
+                    }
+                    .accessibilityLabel("Yeni oyuncu ekle")
+                }
+            }
+        }
+        .sheet(isPresented: $showForm) {
+            PlayerFormView()
+        }
+    }
+
+    private var empty: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "person.2.fill")
+                .font(.system(size: 36))
+                .foregroundStyle(Theme.crown)
+                .frame(width: 92, height: 92)
+                .background(Theme.wheat.opacity(0.3), in: Circle())
+                .accessibilityHidden(true)
+            Text("Henüz oyuncu yok")
+                .font(.display(26))
+                .foregroundStyle(Theme.text)
+            Text("Masadakileri ekle, fotoğraflarını koy. Kim kaç oyun kazandı, burada görünür.")
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.soft)
+                .multilineTextAlignment(.center)
+            Button("İlk oyuncuyu ekle") { showForm = true }
+                .buttonStyle(PrimaryButtonStyle())
+                .frame(maxWidth: 220)
+                .padding(.top, 8)
+        }
+        .padding(.horizontal, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var list: some View {
+        let records = Standings.records(of: players, in: memories)
+        let ranked = Standings.ranked(records)
+        let leaders = Standings.leaders(records)
+        let photos = players.photos
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Kim kaç oyun oynadı, kaç kez kazandı.")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.muted)
+                    Spacer(minLength: 8)
+                    Text("\(players.count) oyuncu")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.muted)
+                }
+                .padding(.bottom, 6)
+
+                ForEach(Array(ranked.enumerated()), id: \.element.name) { index, record in
+                    if let player = players.first(where: { $0.name == record.name }) {
+                        NavigationLink(value: player) {
+                            PlayerRow(rank: index + 1, record: record, photo: photos[record.name], leads: leaders.contains(record.name))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+    }
+}
+
+extension PlayerRecord {
+    /// "%60"
+    var rateText: String {
+        guard let winRate else { return "–" }
+        return "%\(Int((winRate * 100).rounded()))"
+    }
+}
+
+private struct PlayerRow: View {
+    let rank: Int
+    let record: PlayerRecord
+    let photo: Data?
+    let leads: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("\(rank)")
+                .font(.display(16))
+                .foregroundStyle(leads ? Theme.crown : Theme.muted)
+                .frame(width: 20)
+            Avatar(name: record.name, photo: photo, size: 50, highlighted: leads)
+                .overlay(Circle().strokeBorder(leads ? Theme.crown : .clear, lineWidth: 2.5))
+                .overlay(alignment: .top) {
+                    if leads { Crown(size: 17).offset(y: -12) }
+                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(record.name)
+                    .font(.display(18))
+                    .lineLimit(1)
+                Text(record.games == 0 ? "Henüz oyun yok" : "\(record.games) oyun · \(record.rateText) kazanma")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            HStack(spacing: 4) {
+                Crown(size: 15, color: record.wins > 0 ? Theme.crown : Color(hex: 0xCDBB9E))
+                Text("\(record.wins)")
+                    .font(.display(19))
+                    .foregroundStyle(record.wins > 0 ? Theme.text : Theme.muted)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Theme.muted)
+        }
+        .foregroundStyle(Theme.text)
+        .padding(.leading, 12)
+        .padding(.trailing, 14)
+        .frame(minHeight: 74)
+        .card(radius: 18)
+        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(rank). \(record.name): \(record.games) oyun, \(record.wins) galibiyet")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: A player's page
+
+struct PlayerScreen: View {
+    let player: Player
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Player.createdAt) private var players: [Player]
+    @Query(sort: [SortDescriptor(\GameMemory.date, order: .reverse), SortDescriptor(\GameMemory.createdAt, order: .reverse)])
+    private var memories: [GameMemory]
+    @State private var editing = false
+    @State private var askDelete = false
+    /// Set once delete is confirmed, so the screen stops reading the player while it leaves.
+    @State private var deleted = false
+
+    var body: some View {
+        Group {
+            if deleted || player.isDeleted {
+                Theme.bg
+            } else {
+                content
+            }
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Düzenle") { editing = true }
+                    .disabled(deleted)
+            }
+        }
+        .sheet(isPresented: $editing) {
+            PlayerFormView(editing: player)
+        }
+        .alert("\(deleted ? "Oyuncu" : player.name) silinsin mi?", isPresented: $askDelete) {
+            Button("Sil", role: .destructive, action: delete)
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Oyuncu listesinden ve sıralamadan çıkar. Anılardaki oyunları ve adı kalır.")
+        }
+    }
+
+    private var content: some View {
+        let records = Standings.records(of: players, in: memories)
+        let record = records.first { $0.name == player.name } ?? PlayerRecord(name: player.name)
+        let rank = (Standings.ranked(records).firstIndex { $0.name == player.name } ?? 0) + 1
+        let leads = Standings.leaders(records).contains(player.name)
+        let games = memories.filter { $0.table.contains(player.name) }
+        let lastWin = games.first { $0.winner == player.name }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(spacing: 8) {
+                    Avatar(name: player.name, photo: player.photo, size: 128, highlighted: leads,
+                           label: player.photo == nil ? "Fotoğraf eklenmedi" : "Oyuncunun fotoğrafı")
+                        .overlay(Circle().strokeBorder(leads ? Theme.crown : Theme.line, lineWidth: leads ? 4 : 1))
+                        .overlay(alignment: .top) {
+                            if leads { Crown(size: 40).offset(y: -30) }
+                        }
+                        .padding(.top, 26)
+                    Text(player.name)
+                        .font(.display(30))
+                    Text(standing(record, rank: rank, leads: leads))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Theme.muted)
+                }
+                .frame(maxWidth: .infinity)
+
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    Figure(value: "\(record.games)", label: "Oyun")
+                    Figure(value: "\(record.wins)", label: "Galibiyet")
+                    Figure(value: record.rateText, label: "Kazanma oranı")
+                    Figure(value: "\(record.bestStreak)", label: "En uzun seri")
+                }
+
+                if record.streak >= 2 || lastWin != nil {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if record.streak >= 2 {
+                            Label("Üst üste \(record.streak) oyundur kazanıyor", systemImage: "flame.fill")
+                                .foregroundStyle(Theme.accent)
+                        }
+                        if let lastWin {
+                            Label("Son galibiyet: \(lastWin.date.longTurkish)", systemImage: "crown.fill")
+                                .foregroundStyle(Theme.soft)
+                        }
+                    }
+                    .font(.system(size: 14, weight: .medium))
+                    .padding(.horizontal, 2)
+                }
+
+                if !games.isEmpty {
+                    Text("Oyunları").sectionLabel().padding(.top, 2)
+                    VStack(spacing: 8) {
+                        ForEach(games) { memory in
+                            NavigationLink(value: memory) {
+                                GameRow(memory: memory, won: memory.winner == player.name)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+
+                Button("Oyuncuyu sil", role: .destructive) { askDelete = true }
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.warn)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .padding(.top, 8)
+            }
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func standing(_ record: PlayerRecord, rank: Int, leads: Bool) -> String {
+        if record.games == 0 { return "Henüz oyun oynamadı" }
+        if leads { return "Sıralamanın lideri" }
+        return "Sıralamada \(rank)."
+    }
+
+    private func delete() {
+        deleted = true
+        dismiss()
+        // Remove them once the screen has gone, so nothing on screen still shows them.
+        let target = player
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            context.delete(target)
+            try? context.save()
+        }
+    }
+}
+
+/// One figure on a player's page: "3" over "Galibiyet".
+private struct Figure: View {
+    let value: String
+    let label: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.display(28))
+                .foregroundStyle(Theme.text)
+            Text(label)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .card()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(value)")
+    }
+}
+
+/// One of a player's games: its picture, its title and day, and a crown if they won it.
+private struct GameRow: View {
+    let memory: GameMemory
+    let won: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            MemoryVisual(memory: memory, miniPadding: 5)
+                .frame(width: 52, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(memory.displayTitle)
+                    .font(.system(size: 15, weight: .semibold))
+                    .lineLimit(1)
+                Text(memory.date.longTurkish)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 4)
+            if won { Crown(size: 18) }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Theme.muted)
+        }
+        .foregroundStyle(Theme.text)
+        .padding(.leading, 8)
+        .padding(.trailing, 14)
+        .frame(minHeight: 68)
+        .card()
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(memory.displayTitle), \(memory.date.longTurkish)\(won ? ", kazandı" : "")")
+        .accessibilityAddTraits(.isButton)
+    }
+}

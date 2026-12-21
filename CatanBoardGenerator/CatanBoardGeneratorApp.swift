@@ -60,6 +60,16 @@ struct RootView: View {
             }
             .tabItem { Label("Anılar", systemImage: "crown.fill") }
             .tag(AppTab.memories)
+
+            // A player's games open here too, so their page leads on to the memories.
+            NavigationStack {
+                PlayersScreen()
+                    .navigationDestination(for: Player.self) { PlayerScreen(player: $0) }
+                    .navigationDestination(for: GameMemory.self) { MemoryDetailScreen(memory: $0) }
+                    .navigationDestination(for: Route.self) { BoardScreen(route: $0) }
+            }
+            .tabItem { Label("Oyuncular", systemImage: "person.2.fill") }
+            .tag(AppTab.players)
         }
     }
 }

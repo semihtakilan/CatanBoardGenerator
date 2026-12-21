@@ -63,7 +63,6 @@ struct MemoriesScreen: View {
     @EnvironmentObject private var app: AppState
     @Query(sort: [SortDescriptor(\GameMemory.date, order: .reverse), SortDescriptor(\GameMemory.createdAt, order: .reverse)])
     private var memories: [GameMemory]
-    @Query(sort: \Player.createdAt) private var players: [Player]
     @State private var showForm = false
 
     var body: some View {
@@ -118,11 +117,16 @@ struct MemoriesScreen: View {
     private var list: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Her oyunun fotoğrafı, hikâyesi ve 1.si.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.muted)
-
-                CupTable(entries: cup, games: memories.count)
+                // Who leads and by how much is on the players tab.
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Her oyunun fotoğrafı, hikâyesi ve 1.si.")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.muted)
+                    Spacer(minLength: 8)
+                    Text("\(memories.count) oyun")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.muted)
+                }
 
                 Text("Son oyun").sectionLabel().padding(.top, 4)
                 if let latest = memories.first {
@@ -147,76 +151,6 @@ struct MemoriesScreen: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-    }
-
-    /// Wins per player, most first; the roster's order breaks ties.
-    private var cup: [CupEntry] {
-        var wins: [String: Int] = [:]
-        for memory in memories { wins[memory.winner, default: 0] += 1 }
-        var names = players.map(\.name)
-        for memory in memories where !names.contains(memory.winner) { names.append(memory.winner) }
-        let best = names.map { wins[$0] ?? 0 }.max() ?? 0
-        return names.enumerated()
-            .map { (index: $0.offset, name: $0.element, wins: wins[$0.element] ?? 0) }
-            .sorted { $0.wins != $1.wins ? $0.wins > $1.wins : $0.index < $1.index }
-            .map { CupEntry(name: $0.name, wins: $0.wins, leads: $0.wins > 0 && $0.wins == best) }
-    }
-}
-
-struct CupEntry: Identifiable {
-    let name: String
-    let wins: Int
-    let leads: Bool
-    var id: String { name }
-}
-
-private struct CupTable: View {
-    let entries: [CupEntry]
-    let games: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Kupa tablosu")
-                    .font(.display(18))
-                Spacer()
-                Text("\(games) oyun")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.muted)
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 18) {
-                ForEach(entries) { entry in
-                    VStack(spacing: 6) {
-                        Text(String(entry.name.prefix(1)))
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(entry.leads ? Theme.text : Theme.soft)
-                            .frame(width: 46, height: 46)
-                            .background(entry.leads ? Theme.wheat : Theme.well, in: Circle())
-                            .overlay(Circle().strokeBorder(entry.leads ? Theme.crown : .clear, lineWidth: 2))
-                            .overlay(alignment: .top) {
-                                if entry.leads { Crown(size: 16).offset(y: -12) }
-                            }
-                        Text(entry.name)
-                            .font(.system(size: 13, weight: .semibold))
-                            .lineLimit(1)
-                        HStack(spacing: 3) {
-                            Crown(size: 11, color: entry.leads ? Theme.crown : Theme.muted)
-                            Text("\(entry.wins)")
-                                .font(.system(size: 12, weight: .semibold))
-                        }
-                        .foregroundStyle(entry.leads ? Theme.crown : Theme.muted)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(entry.name): \(entry.wins) galibiyet")
-                }
-            }
-            .padding(.top, 4)
-        }
-        .foregroundStyle(Theme.text)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .card(radius: 20)
     }
 }
 
@@ -319,6 +253,7 @@ struct MemoryDetailScreen: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Player.createdAt) private var players: [Player]
     @State private var editing = false
     @State private var askDelete = false
     /// Set once delete is confirmed, so the screen stops reading the memory while it leaves.
@@ -348,7 +283,7 @@ struct MemoryDetailScreen: View {
             Button("Sil", role: .destructive, action: delete)
             Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("Fotoğrafı, notu ve kupa tablosundaki galibiyeti de silinir. Geri alınamaz.")
+            Text("Fotoğrafı ve notu da silinir, oyuncuların istatistiklerinden düşer. Geri alınamaz.")
         }
     }
 
@@ -375,6 +310,27 @@ struct MemoryDetailScreen: View {
                             .lineSpacing(3)
                             .foregroundStyle(Theme.soft)
                     }
+                }
+
+                // Memories from before the app asked who played know only the winner, and
+                // the badge on the picture already names them.
+                if memory.players != nil && memory.table.count > 1 {
+                    let photos = players.photos
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Masadakiler").sectionLabel()
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
+                            ForEach(memory.table, id: \.self) { name in
+                                FaceCell(name: name, photo: photos[name], size: 52, crowned: name == memory.winner)
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel(name == memory.winner ? "\(name), kazanan" : name)
+                            }
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.top, 6)
+                        .padding(.bottom, 12)
+                        .card()
+                    }
+                    .padding(.top, 4)
                 }
 
                 if let board = memory.board {

@@ -3,7 +3,8 @@ import SwiftData
 import PhotosUI
 import BoardCore
 
-/// Add a memory, or edit one. Only the winner is required.
+/// Add a memory, or edit one. Only the winner is required; who else was at the table
+/// comes filled in from the game before.
 struct MemoryFormView: View {
     private let editing: GameMemory?
     /// The island this memory can carry: its own when editing, otherwise tonight's.
@@ -14,6 +15,8 @@ struct MemoryFormView: View {
         var title = ""
         var note = ""
         var winner: String?
+        /// Everyone at the table.
+        var players: Set<String> = []
         var date = Date()
         var photo: Data?
         var attach = false
@@ -22,9 +25,12 @@ struct MemoryFormView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Player.createdAt) private var players: [Player]
+    @Query(sort: [SortDescriptor(\GameMemory.date, order: .reverse), SortDescriptor(\GameMemory.createdAt, order: .reverse)])
+    private var memories: [GameMemory]
 
     @State private var draft: Draft
-    private let original: Draft
+    /// The draft as the form opened, to tell whether anything was changed.
+    @State private var original: Draft
     @State private var pickerItem: PhotosPickerItem?
     @State private var photoLoading = false
     @State private var photoFailed = false
@@ -33,8 +39,6 @@ struct MemoryFormView: View {
     @State private var adding = false
     @State private var newName = ""
     @FocusState private var nameFocused: Bool
-
-    private static let maxPlayers = 8
 
     init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, onSaved: @escaping () -> Void = {}) {
         self.editing = editing
@@ -45,22 +49,27 @@ struct MemoryFormView: View {
             title: editing?.title ?? "",
             note: editing?.note ?? "",
             winner: editing?.winner,
+            players: Set(editing?.table ?? []),
             date: editing?.date ?? Calendar.current.startOfDay(for: Date()),
             photo: editing?.photo,
             attach: editing.map { $0.board != nil } ?? (board != nil)
         )
-        self.original = start
+        _original = State(initialValue: start)
         _draft = State(initialValue: start)
     }
 
     private var dirty: Bool { draft != original }
 
-    /// The roster, plus this memory's winner if they are no longer on it.
+    /// The roster, plus anyone in this memory who is no longer on it.
     private var names: [String] {
         var all = players.map(\.name)
-        if let winner = draft.winner, !all.contains(winner) { all.append(winner) }
+        let extra = draft.players.union(draft.winner.map { [$0] } ?? []).subtracting(all)
+        all.append(contentsOf: extra.sorted())
         return all
     }
+
+    /// Those at the table, in the roster's order.
+    private var table: [String] { names.filter(draft.players.contains) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -68,6 +77,7 @@ struct MemoryFormView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     photoSection
+                    playersSection
                     winnerSection
                     field("Başlık") {
                         TextField("", text: $draft.title, prompt: Text("Bu oyuna bir isim ver (isteğe bağlı)").foregroundColor(Theme.muted))
@@ -143,17 +153,21 @@ struct MemoryFormView: View {
         .interactiveDismissDisabled(dirty)
         .onAppear {
             if players.isEmpty && draft.winner == nil { adding = true }
+            // A new memory starts with the table of the game before: the same group mostly
+            // plays again. Before any such game, with everyone on the roster.
+            if editing == nil && draft == original && draft.players.isEmpty {
+                let roster = Set(players.map(\.name))
+                let last = memories.first { $0.players != nil }.map { Set($0.table).intersection(roster) } ?? []
+                draft.players = last.isEmpty ? roster : last
+                original = draft
+            }
         }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             photoLoading = true
             photoFailed = false
             Task {
-                // Large photos take a moment to fetch and shrink; keep that off the screen's thread.
-                let prepared = await Task.detached(priority: .userInitiated) { () -> Data? in
-                    guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return nil }
-                    return image.preparedForStorage()
-                }.value
+                let prepared = await PhotoLoader.data(from: item)
                 photoLoading = false
                 if let prepared { draft.photo = prepared } else { photoFailed = true }
                 pickerItem = nil
@@ -265,36 +279,44 @@ struct MemoryFormView: View {
         }
     }
 
-    private var winnerSection: some View {
-        field("Kim kazandı?") {
+    /// "Kimler oynadı?": the roster, each name tapped in or out of the game.
+    private var playersSection: some View {
+        let photos = players.photos
+        return field("Kimler oynadı?") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(names, id: \.self) { name in
-                    let on = draft.winner == name
+                    let on = draft.players.contains(name)
                     Button {
-                        draft.winner = name
+                        if on {
+                            draft.players.remove(name)
+                            if draft.winner == name { draft.winner = nil }
+                        } else {
+                            draft.players.insert(name)
+                        }
                     } label: {
                         HStack(spacing: 10) {
-                            Text(String(name.prefix(1)))
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(on ? Theme.text : Theme.soft)
-                                .frame(width: 34, height: 34)
-                                .background(on ? Theme.wheat : Theme.well, in: Circle())
+                            Avatar(name: name, photo: photos[name], size: 34, highlighted: on)
                             Text(name)
                                 .font(.system(size: 15, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 0)
-                            if on { Crown(size: 16) }
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 19))
+                                .foregroundStyle(on ? Theme.accent : Color(hex: 0xC9B99F))
                         }
                         .padding(.leading, 8)
-                        .padding(.trailing, 12)
+                        .padding(.trailing, 10)
                         .frame(height: 52)
                         .background(on ? Theme.selected : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(on ? Theme.accent : Theme.line, lineWidth: on ? 2 : 1))
+                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Oynayan: \(name)")
+                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 }
-                if !adding && players.count < MemoryFormView.maxPlayers {
+                if !adding && players.count < Player.rosterLimit {
                     Button {
                         adding = true
                         nameFocused = true
@@ -327,7 +349,7 @@ struct MemoryFormView: View {
                         .submitLabel(.done)
                         .onSubmit(addPlayer)
                         .onChange(of: newName) { _, value in
-                            if value.count > 16 { newName = String(value.prefix(16)) }
+                            if value.count > Player.nameLimit { newName = String(value.prefix(Player.nameLimit)) }
                         }
                         .padding(.horizontal, 14)
                         .frame(height: 48)
@@ -340,31 +362,59 @@ struct MemoryFormView: View {
                         .padding(.horizontal, 18)
                         .frame(height: 48)
                         .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .opacity(cleanedName.isEmpty ? 0.45 : 1)
-                        .disabled(cleanedName.isEmpty)
+                        .opacity(Player.tidy(newName).isEmpty ? 0.45 : 1)
+                        .disabled(Player.tidy(newName).isEmpty)
                 }
+            }
+        }
+    }
+
+    /// "Kim kazandı?": the faces at the table; a tap crowns one.
+    private var winnerSection: some View {
+        let photos = players.photos
+        return field("Kim kazandı?") {
+            if table.isEmpty {
+                Text("Önce oynayanları seç.")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .card()
+            } else {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
+                    ForEach(table, id: \.self) { name in
+                        let on = draft.winner == name
+                        Button {
+                            draft.winner = name
+                        } label: {
+                            FaceCell(name: name, photo: photos[name], size: 54, crowned: on)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Kazanan: \(name)")
+                        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                    }
+                }
+                .padding(.horizontal, 8)
+                .padding(.top, 6)
+                .padding(.bottom, 12)
+                .card()
             }
         }
     }
 
     // MARK: Actions
 
-    private var cleanedName: String {
-        newName.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-    }
-
-    /// Adds the typed name to the roster and picks them as the winner. A name already
-    /// on the roster (whatever its capitals) just gets picked.
+    /// Adds the typed name to the roster and seats them at the table. A name already on
+    /// the roster (whatever its capitals) is just seated.
     private func addPlayer() {
-        let turkish = Locale(identifier: "tr_TR")
-        var name = cleanedName
+        let name = Player.tidy(newName)
         guard !name.isEmpty else { return }
-        name = name.prefix(1).uppercased(with: turkish) + name.dropFirst()
-        if let existing = players.first(where: { $0.name.lowercased(with: turkish) == name.lowercased(with: turkish) }) {
-            draft.winner = existing.name
+        if let existing = players.first(where: { Player.same($0.name, name) }) {
+            draft.players.insert(existing.name)
         } else {
             context.insert(Player(name: name))
-            draft.winner = name
+            draft.players.insert(name)
         }
         newName = ""
         adding = false
@@ -377,15 +427,18 @@ struct MemoryFormView: View {
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
         let attached = draft.attach ? board : nil
+        // The winner sits at the table whether ticked or not.
+        let seated = names.filter { draft.players.contains($0) || $0 == winner }
         if let editing {
             editing.date = day
             editing.winner = winner
+            editing.players = seated
             editing.title = title
             editing.note = note
             editing.photo = draft.photo
             editing.board = attached
         } else {
-            context.insert(GameMemory(date: day, winner: winner, title: title, note: note, photo: draft.photo, board: attached))
+            context.insert(GameMemory(date: day, winner: winner, players: seated, title: title, note: note, photo: draft.photo, board: attached))
         }
         try? context.save()
         dismiss()
@@ -393,7 +446,7 @@ struct MemoryFormView: View {
     }
 }
 
-private struct SmallButtonStyle: ButtonStyle {
+struct SmallButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 15, weight: .semibold))
@@ -423,7 +476,7 @@ extension UIImage {
 }
 
 /// The system camera.
-private struct CameraPicker: UIViewControllerRepresentable {
+struct CameraPicker: UIViewControllerRepresentable {
     let onImage: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
 
