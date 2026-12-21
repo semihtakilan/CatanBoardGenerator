@@ -40,7 +40,7 @@ final class JourneyTests: XCTestCase {
         if byIdentifier.exists {
             byIdentifier.tap()
         } else {
-            app.buttons.matching(NSPredicate(format: "label IN {'Anılar', 'Geri', 'Back'}")).firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label IN {'Anılar', 'Oyuncular', 'Geri', 'Back'}")).firstMatch.tap()
         }
     }
 
@@ -48,6 +48,18 @@ final class JourneyTests: XCTestCase {
     private func tab(_ label: String) -> XCUIElement {
         let inBar = app.tabBars.buttons[label]
         return inBar.exists ? inBar : app.buttons[label].firstMatch
+    }
+
+    /// Anything on screen with exactly this label, whatever kind of element it is.
+    private func element(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    /// Empties the player form's name field and types a new name.
+    private func retype(_ field: XCUIElement, _ name: String) {
+        // Tapped at its right end, so the cursor is after the last letter.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 16) + name)
     }
 
     private func button(startingWith label: String) -> XCUIElement {
@@ -244,24 +256,43 @@ final class JourneyTests: XCTestCase {
         app.buttons["Anı ekle"].tap()
         expect(text("Yeni anı"))
         expect(text("Kaydetmek için kazananı seç."))
+        expect(text("Önce oynayanları seç."))
         XCTAssertFalse(app.buttons["Kaydet"].isEnabled)
         let name = app.textFields["Yeni oyuncunun adı"]
         expect(name, "an empty roster opens the name field by itself")
         name.tap()
         name.typeText("ışıl")
         app.buttons["Ekle"].tap()
-        expect(button(startingWith: "I, Işıl"), "Turkish capital: ı becomes I, not İ")
-        XCTAssertTrue(app.buttons["Kaydet"].isEnabled)
-        expectGone(text("Kaydetmek için kazananı seç."))
+        expect(app.buttons["Oynayan: Işıl"], "Turkish capital: ı becomes I, not İ")
+        XCTAssertTrue(app.buttons["Oynayan: Işıl"].isSelected, "a new player is seated at the table")
+        expect(app.buttons["Kazanan: Işıl"])
+        XCTAssertFalse(app.buttons["Kaydet"].isEnabled, "seated, but nobody has won yet")
 
         // A second player; typing an existing name again adds nobody.
         app.buttons["Oyuncu ekle"].tap()
         name.typeText("Deniz\n")
-        expect(button(startingWith: "D, Deniz"))
+        expect(app.buttons["Oynayan: Deniz"])
         app.buttons["Oyuncu ekle"].tap()
         name.typeText("IŞIL\n")
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'I, Işıl'")).count, 1)
-        button(startingWith: "D, Deniz").tap()
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == 'Oynayan: Işıl'")).count, 1)
+
+        // A third, who sits tonight's game out: only those at the table can win it.
+        app.buttons["Oyuncu ekle"].tap()
+        name.typeText("Kerem\n")
+        expect(app.buttons["Kazanan: Kerem"])
+        app.buttons["Oynayan: Kerem"].tap()
+        expectGone(app.buttons["Kazanan: Kerem"])
+        XCTAssertFalse(app.buttons["Oynayan: Kerem"].isSelected)
+
+        // The winner; leaving the table takes the crown back.
+        app.buttons["Kazanan: Deniz"].tap()
+        XCTAssertTrue(app.buttons["Kaydet"].isEnabled)
+        expectGone(text("Kaydetmek için kazananı seç."))
+        app.buttons["Oynayan: Deniz"].tap()
+        XCTAssertFalse(app.buttons["Kaydet"].isEnabled)
+        app.buttons["Oynayan: Deniz"].tap()
+        app.buttons["Kazanan: Deniz"].tap()
+        XCTAssertTrue(app.buttons["Kazanan: Deniz"].isSelected)
 
         let title = app.textFields["Bu oyuna bir isim ver (isteğe bağlı)"]
         title.tap()
@@ -286,6 +317,10 @@ final class JourneyTests: XCTestCase {
         // Detail, and that night's board (read-only).
         text("Son turda en uzun yol").tap()
         expect(text("O akşamın tahtası"))
+        expect(text("MASADAKİLER"))
+        expect(element("Deniz, kazanan"))
+        expect(element("Işıl"))
+        XCTAssertFalse(element("Kerem").exists, "Kerem sat this one out")
         snap("ani-detayi")
         button(startingWith: "O akşamın tahtası").tap()
         expect(text("Temel · Dengeli"))
@@ -301,35 +336,116 @@ final class JourneyTests: XCTestCase {
         expectGone(text("Anıyı düzenle"))
         XCTAssertFalse(text("Kaydetmeden çıkılsın mı?").exists, "nothing changed, so no question")
         app.buttons["Düzenle"].tap()
-        button(startingWith: "I, Işıl").tap()
+        XCTAssertTrue(app.buttons["Oynayan: Deniz"].isSelected)
+        XCTAssertFalse(app.buttons["Oynayan: Kerem"].isSelected)
+        app.buttons["Kazanan: Işıl"].tap()
         app.buttons["Kaydet"].tap()
         expect(text("1.si · Işıl"))
+        expect(element("Işıl, kazanan"))
         goBack()
         expect(app.navigationBars["Anılar"])
         expect(text("1.si · Işıl"))
 
         // A second memory from the list, without a title or a board.
         app.buttons["Yeni anı ekle"].tap()
-        button(startingWith: "D, Deniz").tap()
+        // The table comes over from the game before: Işıl and Deniz, without Kerem.
+        expect(app.buttons["Oynayan: Deniz"])
+        XCTAssertTrue(app.buttons["Oynayan: Deniz"].isSelected)
+        XCTAssertTrue(app.buttons["Oynayan: Işıl"].isSelected)
+        XCTAssertFalse(app.buttons["Oynayan: Kerem"].isSelected)
+        XCTAssertFalse(app.buttons["Kaydet"].isEnabled)
+        app.buttons["Kazanan: Deniz"].tap()
         // Tapped at its right end, where the switch itself is: on some systems a tap on
-        // the row's text does not flip it.
-        app.switches.matching(NSPredicate(format: "label BEGINSWITH 'O akşamın tahtasını ekle'")).firstMatch
-            .coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        // the row's text does not flip it. A tap at a point does not scroll, so bring the
+        // switch into view first.
+        let attach = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'O akşamın tahtasını ekle'")).firstMatch
+        expect(attach)
+        if !attach.isHittable { app.swipeUp() }
+        attach.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(attach.value as? String, "0", "the board is left out")
         app.buttons["Kaydet"].tap()
         expect(text("2 oyun"))
         expect(text("DAHA ESKİ"))
         snap("anilar-iki")
 
+        // The players tab: everyone ranked, with their figures. Işıl and Deniz are level,
+        // so both lead; Kerem has yet to play.
+        tab("Oyuncular").tap()
+        expect(app.navigationBars["Oyuncular"])
+        expect(text("3 oyuncu"))
+        expect(app.buttons["1. Işıl: 2 oyun, 1 galibiyet"])
+        expect(app.buttons["2. Deniz: 2 oyun, 1 galibiyet"])
+        expect(app.buttons["3. Kerem: 0 oyun, 0 galibiyet"])
+        snap("oyuncular")
+
+        // A player's page: their figures and their games, which open from here.
+        app.buttons["2. Deniz: 2 oyun, 1 galibiyet"].tap()
+        expect(text("Sıralamanın lideri"))
+        expect(element("Oyun: 2"))
+        expect(element("Galibiyet: 1"))
+        expect(element("Kazanma oranı: %50"))
+        expect(element("En uzun seri: 1"))
+        expect(app.images["Fotoğraf eklenmedi"])
+        expect(text("OYUNLARI"))
+        snap("oyuncu-sayfasi")
+        button(startingWith: "Deniz kazandı, ").tap()
+        expect(text("MASADAKİLER"))
+        expect(element("Deniz, kazanan"))
+        goBack()
+        expect(text("OYUNLARI"))
+
+        // A name someone else has is refused; a new one renames them in every memory.
+        app.buttons["Düzenle"].tap()
+        expect(text("Oyuncuyu düzenle"))
+        let playerName = app.textFields["Oyuncunun adı"]
+        retype(playerName, "ışıl")
+        expect(text("Bu isimde bir oyuncu zaten var."))
+        XCTAssertFalse(app.buttons["Kaydet"].isEnabled)
+        retype(playerName, "derin")
+        expectGone(text("Bu isimde bir oyuncu zaten var."))
+        app.buttons["Kaydet"].tap()
+        expectGone(text("Oyuncuyu düzenle"))
+        expect(text("Derin"))
+        expect(element("Galibiyet: 1"), "the wins follow the new name")
+        expect(button(startingWith: "Derin kazandı, "))
+        goBack()
+        expect(app.buttons["2. Derin: 2 oyun, 1 galibiyet"])
+
+        // Kerem on a page of their own, then off the roster.
+        app.buttons["3. Kerem: 0 oyun, 0 galibiyet"].tap()
+        expect(text("Henüz oyun oynamadı"))
+        expect(element("Kazanma oranı: –"))
+        app.buttons["Oyuncuyu sil"].tap()
+        expect(text("Kerem silinsin mi?"))
+        snap("oyuncu-silme-onayi")
+        app.buttons["Sil"].tap()
+        expect(app.navigationBars["Oyuncular"])
+        expect(text("2 oyuncu"))
+        expectGone(app.buttons["3. Kerem: 0 oyun, 0 galibiyet"])
+
+        // A player added here, by name alone.
+        app.buttons["Yeni oyuncu ekle"].tap()
+        expect(text("Yeni oyuncu"))
+        XCTAssertFalse(app.buttons["Kaydet"].isEnabled)
+        app.textFields["Oyuncunun adı"].tap()
+        app.textFields["Oyuncunun adı"].typeText("selin")
+        app.buttons["Oyuncuyu kaydet"].tap()
+        expect(app.buttons["3. Selin: 0 oyun, 0 galibiyet"])
+        expect(text("3 oyuncu"))
+
         // Everything is still there after a restart.
         app.terminate()
         app.launch()
+        tab("Oyuncular").tap()
+        expect(app.buttons["2. Derin: 2 oyun, 1 galibiyet"])
+        expect(app.buttons["3. Selin: 0 oyun, 0 galibiyet"])
         tab("Anılar").tap()
         expect(text("2 oyun"))
         expect(text("DAHA ESKİ"))
 
         // Delete the newest; the other one takes its place.
-        expect(text("Deniz kazandı"))
-        text("Deniz kazandı").tap()
+        expect(text("Derin kazandı"))
+        text("Derin kazandı").tap()
         XCTAssertFalse(text("O akşamın tahtası").exists)
         app.buttons["Anıyı sil"].tap()
         expect(text("Bu anı silinsin mi?"))
@@ -339,7 +455,7 @@ final class JourneyTests: XCTestCase {
         deleteOpenMemory()
         expect(app.navigationBars["Anılar"])
         expect(text("1 oyun"))
-        expectGone(text("Deniz kazandı"))
+        expectGone(text("Derin kazandı"))
         expect(text("Son turda en uzun yol"))
 
         // Delete the last one: the empty state returns, the players stay.
@@ -348,8 +464,13 @@ final class JourneyTests: XCTestCase {
         expect(text("Henüz anı yok"))
         snap("anilar-bos")
         app.buttons["İlk anıyı ekle"].tap()
-        expect(button(startingWith: "D, Deniz"), "the roster survives its memories")
+        expect(app.buttons["Oynayan: Derin"], "the roster survives its memories")
+        XCTAssertTrue(app.buttons["Oynayan: Selin"].isSelected, "with no game to copy, everyone is seated")
         app.buttons["Vazgeç"].tap()
+
+        // With no games left, nobody leads.
+        tab("Oyuncular").tap()
+        expect(app.buttons["1. Işıl: 0 oyun, 0 galibiyet"])
     }
 
     /// Both looks draw an island of each size.
@@ -409,7 +530,8 @@ final class JourneyTests: XCTestCase {
         if !name.exists { app.buttons["Oyuncu ekle"].tap() }
         name.tap()
         name.typeText("Mert\n")
-        expect(button(startingWith: "M, Mert"))
+        expect(app.buttons["Oynayan: Mert"])
+        app.buttons["Kazanan: Mert"].tap()
 
         app.buttons["Galeriden seç"].tap()
         // The first time, the picker shows a privacy note with its own icon above the
@@ -434,12 +556,38 @@ final class JourneyTests: XCTestCase {
         expect(app.images["Oyun fotoğrafı"], "the photo is on the memory card")
         snap("anilar-fotograf")
 
+        // A face for the winner, from the library too.
+        tab("Oyuncular").tap()
+        let mert = button(startingWith: "1. Mert: ")
+        expect(mert)
+        mert.tap()
+        expect(app.images["Fotoğraf eklenmedi"])
+        app.buttons["Düzenle"].tap()
+        expect(text("Oyuncuyu düzenle"))
+        app.buttons["Galeriden seç"].tap()
+        XCTAssertTrue(photo.waitForExistence(timeout: 15))
+        photo.tap()
+        expect(app.images["Seçilen oyuncu fotoğrafı"], "the chosen face is shown in the form", timeout: 20)
+        expect(app.buttons["Fotoğrafı kaldır"])
+        snap("oyuncu-formu-fotograf")
+        app.buttons["Kaydet"].tap()
+        expect(app.images["Oyuncunun fotoğrafı"])
+        snap("oyuncu-sayfasi-fotograf")
+        goBack()
+        expect(app.navigationBars["Oyuncular"])
+        snap("oyuncular-fotograf")
+
         // Still there after a restart.
         app.terminate()
         app.launch()
+        tab("Oyuncular").tap()
+        button(startingWith: "1. Mert: ").tap()
+        expect(app.images["Oyuncunun fotoğrafı"])
+        goBack()
         tab("Anılar").tap()
         text("Mert kazandı").tap()
         expect(app.images["Oyun fotoğrafı"])
+        expect(text("MASADAKİLER"))
         snap("ani-detayi-fotograf")
     }
 
