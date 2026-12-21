@@ -1,0 +1,1 @@
+game night,map,random,balanced,setup,tiles,tabletop,winner,stats,scoreboard,players,dice,resources
