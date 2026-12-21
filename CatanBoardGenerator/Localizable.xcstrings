@@ -1571,6 +1571,16 @@
         }
       }
     },
+    "Privacy policy" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlilik politikası"
+          }
+        }
+      }
+    },
     "Ram rock" : {
       "localizations" : {
         "tr" : {
@@ -2027,6 +2037,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güncelle"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm %@"
           }
         }
       }

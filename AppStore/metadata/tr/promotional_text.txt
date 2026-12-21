@@ -1,0 +1,1 @@
+Tek dokunuşla adil bir ada kur, adım adım diz, her oyun gecesini kaydet: kim oynadı, kim kazandı, hangi adada.

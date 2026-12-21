@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C0DE00000000000000000010"
-               BuildableName = "CatanBoardGenerator.app"
+               BuildableName = "AdaKur.app"
                BlueprintName = "CatanBoardGenerator"
                ReferencedContainer = "container:CatanBoardGenerator.xcodeproj">
             </BuildableReference>
@@ -55,7 +55,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C0DE00000000000000000010"
-            BuildableName = "CatanBoardGenerator.app"
+            BuildableName = "AdaKur.app"
             BlueprintName = "CatanBoardGenerator"
             ReferencedContainer = "container:CatanBoardGenerator.xcodeproj">
          </BuildableReference>
@@ -72,7 +72,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C0DE00000000000000000010"
-            BuildableName = "CatanBoardGenerator.app"
+            BuildableName = "AdaKur.app"
             BlueprintName = "CatanBoardGenerator"
             ReferencedContainer = "container:CatanBoardGenerator.xcodeproj">
          </BuildableReference>
