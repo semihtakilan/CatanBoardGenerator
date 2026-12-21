@@ -3,7 +3,7 @@ import BoardCore
 
 /// Tonight's island's settings, changed without leaving the board: the box, balanced or
 /// random, and the rules. It opens on the island's own settings. Nothing changes until
-/// "Bu ayarlarla yeni ada kur"; closing the sheet keeps the island and the settings as
+/// "Build with these settings"; closing the sheet keeps the island and the settings as
 /// they were.
 struct IslandSettingsSheet: View {
     @EnvironmentObject private var app: AppState
@@ -29,7 +29,7 @@ struct IslandSettingsSheet: View {
         // in reach at the bottom.
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Ada ayarları")
+                Text("Island settings")
                     .font(.display(22))
                     .foregroundStyle(Theme.text)
                 PackChoice(pack: $pack)
@@ -49,7 +49,7 @@ struct IslandSettingsSheet: View {
                 app.rebuildIsland(pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
                 dismiss()
             } label: {
-                Label("Bu ayarlarla yeni ada kur", systemImage: "dice.fill")
+                Label("Build with these settings", systemImage: "dice.fill")
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.horizontal, 20)
@@ -84,39 +84,41 @@ struct ChoiceGroup<Content: View>: View {
     }
 }
 
-/// "Oyun": the box the island is built from.
+/// "Game": the box the island is built from.
 struct PackChoice: View {
     @Binding var pack: Pack
 
     var body: some View {
-        ChoiceGroup("Oyun") {
+        ChoiceGroup(String(localized: "Game")) {
             HStack(spacing: 10) {
-                PackCard(pack: .base, title: "Temel oyun", detail: "3–4 oyuncu\n19 parça", selected: pack == .base) { pack = .base }
-                PackCard(pack: .ext, title: "5–6 genişleme", detail: "5–6 oyuncu\n30 parça", selected: pack == .ext) { pack = .ext }
+                PackCard(pack: .base, title: String(localized: "Base game"), detail: String(localized: "3–4 players\n19 tiles"),
+                         selected: pack == .base) { pack = .base }
+                PackCard(pack: .ext, title: String(localized: "5–6 extension"), detail: String(localized: "5–6 players\n30 tiles"),
+                         selected: pack == .ext) { pack = .ext }
             }
         }
     }
 }
 
-/// "Dağılım": balanced or random, and the rules a balanced island follows.
+/// "Distribution": balanced or random, and the rules a balanced island follows.
 struct DistributionChoice: View {
     @Binding var mode: Mode
     @Binding var avoidClusters: Bool
     @Binding var shufflePorts: Bool
 
     var body: some View {
-        ChoiceGroup("Dağılım") {
-            ChoicePills(options: [(Mode.balanced, "Dengeli"), (Mode.random, "Rastgele")], selection: $mode)
+        ChoiceGroup(String(localized: "Distribution")) {
+            ChoicePills(options: [(Mode.balanced, String(localized: "Balanced")), (Mode.random, String(localized: "Random"))], selection: $mode)
 
-            Text(mode == .balanced ? "Kaynaklar ve şans adaya eşit yayılır." : "Kural yok, tamamen şans. Kaos sevenlere.")
+            Text(mode == .balanced ? "Resources and luck are spread evenly over the island." : "No rules, pure luck. For those who like chaos.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 2)
 
             VStack(spacing: 0) {
-                RuleRow(title: "Aynı kaynaklar kümelenmesin", isOn: $avoidClusters, locked: mode == .random)
+                RuleRow(title: String(localized: "Keep same resources apart"), isOn: $avoidClusters, locked: mode == .random)
                 Divider().overlay(Theme.line)
-                RuleRow(title: "Limanları da karıştır", isOn: $shufflePorts, locked: false)
+                RuleRow(title: String(localized: "Shuffle the ports too"), isOn: $shufflePorts, locked: false)
             }
             .card()
         }
@@ -134,12 +136,12 @@ private struct PackCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
-                    PackGlyph(pack: pack, color: selected ? Theme.chocolate : Color(hex: 0xCDBB9E))
+                    PackGlyph(pack: pack, color: selected ? Theme.strong : Theme.edge)
                         .frame(width: 54, height: 48)
                     Spacer(minLength: 0)
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 20))
-                        .foregroundStyle(selected ? Theme.accent : Color(hex: 0xC9B99F))
+                        .foregroundStyle(selected ? Theme.accent : Theme.edge)
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 2) {

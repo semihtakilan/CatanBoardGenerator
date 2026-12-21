@@ -165,9 +165,10 @@
 				};
 			};
 			buildConfigurationList = C0DE00000000000000000007 /* Build configuration list for PBXProject "CatanBoardGenerator" */;
-			developmentRegion = tr;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				tr,
 				Base,
 			);
@@ -291,11 +292,10 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Ada Kur";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Oyun fotoğrafını çekip anıya eklemek için kamera kullanılır.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to take a game photo and add it to a memory.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -318,11 +318,10 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Ada Kur";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Oyun fotoğrafını çekip anıya eklemek için kamera kullanılır.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to take a game photo and add it to a memory.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

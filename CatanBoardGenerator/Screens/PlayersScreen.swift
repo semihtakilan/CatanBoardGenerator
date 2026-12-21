@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import BoardCore
 
-/// "Oyuncular": everyone in the group, ranked by their wins. A player opens to their own
+/// "Players": everyone in the group, ranked by their wins. A player opens to their own
 /// page with their photo, their figures and the games they played.
 struct PlayersScreen: View {
     @Query(sort: \Player.createdAt) private var players: [Player]
@@ -18,7 +18,7 @@ struct PlayersScreen: View {
             }
         }
         .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle("Oyuncular")
+        .navigationTitle("Players")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if players.count < Player.rosterLimit {
@@ -27,7 +27,7 @@ struct PlayersScreen: View {
                     } label: {
                         Image(systemName: "plus").fontWeight(.semibold)
                     }
-                    .accessibilityLabel("Yeni oyuncu ekle")
+                    .accessibilityLabel("Add a new player")
                 }
             }
         }
@@ -44,14 +44,14 @@ struct PlayersScreen: View {
                 .frame(width: 92, height: 92)
                 .background(Theme.wheat.opacity(0.3), in: Circle())
                 .accessibilityHidden(true)
-            Text("Henüz oyuncu yok")
+            Text("No players yet")
                 .font(.display(26))
                 .foregroundStyle(Theme.text)
-            Text("Masadakileri ekle, fotoğraflarını koy. Kim kaç oyun kazandı, burada görünür.")
+            Text("Add the people at your table and give them photos. Who won how many games shows here.")
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.soft)
                 .multilineTextAlignment(.center)
-            Button("İlk oyuncuyu ekle") { showForm = true }
+            Button("Add the first player") { showForm = true }
                 .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: 220)
                 .padding(.top, 8)
@@ -68,11 +68,11 @@ struct PlayersScreen: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Kim kaç oyun oynadı, kaç kez kazandı.")
+                    Text("Games played and games won.")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.muted)
                     Spacer(minLength: 8)
-                    Text("\(players.count) oyuncu")
+                    Text("\(players.count) players")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                 }
@@ -94,11 +94,16 @@ struct PlayersScreen: View {
 }
 
 extension PlayerRecord {
-    /// "%60"
+    /// "60%", or "%60" in Turkish
     var rateText: String {
         guard let winRate else { return "–" }
-        return "%\(Int((winRate * 100).rounded()))"
+        return String(localized: "\(Int((winRate * 100).rounded()))%")
     }
+
+    /// "5 games"
+    var gamesText: String { String(localized: "\(games) games") }
+    /// "3 wins"
+    var winsText: String { String(localized: "\(wins) wins") }
 }
 
 private struct PlayerRow: View {
@@ -109,7 +114,7 @@ private struct PlayerRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("\(rank)")
+            Text(verbatim: "\(rank)")
                 .font(.display(16))
                 .foregroundStyle(leads ? Theme.crown : Theme.muted)
                 .frame(width: 20)
@@ -122,15 +127,15 @@ private struct PlayerRow: View {
                 Text(record.name)
                     .font(.display(18))
                     .lineLimit(1)
-                Text(record.games == 0 ? "Henüz oyun yok" : "\(record.games) oyun · \(record.rateText) kazanma")
+                Text(record.games == 0 ? String(localized: "No games yet") : String(localized: "\(record.gamesText) · \(record.rateText) win rate"))
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
             HStack(spacing: 4) {
-                Crown(size: 15, color: record.wins > 0 ? Theme.crown : Color(hex: 0xCDBB9E))
-                Text("\(record.wins)")
+                Crown(size: 15, color: record.wins > 0 ? Theme.crown : Theme.edge)
+                Text(verbatim: "\(record.wins)")
                     .font(.display(19))
                     .foregroundStyle(record.wins > 0 ? Theme.text : Theme.muted)
             }
@@ -145,7 +150,7 @@ private struct PlayerRow: View {
         .card(radius: 18)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(rank). \(record.name): \(record.games) oyun, \(record.wins) galibiyet")
+        .accessibilityLabel(Text(verbatim: "\(rank). \(record.name): \(record.gamesText), \(record.winsText)"))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -178,18 +183,18 @@ struct PlayerScreen: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Düzenle") { editing = true }
+                Button("Edit") { editing = true }
                     .disabled(deleted)
             }
         }
         .sheet(isPresented: $editing) {
             PlayerFormView(editing: player)
         }
-        .alert("\(deleted ? "Oyuncu" : player.name) silinsin mi?", isPresented: $askDelete) {
-            Button("Sil", role: .destructive, action: delete)
-            Button("Vazgeç", role: .cancel) {}
+        .alert("Delete \(deleted ? String(localized: "the player") : player.name)?", isPresented: $askDelete) {
+            Button("Delete", role: .destructive, action: delete)
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Oyuncu listesinden ve sıralamadan çıkar. Anılardaki oyunları ve adı kalır.")
+            Text("They leave the roster and the standings. Their games and name stay in the memories.")
         }
     }
 
@@ -204,7 +209,7 @@ struct PlayerScreen: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(spacing: 8) {
                     Avatar(name: player.name, photo: player.photo, size: 128, highlighted: leads,
-                           label: player.photo == nil ? "Fotoğraf eklenmedi" : "Oyuncunun fotoğrafı")
+                           label: player.photo == nil ? String(localized: "No photo added") : String(localized: "The player's photo"))
                         .overlay(Circle().strokeBorder(leads ? Theme.crown : Theme.line, lineWidth: leads ? 4 : 1))
                         .overlay(alignment: .top) {
                             if leads { Crown(size: 40).offset(y: -30) }
@@ -219,20 +224,20 @@ struct PlayerScreen: View {
                 .frame(maxWidth: .infinity)
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    Figure(value: "\(record.games)", label: "Oyun")
-                    Figure(value: "\(record.wins)", label: "Galibiyet")
-                    Figure(value: record.rateText, label: "Kazanma oranı")
-                    Figure(value: "\(record.bestStreak)", label: "En uzun seri")
+                    Figure(value: "\(record.games)", label: String(localized: "Games"))
+                    Figure(value: "\(record.wins)", label: String(localized: "Wins"))
+                    Figure(value: record.rateText, label: String(localized: "Win rate"))
+                    Figure(value: "\(record.bestStreak)", label: String(localized: "Longest streak"))
                 }
 
                 if record.streak >= 2 || lastWin != nil {
                     VStack(alignment: .leading, spacing: 6) {
                         if record.streak >= 2 {
-                            Label("Üst üste \(record.streak) oyundur kazanıyor", systemImage: "flame.fill")
+                            Label("Won the last \(record.streak) games in a row", systemImage: "flame.fill")
                                 .foregroundStyle(Theme.accent)
                         }
                         if let lastWin {
-                            Label("Son galibiyet: \(lastWin.date.longTurkish)", systemImage: "crown.fill")
+                            Label("Last win: \(lastWin.date.longDay)", systemImage: "crown.fill")
                                 .foregroundStyle(Theme.soft)
                         }
                     }
@@ -241,7 +246,7 @@ struct PlayerScreen: View {
                 }
 
                 if !games.isEmpty {
-                    Text("Oyunları").sectionLabel().padding(.top, 2)
+                    Text("Their games").sectionLabel().padding(.top, 2)
                     VStack(spacing: 8) {
                         ForEach(games) { memory in
                             NavigationLink(value: memory) {
@@ -252,7 +257,7 @@ struct PlayerScreen: View {
                     }
                 }
 
-                Button("Oyuncuyu sil", role: .destructive) { askDelete = true }
+                Button("Delete player", role: .destructive) { askDelete = true }
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.warn)
                     .frame(maxWidth: .infinity, minHeight: 48)
@@ -265,9 +270,9 @@ struct PlayerScreen: View {
     }
 
     private func standing(_ record: PlayerRecord, rank: Int, leads: Bool) -> String {
-        if record.games == 0 { return "Henüz oyun oynamadı" }
-        if leads { return "Sıralamanın lideri" }
-        return "Sıralamada \(rank)."
+        if record.games == 0 { return String(localized: "Has not played yet") }
+        if leads { return String(localized: "Leads the standings") }
+        return String(localized: "Ranked #\(rank)")
     }
 
     private func delete() {
@@ -282,7 +287,7 @@ struct PlayerScreen: View {
     }
 }
 
-/// One figure on a player's page: "3" over "Galibiyet".
+/// One figure on a player's page: "3" over "Wins".
 private struct Figure: View {
     let value: String
     let label: String
@@ -301,7 +306,7 @@ private struct Figure: View {
         .padding(.vertical, 12)
         .card()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(value)")
+        .accessibilityLabel(Text(verbatim: "\(label): \(value)"))
     }
 }
 
@@ -319,7 +324,7 @@ private struct GameRow: View {
                 Text(memory.displayTitle)
                     .font(.system(size: 15, weight: .semibold))
                     .lineLimit(1)
-                Text(memory.date.longTurkish)
+                Text(memory.date.longDay)
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }
@@ -336,7 +341,7 @@ private struct GameRow: View {
         .card()
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(memory.displayTitle), \(memory.date.longTurkish)\(won ? ", kazandı" : "")")
+        .accessibilityLabel(Text(verbatim: ([memory.displayTitle, memory.date.longDay] + (won ? [String(localized: "won")] : [])).joined(separator: ", ")))
         .accessibilityAddTraits(.isButton)
     }
 }

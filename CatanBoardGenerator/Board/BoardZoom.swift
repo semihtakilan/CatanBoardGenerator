@@ -68,18 +68,18 @@ struct ZoomableBoard: View {
                         Button(action: fit) {
                             Image(systemName: "arrow.down.right.and.arrow.up.left")
                                 .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(Theme.chocolate)
+                                .foregroundStyle(Theme.strong)
                                 .frame(width: 40, height: 40)
                                 .background(Theme.card, in: Circle())
                                 .overlay(Circle().strokeBorder(Theme.line, lineWidth: 1))
-                                .shadow(color: Theme.chocolate.opacity(0.12), radius: 6, y: 2)
+                                .shadow(color: Theme.shadow.opacity(0.12), radius: 6, y: 2)
                                 .padding(4)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .padding(.trailing, 12)
                         .padding(.top, 4)
-                        .accessibilityLabel("Haritayı sığdır")
+                        .accessibilityLabel("Fit the map")
                         .transition(.opacity.combined(with: .scale(scale: 0.8)))
                     }
                 }

@@ -5,13 +5,24 @@ import XCTest
 ///
 /// The tests share the app's saved data and run in the order of their numbers, so
 /// start from a fresh install: delete the app from the simulator first.
+///
+/// The journey is walked in Turkish, whatever the simulator's language; the later tests
+/// look at the dark appearance, at English and at the offer of an update.
 final class JourneyTests: XCTestCase {
     private var app: XCUIApplication!
     private var shot = 0
 
     override func setUp() {
         continueAfterFailure = false
+        launch()
+    }
+
+    /// Starts the app in a language. `storeVersion` is the version the App Store is said
+    /// to have ("off": none), so no test waits on the network.
+    private func launch(language: String = "tr", storeVersion: String = "off") {
         app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "tr" ? "tr_TR" : "en_US"]
+        app.launchEnvironment["UPDATE_CHECK"] = storeVersion
         app.launch()
     }
 
@@ -34,13 +45,27 @@ final class JourneyTests: XCTestCase {
 
     private func text(_ label: String) -> XCUIElement { app.staticTexts[label] }
 
+    /// How bright the background on screen is, from 0 (black) to 1 (white): the app's
+    /// paper is near 0.9, its dark table near 0.1.
+    private func backgroundBrightness() -> CGFloat {
+        guard let screen = XCUIScreen.main.screenshot().image.cgImage else { return -1 }
+        // A spot at the left edge, below the title: nothing is drawn there.
+        let spot = CGRect(x: 6, y: screen.height / 6, width: 1, height: 1)
+        var pixel = [UInt8](repeating: 0, count: 4)
+        guard let crop = screen.cropping(to: spot),
+              let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return -1 }
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return (CGFloat(pixel[0]) + CGFloat(pixel[1]) + CGFloat(pixel[2])) / (3 * 255)
+    }
+
     /// The system's back button, wherever this system puts it and whatever it calls it.
     private func goBack() {
         let byIdentifier = app.buttons["BackButton"]
         if byIdentifier.exists {
             byIdentifier.tap()
         } else {
-            app.buttons.matching(NSPredicate(format: "label IN {'Anılar', 'Oyuncular', 'Geri', 'Back'}")).firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label IN {'Anılar', 'Oyuncular', 'Geri', 'Memories', 'Players', 'Back'}")).firstMatch.tap()
         }
     }
 
@@ -60,6 +85,11 @@ final class JourneyTests: XCTestCase {
         // Tapped at its right end, so the cursor is after the last letter.
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 16) + name)
+    }
+
+    /// A section's small heading. It is shown in capitals; what it reports may be either.
+    private func heading(_ label: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
     }
 
     private func button(startingWith label: String) -> XCUIElement {
@@ -535,8 +565,9 @@ final class JourneyTests: XCTestCase {
 
         app.buttons["Galeriden seç"].tap()
         // The first time, the picker shows a privacy note with its own icon above the
-        // photos, so ask for a photo by its label rather than for "the first image".
-        let photo = app.scrollViews.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo,'")).firstMatch
+        // photos, so ask for a photo by its label rather than for "the first image". The
+        // system's picker speaks the app's language.
+        let photo = app.scrollViews.images.matching(NSPredicate(format: "label BEGINSWITH 'Fotoğraf,' OR label BEGINSWITH 'Photo,'")).firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: 15), "the photo library did not open")
         photo.tap()
         expect(app.buttons["Fotoğrafı kaldır"], "the chosen photo is shown in the form", timeout: 20)
@@ -591,4 +622,163 @@ final class JourneyTests: XCTestCase {
         snap("ani-detayi-fotograf")
     }
 
+    /// The dark appearance: the same screens on the dark table, following the system.
+    func test4DarkAppearance() throws {
+        app.terminate()
+        XCUIDevice.shared.appearance = .dark
+        addTeardownBlock { XCUIDevice.shared.appearance = .light }
+
+        // Some simulators keep the old appearance until they are restarted. The system's
+        // own Settings shows whether this one went dark; if it did not, there is nothing
+        // to compare the app with.
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        Thread.sleep(forTimeInterval: 1.5)
+        let systemIsDark = backgroundBrightness() < 0.3
+        settings.terminate()
+        try XCTSkipUnless(systemIsDark, "The simulator did not switch to dark. Set it dark, restart it and run again: xcrun simctl ui <device> appearance dark")
+
+        launch()
+        expect(text("Bu akşamın adası"))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertLessThan(backgroundBrightness(), 0.25, "the system is dark and the app is not: it should follow the system")
+        app.buttons["3D set"].tap()
+        snap("koyu-tahta-3d")
+        app.buttons["Klasik"].tap()
+        snap("koyu-tahta-klasik")
+        let score = button(startingWith: "Denge puanı")
+        score.tap()
+        let detail = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Spiral dizilim'")).firstMatch
+        expect(detail)
+        snap("koyu-denge")
+        closeSheet(showing: detail)
+        app.buttons["Ada ayarları"].tap()
+        expect(text("Ada ayarları"))
+        snap("koyu-ada-ayarlari")
+        closeSheet(showing: text("Ada ayarları"))
+        // The setup may have been left half way by the test before.
+        app.buttons.matching(NSPredicate(format: "label IN {'Adım adım kur', 'Devam et'}")).firstMatch.tap()
+        expect(text("Adım adım kurulum"))
+        snap("koyu-kurulum")
+        app.buttons["Kurulumdan çık"].tap()
+
+        tab("Anılar").tap()
+        expect(text("Mert kazandı"))
+        snap("koyu-anilar")
+        text("Mert kazandı").tap()
+        expect(app.buttons["Anıyı sil"])
+        snap("koyu-ani-detayi")
+        app.buttons["Düzenle"].tap()
+        expect(text("Anıyı düzenle"))
+        snap("koyu-ani-formu")
+        app.buttons["Vazgeç"].tap()
+        goBack()
+
+        tab("Oyuncular").tap()
+        expect(text("4 oyuncu"))
+        snap("koyu-oyuncular")
+        button(startingWith: "1. Mert: ").tap()
+        expect(text("Sıralamanın lideri"))
+        snap("koyu-oyuncu-sayfasi")
+        app.buttons["Düzenle"].tap()
+        expect(text("Oyuncuyu düzenle"))
+        snap("koyu-oyuncu-formu")
+        app.buttons["Vazgeç"].tap()
+        goBack()
+    }
+
+    /// English, the app's first language: the same data, read in English.
+    func test5English() {
+        app.terminate()
+        launch(language: "en")
+
+        expect(text("Tonight's island"))
+        expect(text("5–6 players · Balanced"))
+        expect(app.buttons["Shuffle"])
+        expect(app.buttons["Classic"])
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Island map. Row 1: '")).firstMatch.exists,
+                      "the board describes itself in English")
+        snap("en-board")
+        app.buttons["Island settings"].tap()
+        expect(text("Island settings"))
+        expect(heading("Distribution"))
+        expect(app.buttons["Build with these settings"])
+        expect(app.switches["Shuffle the ports too"])
+        snap("en-island-settings")
+        closeSheet(showing: text("Island settings"))
+        app.buttons.matching(NSPredicate(format: "label IN {'Set up step by step', 'Continue'}")).firstMatch.tap()
+        expect(text("Step-by-step setup"))
+        // Wherever the setup was left, back to its first step.
+        while app.buttons["Back"].exists { app.buttons["Back"].tap() }
+        expect(heading("Step 1 / 32"))
+        expect(text("31 steps left"))
+        expect(text("Row 1 · spot 1 from the left"))
+        expect(app.buttons["Next"])
+        snap("en-setup")
+        app.buttons["Leave the setup"].tap()
+
+        // One game and one win read as one: "1 game", not "1 games".
+        tab("Memories").tap()
+        expect(text("1 game"))
+        expect(heading("Latest game"))
+        expect(text("Mert won"))
+        expect(text("Winner · Mert"))
+        snap("en-memories")
+        text("Mert won").tap()
+        expect(app.buttons["Delete memory"])
+        expect(heading("At the table"))
+        snap("en-memory")
+        app.buttons["Edit"].tap()
+        expect(text("Edit memory"))
+        expect(heading("Who played?"))
+        expect(app.buttons["Winner: Mert"])
+        snap("en-memory-form")
+        app.buttons["Cancel"].tap()
+        goBack()
+
+        tab("Players").tap()
+        expect(text("4 players"))
+        expect(app.buttons["1. Mert: 1 game, 1 win"])
+        // Everyone on the roster sat at that game; only Mert won it.
+        expect(app.buttons["2. Işıl: 1 game, 0 wins"])
+        snap("en-players")
+        app.buttons["1. Mert: 1 game, 1 win"].tap()
+        expect(text("Leads the standings"))
+        expect(element("Games: 1"))
+        expect(element("Win rate: 100%"))
+        expect(heading("Their games"))
+        snap("en-player")
+        goBack()
+    }
+
+    /// When the App Store has a later version, the app offers it as it opens, in the
+    /// phone's language; "Later" leaves the app as it was.
+    func test6UpdateOffer() {
+        app.terminate()
+        launch(storeVersion: "9.0")
+        let offer = app.alerts["Yeni sürüm var"]
+        expect(offer)
+        expect(offer.staticTexts["9.0 sürümü App Store'da."])
+        expect(offer.buttons["Güncelle"])
+        snap("guncelleme-teklifi")
+        offer.buttons["Sonra"].tap()
+        expectGone(offer)
+        expect(text("Bu akşamın adası"))
+
+        app.terminate()
+        launch(language: "en", storeVersion: "9.0")
+        let english = app.alerts["A new version is available"]
+        expect(english)
+        expect(english.staticTexts["Version 9.0 is on the App Store."])
+        expect(english.buttons["Update"])
+        snap("en-update-offer")
+        english.buttons["Later"].tap()
+        expectGone(english)
+
+        // The version this build already has, or an older one, is not offered.
+        app.terminate()
+        launch(storeVersion: "1.0")
+        expect(text("Bu akşamın adası"))
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "nothing to offer")
+    }
 }

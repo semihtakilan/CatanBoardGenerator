@@ -121,7 +121,7 @@ struct NumberToken: View {
             Circle().fill(Color(hex: 0xE7D0A2))
             Circle().strokeBorder(Color(hex: 0x1E1610), lineWidth: max(0.75, size * 0.03))
             VStack(spacing: -size * 0.03) {
-                Text("\(number)")
+                Text(verbatim: "\(number)")
                     .font(.system(size: size * 0.56, weight: .black))
                     .fontWidth(.condensed)
                     .fixedSize()
@@ -136,7 +136,7 @@ struct NumberToken: View {
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Sayı \(number)")
+        .accessibilityLabel("Number \(number)")
     }
 }
 
@@ -187,9 +187,9 @@ struct PortChip: View {
                     .foregroundStyle(terrain.info.ink)
             } else {
                 Circle().fill(Color(hex: 0xFFF8E7))
-                Text("3:1")
+                Text(verbatim: "3:1")
                     .font(.system(size: size * 0.4, weight: .heavy))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(Theme.ink)
                     .fixedSize()
             }
             Circle().strokeBorder(type.terrain == nil ? Theme.chocolate.opacity(0.55) : .white.opacity(0.9), lineWidth: max(1, size * 0.07))
@@ -294,7 +294,7 @@ private struct ClassicPortShip: View {
                         .foregroundStyle(ClassicPortShip.ink(terrain))
                         .frame(height: unit * 0.12)
                 } else {
-                    Text("?")
+                    Text(verbatim: "?")
                         .font(.system(size: unit * 0.12, weight: .black, design: .serif))
                         .foregroundStyle(Color(hex: 0x3D2B1F))
                         .frame(height: unit * 0.12)
@@ -383,9 +383,9 @@ struct BoardCanvas: View {
                 let t = item.element
                 return t.number == 0 ? t.terrain.info.name : "\(t.terrain.info.name) \(t.number)"
             }
-            return "\(row + 1). sıra: " + tiles.joined(separator: ", ")
+            return String(localized: "Row \(row + 1): \(tiles.joined(separator: ", "))")
         }
-        return "Ada haritası. " + lines.joined(separator: ". ")
+        return String(localized: "Island map.") + " " + lines.joined(separator: ". ")
     }
 }
 
@@ -706,7 +706,7 @@ private struct SpiralPath: View {
     private func flag(_ letter: String) -> some View {
         Text(letter)
             .font(.system(size: max(9, layout.unit * 0.2), weight: .heavy))
-            .foregroundStyle(Theme.text)
+            .foregroundStyle(Theme.ink)
             .padding(.horizontal, layout.unit * 0.08)
             .frame(minWidth: layout.unit * 0.32, minHeight: layout.unit * 0.32)
             .background(Theme.highlight, in: Capsule())
