@@ -48,8 +48,8 @@ struct PlayerFormView: View {
                     photoSection
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Ad").sectionLabel()
-                        TextField("", text: $name, prompt: Text("Oyuncunun adı").foregroundColor(Theme.muted))
+                        Text("Name").sectionLabel()
+                        TextField("", text: $name, prompt: Text("Player's name").foregroundColor(Theme.muted))
                             .focused($nameFocused)
                             .textInputAutocapitalization(.words)
                             .autocorrectionDisabled()
@@ -60,16 +60,16 @@ struct PlayerFormView: View {
                             .padding(.horizontal, 14)
                             .frame(minHeight: 48)
                             .card()
-                            .accessibilityLabel("Oyuncunun adı")
+                            .accessibilityLabel("Player's name")
                         if taken {
-                            Text("Bu isimde bir oyuncu zaten var.")
+                            Text("There is already a player with this name.")
                                 .font(.system(size: 13))
                                 .foregroundStyle(Theme.warn)
                         }
                     }
 
                     Button(action: save) {
-                        Label("Oyuncuyu kaydet", systemImage: "person.fill.checkmark")
+                        Label("Save player", systemImage: "person.fill.checkmark")
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!canSave)
@@ -108,17 +108,17 @@ struct PlayerFormView: View {
     /// Cancel, title and save, drawn the way the memory form draws them.
     private var header: some View {
         ZStack {
-            Text(editing == nil ? "Yeni oyuncu" : "Oyuncuyu düzenle")
+            Text(editing == nil ? "New player" : "Edit player")
                 .font(.display(18))
                 .foregroundStyle(Theme.text)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                Button("Vazgeç") { dismiss() }
+                Button("Cancel") { dismiss() }
                     .font(.system(size: 17))
                     .foregroundStyle(Theme.muted)
                     .frame(minHeight: 44)
                 Spacer()
-                Button("Kaydet", action: save)
+                Button("Save", action: save)
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44)
@@ -136,7 +136,7 @@ struct PlayerFormView: View {
         VStack(spacing: 12) {
             ZStack {
                 Avatar(name: tidy.isEmpty ? "?" : tidy, photo: photo, size: 132,
-                       label: photo == nil ? "Fotoğraf eklenmedi" : "Seçilen oyuncu fotoğrafı")
+                       label: photo == nil ? String(localized: "No photo added") : String(localized: "The chosen player photo"))
                     .overlay(Circle().strokeBorder(Theme.line, lineWidth: 1))
                     .opacity(photoLoading ? 0.35 : 1)
                 if photoLoading { ProgressView() }
@@ -148,12 +148,12 @@ struct PlayerFormView: View {
                     Button {
                         showCamera = true
                     } label: {
-                        Label("Fotoğraf çek", systemImage: "camera")
+                        Label("Take a photo", systemImage: "camera")
                     }
                     .buttonStyle(SmallButtonStyle())
                 }
                 PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Label("Galeriden seç", systemImage: "photo.on.rectangle")
+                    Label("Choose from library", systemImage: "photo.on.rectangle")
                 }
                 .buttonStyle(SmallButtonStyle())
             }
@@ -161,13 +161,13 @@ struct PlayerFormView: View {
             .opacity(photoLoading ? 0.5 : 1)
 
             if photo != nil {
-                Button("Fotoğrafı kaldır") { photo = nil }
+                Button("Remove photo") { photo = nil }
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.warn)
                     .frame(minHeight: 36)
             }
             if photoFailed {
-                Text("Fotoğraf yüklenemedi. Başka bir fotoğraf dene.")
+                Text("The photo could not be loaded. Try another one.")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.warn)
             }

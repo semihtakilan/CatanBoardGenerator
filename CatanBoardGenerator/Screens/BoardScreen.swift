@@ -44,7 +44,7 @@ struct BoardScreen: View {
                 content(IslandStore.shared.island(for: config))
             } else {
                 // Not reached: the app builds an island on its first launch.
-                ContentUnavailableView("Henüz ada yok", systemImage: "hexagon")
+                ContentUnavailableView("No island yet", systemImage: "hexagon")
             }
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -83,7 +83,7 @@ struct BoardScreen: View {
                     } label: {
                         Image(systemName: "slider.horizontal.3").fontWeight(.semibold)
                     }
-                    .accessibilityLabel("Ada ayarları")
+                    .accessibilityLabel("Island settings")
                 }
             }
         }
@@ -112,7 +112,7 @@ struct BoardScreen: View {
         let total = island.tiles.count + 2
         let current = min(max(step, 0), total - 1)
         return VStack(spacing: 12) {
-            ChoicePills(options: [(Look.set3d, "3D set"), (Look.classic, "Klasik")], selection: $app.look, compact: true)
+            ChoicePills(options: [(Look.set3d, String(localized: "3D set")), (Look.classic, String(localized: "Classic"))], selection: $app.look, compact: true)
                 .frame(maxWidth: 230)
 
             // The board runs from edge to edge of the screen, so the island is as large as it
@@ -137,7 +137,7 @@ struct BoardScreen: View {
                         Button {
                             app.shuffle()
                         } label: {
-                            Label("Karıştır", systemImage: "shuffle")
+                            Label("Shuffle", systemImage: "shuffle")
                         }
                         .buttonStyle(SecondaryButtonStyle())
                     }
@@ -145,18 +145,18 @@ struct BoardScreen: View {
                         step = current
                         phase = .setup
                     } label: {
-                        Label(current > 0 ? "Devam et" : "Adım adım kur", systemImage: "list.number")
+                        Label(current > 0 ? "Continue" : "Set up step by step", systemImage: "list.number")
                     }
                     .buttonStyle(PrimaryButtonStyle())
                 }
             case .setup:
                 StepPanel(island: island, step: current, look: app.look)
                 HStack(spacing: 10) {
-                    Button(current == 0 ? "Vazgeç" : "Geri") {
+                    Button(current == 0 ? "Cancel" : "Back") {
                         if current == 0 { phase = .overview } else { step = current - 1 }
                     }
                     .buttonStyle(SecondaryButtonStyle())
-                    Button(current >= total - 1 ? "Bitti" : "Sonraki") {
+                    Button(current >= total - 1 ? "Done" : "Next") {
                         if current >= total - 1 {
                             step = 0
                             phase = .done
@@ -169,12 +169,12 @@ struct BoardScreen: View {
             case .done:
                 DonePanel()
                 HStack(spacing: 10) {
-                    Button("Tahtaya dön") { phase = .overview }
+                    Button("Back to the board") { phase = .overview }
                         .buttonStyle(SecondaryButtonStyle())
                     Button {
                         showForm = true
                     } label: {
-                        Label("Anı ekle", systemImage: "crown.fill")
+                        Label("Add a memory", systemImage: "crown.fill")
                     }
                     .buttonStyle(PrimaryButtonStyle())
                 }
@@ -194,19 +194,19 @@ struct BoardScreen: View {
 
     private var title: String {
         switch phase {
-        case .setup: return "Adım adım kurulum"
-        case .done: return "Ada hazır"
+        case .setup: return String(localized: "Step-by-step setup")
+        case .done: return String(localized: "The island is ready")
         case .overview:
-            if case .pastBoard(_, let date) = route { return "\(date.shortTurkish) adası" }
-            return "Bu akşamın adası"
+            if case .pastBoard(_, let date) = route { return String(localized: "Island of \(date.shortDay)") }
+            return String(localized: "Tonight's island")
         }
     }
 
     private var backLabel: String {
         switch phase {
-        case .setup: return "Kurulumdan çık"
-        case .done: return "Tahtaya dön"
-        case .overview: return "Anıya dön"
+        case .setup: return String(localized: "Leave the setup")
+        case .done: return String(localized: "Back to the board")
+        case .overview: return String(localized: "Back to the memory")
         }
     }
 
@@ -226,11 +226,12 @@ struct BoardScreen: View {
 private extension Island {
     /// The colour and the word that go with the balance score.
     var verdict: (color: Color, word: String) {
-        score >= 85 ? (Theme.good, "Çok dengeli") : (score >= 70 ? (Theme.crown, "Dengeli") : (Theme.warn, "Şansa kalmış"))
+        score >= 85 ? (Theme.good, String(localized: "Very balanced"))
+            : (score >= 70 ? (Theme.crown, String(localized: "Balanced")) : (Theme.warn, String(localized: "Left to chance")))
     }
 }
 
-/// "Denge 92": the score at a glance. Tapping it opens the details.
+/// "Balance 92": the score at a glance. Tapping it opens the details.
 private struct ScoreButton: View {
     let island: Island
     let action: () -> Void
@@ -238,8 +239,8 @@ private struct ScoreButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                Text("Denge").sectionLabel()
-                Text("\(island.score)")
+                Text("Balance").sectionLabel()
+                Text(verbatim: "\(island.score)")
                     .font(.display(19))
                     .foregroundStyle(island.verdict.color)
                 Image(systemName: "chevron.up")
@@ -250,14 +251,14 @@ private struct ScoreButton: View {
             .frame(height: 38)
             .background(Theme.card, in: Capsule())
             .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-            .shadow(color: Theme.chocolate.opacity(0.10), radius: 6, y: 2)
+            .shadow(color: Theme.shadow.opacity(0.10), radius: 6, y: 2)
             // A little more to hit than to see.
             .padding(.vertical, 3)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Denge puanı \(island.score) üzerinden 100, \(island.verdict.word)")
-        .accessibilityHint("Ayrıntıları gösterir")
+        .accessibilityLabel("Balance score \(island.score) out of 100, \(island.verdict.word)")
+        .accessibilityHint("Shows the details")
     }
 }
 
@@ -289,7 +290,7 @@ struct SheetHeight: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
-/// "Denge 91/100" with the pip spread per resource.
+/// "Balance 91/100" with the pip spread per resource.
 private struct ScorePanel: View {
     let island: Island
 
@@ -299,11 +300,11 @@ private struct ScorePanel: View {
         let top = max(1, Terrain.resources.map { m.pips[$0] ?? 0 }.max() ?? 1)
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Denge").sectionLabel()
-                Text("\(island.score)")
+                Text("Balance").sectionLabel()
+                Text(verbatim: "\(island.score)")
                     .font(.display(34))
                     .foregroundStyle(color)
-                Text("/100")
+                Text(verbatim: "/100")
                     .font(.system(size: 15))
                     .foregroundStyle(Theme.muted)
                 Spacer()
@@ -315,13 +316,13 @@ private struct ScorePanel: View {
                     .background(color.opacity(0.13), in: Capsule())
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Denge puanı \(island.score) üzerinden 100, \(verdict)")
+            .accessibilityLabel("Balance score \(island.score) out of 100, \(verdict)")
 
             HStack(alignment: .top, spacing: 10) {
                 ForEach(Terrain.resources, id: \.self) { terrain in
                     let pips = m.pips[terrain] ?? 0
                     VStack(alignment: .leading, spacing: 5) {
-                        (Text(terrain.info.resource).foregroundColor(Theme.soft) + Text(" \(pips)").fontWeight(.bold))
+                        (Text(terrain.info.resource).foregroundColor(Theme.soft) + Text(verbatim: " \(pips)").fontWeight(.bold))
                             .font(.system(size: 13))
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
@@ -333,11 +334,12 @@ private struct ScorePanel: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(terrain.info.resource): \(pips) nokta")
+                    .accessibilityLabel(Text(verbatim: "\(terrain.info.resource): " + String(localized: "\(pips) pips")))
                 }
             }
 
-            Text(["Spiral dizilim", "6 ve 8 ayrı", m.clumped ? "Kümelenme var" : "Kümelenme düşük"].joined(separator: " · "))
+            Text([String(localized: "Spiral layout"), String(localized: "6 and 8 apart"),
+                  m.clumped ? String(localized: "Some clustering") : String(localized: "Little clustering")].joined(separator: " · "))
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.muted)
         }
@@ -345,7 +347,7 @@ private struct ScorePanel: View {
     }
 }
 
-/// "Adım 9 / 21": the piece to place now and where it goes.
+/// "Step 9 / 21": the piece to place now and where it goes.
 private struct StepPanel: View {
     let island: Island
     let step: Int
@@ -357,9 +359,9 @@ private struct StepPanel: View {
         let left = total - step - 1
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Adım \(step + 1) / \(total)").sectionLabel()
+                Text("Step \(step + 1) / \(total)").sectionLabel()
                 Spacer()
-                Text(left > 0 ? "\(left) adım kaldı" : "Son adım")
+                Text(left > 0 ? "\(left) steps left" : "Last step")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }
@@ -377,7 +379,7 @@ private struct StepPanel: View {
                         .frame(width: 58, height: 66)
                         .accessibilityHidden(true)
                     piece(name: info.name, detail: look == .set3d ? PieceArt.designName(tile) : info.resource,
-                          place: "\(cell.row + 1). sıra · soldan \(cell.col + 1). yer")
+                          place: String(localized: "Row \(cell.row + 1) · spot \(cell.col + 1) from the left"))
                 }
             } else if step == count {
                 tokens
@@ -386,7 +388,8 @@ private struct StepPanel: View {
                     PortChip(type: .any, size: 50)
                         .frame(width: 58)
                         .accessibilityHidden(true)
-                    piece(name: "Limanlar", detail: "\(island.ports.count) adet", place: "Haritadaki gibi kıyıya diz.")
+                    piece(name: String(localized: "Ports"), detail: String(localized: "\(island.ports.count) pieces"),
+                          place: String(localized: "Place them on the coast as on the map."))
                 }
             }
         }
@@ -402,13 +405,14 @@ private struct StepPanel: View {
         let deserts = island.tiles.filter { $0.terrain == .desert }.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Sayı pulları")
+                Text("Number tokens")
                     .font(.display(22))
-                Text("\(island.tokenCells.count) pul")
+                Text("\(island.tokenCells.count) tokens")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }
-            Text("A'dan başla, sarı yolu izle, harf sırasıyla diz. \(deserts > 1 ? "Çölleri" : "Çölü") atla.")
+            Text(deserts > 1 ? "Start at A, follow the yellow path and lay them in letter order. Skip the deserts."
+                 : "Start at A, follow the yellow path and lay them in letter order. Skip the desert.")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -417,13 +421,13 @@ private struct StepPanel: View {
                     ForEach(island.tokenCells, id: \.self) { cell in
                         let tile = island.tiles[cell]
                         VStack(spacing: 3) {
-                            Text(tile.letter)
+                            Text(verbatim: tile.letter)
                                 .font(.system(size: 12, weight: .heavy))
                                 .foregroundStyle(Theme.accent)
                             NumberToken(number: tile.number, size: 32)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(tile.letter) pulu: \(tile.number)")
+                        .accessibilityLabel("Token \(tile.letter): \(tile.number)")
                     }
                 }
                 .padding(.horizontal, 16)
@@ -461,9 +465,9 @@ private struct DonePanel: View {
                 .background(Theme.good.opacity(0.15), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("İyi oyunlar!")
+                Text("Have a good game!")
                     .font(.display(24))
-                Text("Oyun bitince kazananı ve fotoğrafı Anılar'a ekle.")
+                Text("When the game ends, add the winner and a photo to Memories.")
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.soft)
             }

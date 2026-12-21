@@ -3,7 +3,7 @@ import SwiftData
 import BoardCore
 
 /// Someone in the group, with a face. The roster grows on the players tab and from a
-/// memory's "Kimler oynadı?" list. Memories know players by name, so a name is unique on
+/// memory's "Who played?" list. Memories know players by name, so a name is unique on
 /// the roster and renaming a player renames them in every memory (see `rename`).
 @Model
 final class Player {
@@ -23,17 +23,19 @@ final class Player {
     static let nameLimit = 16
     private static let turkish = Locale(identifier: "tr_TR")
 
-    /// A typed name made fit for the roster: single spaces, a capital first letter by
-    /// Turkish rules (ı → I, i → İ), no longer than `nameLimit`.
+    /// A typed name made fit for the roster: single spaces, a capital first letter by the
+    /// rules of the app's language (in Turkish ı → I and i → İ), no longer than `nameLimit`.
     static func tidy(_ typed: String) -> String {
         let joined = typed.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let name = String(joined.prefix(nameLimit)).trimmingCharacters(in: .whitespaces)
-        return name.prefix(1).uppercased(with: turkish) + name.dropFirst()
+        return name.prefix(1).uppercased(with: .current) + name.dropFirst()
     }
 
-    /// Whether two names are the same player, whatever their capitals.
+    /// Whether two names are the same player, whatever their capitals. Capitals are
+    /// matched by Turkish rules and by the plain ones, whichever language the app is in:
+    /// the names stay the same when the language changes.
     static func same(_ a: String, _ b: String) -> Bool {
-        a.lowercased(with: turkish) == b.lowercased(with: turkish)
+        a.lowercased(with: turkish) == b.lowercased(with: turkish) || a.lowercased() == b.lowercased()
     }
 
     /// Gives the player a new name, in every memory too.
@@ -81,8 +83,8 @@ final class GameMemory {
         set { boardData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 
-    /// The title, or "Deniz kazandı" when none was given.
-    var displayTitle: String { title.isEmpty ? "\(winner) kazandı" : title }
+    /// The title, or "Deniz won" when none was given.
+    var displayTitle: String { title.isEmpty ? String(localized: "\(winner) won") : title }
 
     /// Everyone at the table, the winner included: just the winner for older memories.
     var table: [String] { result.players }

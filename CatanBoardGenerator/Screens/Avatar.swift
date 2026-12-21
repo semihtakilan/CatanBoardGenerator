@@ -23,7 +23,8 @@ struct Avatar: View {
             } else {
                 Text(String(name.prefix(1)))
                     .font(.system(size: size * 0.41, weight: .bold))
-                    .foregroundStyle(highlighted ? Theme.text : Theme.soft)
+                    // The wheat disc is pale in both appearances.
+                    .foregroundStyle(highlighted ? Theme.ink : Theme.soft)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(highlighted ? Theme.wheat : Theme.well)
             }

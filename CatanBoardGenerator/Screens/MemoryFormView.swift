@@ -79,22 +79,21 @@ struct MemoryFormView: View {
                     photoSection
                     playersSection
                     winnerSection
-                    field("Başlık") {
-                        TextField("", text: $draft.title, prompt: Text("Bu oyuna bir isim ver (isteğe bağlı)").foregroundColor(Theme.muted))
+                    field(String(localized: "Title")) {
+                        TextField("", text: $draft.title, prompt: Text("Give this game a name (optional)").foregroundColor(Theme.muted))
                             .padding(.horizontal, 14)
                             .frame(minHeight: 48)
                             .card()
                     }
-                    field("Not") {
-                        TextField("", text: $draft.note, prompt: Text("Bu oyunun hikâyesi… kim kimi soydu, hangi zar her şeyi değiştirdi?").foregroundColor(Theme.muted), axis: .vertical)
+                    field(String(localized: "Note")) {
+                        TextField("", text: $draft.note, prompt: Text("The story of this game… who robbed whom, which roll changed everything?").foregroundColor(Theme.muted), axis: .vertical)
                             .lineLimit(3...8)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
                             .card()
                     }
-                    DatePicker("Tarih", selection: $draft.date, in: ...Date(), displayedComponents: .date)
+                    DatePicker("Date", selection: $draft.date, in: ...Date(), displayedComponents: .date)
                         .font(.system(size: 15, weight: .semibold))
-                        .environment(\.locale, Locale(identifier: "tr_TR"))
                         .padding(.leading, 14)
                         .padding(.trailing, 8)
                         .frame(minHeight: 56)
@@ -107,7 +106,7 @@ struct MemoryFormView: View {
                                     .frame(width: 44, height: 44)
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("O akşamın tahtasını ekle")
+                                    Text("Attach that night's board")
                                         .font(.system(size: 15, weight: .semibold))
                                     Text(board.label)
                                         .font(.system(size: 12))
@@ -124,12 +123,12 @@ struct MemoryFormView: View {
 
                     VStack(spacing: 8) {
                         Button(action: save) {
-                            Label("Anıyı kaydet", systemImage: "crown.fill")
+                            Label("Save memory", systemImage: "crown.fill")
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(draft.winner == nil)
                         if draft.winner == nil {
-                            Text("Kaydetmek için kazananı seç.")
+                            Text("Pick the winner to save.")
                                 .font(.system(size: 13))
                                 .foregroundStyle(Theme.muted)
                         }
@@ -144,11 +143,11 @@ struct MemoryFormView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         // An alert rather than an action sheet: it shows both choices on every system.
-        .alert("Kaydetmeden çıkılsın mı?", isPresented: $askDiscard) {
-            Button("Çık", role: .destructive) { dismiss() }
-            Button("Düzenlemeye dön", role: .cancel) {}
+        .alert("Leave without saving?", isPresented: $askDiscard) {
+            Button("Leave", role: .destructive) { dismiss() }
+            Button("Keep editing", role: .cancel) {}
         } message: {
-            Text("Yazdıkların bu anıya kaydedilmeyecek.")
+            Text("What you wrote will not be saved to this memory.")
         }
         .interactiveDismissDisabled(dirty)
         .onAppear {
@@ -188,19 +187,19 @@ struct MemoryFormView: View {
     /// bar, so the two buttons sit in the same place on every device.
     private var header: some View {
         ZStack {
-            Text(editing == nil ? "Yeni anı" : "Anıyı düzenle")
+            Text(editing == nil ? "New memory" : "Edit memory")
                 .font(.display(18))
                 .foregroundStyle(Theme.text)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                Button("Vazgeç") {
+                Button("Cancel") {
                     if dirty { askDiscard = true } else { dismiss() }
                 }
                 .font(.system(size: 17))
                 .foregroundStyle(Theme.muted)
                 .frame(minHeight: 44)
                 Spacer()
-                Button("Kaydet", action: save)
+                Button("Save", action: save)
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44)
@@ -229,19 +228,19 @@ struct MemoryFormView: View {
                     .frame(maxWidth: .infinity)
                     .overlay(Image(uiImage: image).resizable().scaledToFill())
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .accessibilityLabel("Seçilen oyun fotoğrafı")
-                Button("Fotoğrafı kaldır") { draft.photo = nil }
+                    .accessibilityLabel("The chosen game photo")
+                Button("Remove photo") { draft.photo = nil }
                     .buttonStyle(SmallButtonStyle())
             } else {
                 VStack(spacing: 8) {
                     if photoLoading {
                         ProgressView()
-                        Text("Fotoğraf yükleniyor…")
+                        Text("Loading photo…")
                             .font(.system(size: 13))
                     } else {
                         Image(systemName: "photo")
                             .font(.system(size: 26))
-                        Text("Oyun fotoğrafı")
+                        Text("Game photo")
                             .font(.system(size: 13))
                     }
                 }
@@ -249,21 +248,21 @@ struct MemoryFormView: View {
                 .frame(height: 196)
                 .frame(maxWidth: .infinity)
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(hex: 0xCDBB9E), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.edge, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(photoLoading ? "Fotoğraf yükleniyor" : "Fotoğraf eklenmedi")
+                .accessibilityLabel(photoLoading ? "Loading photo" : "No photo added")
 
                 HStack(spacing: 10) {
                     if UIImagePickerController.isSourceTypeAvailable(.camera) {
                         Button {
                             showCamera = true
                         } label: {
-                            Label("Fotoğraf çek", systemImage: "camera")
+                            Label("Take a photo", systemImage: "camera")
                         }
                         .buttonStyle(SmallButtonStyle())
                     }
                     PhotosPicker(selection: $pickerItem, matching: .images) {
-                        Label("Galeriden seç", systemImage: "photo.on.rectangle")
+                        Label("Choose from library", systemImage: "photo.on.rectangle")
                     }
                     .buttonStyle(SmallButtonStyle())
                 }
@@ -271,7 +270,7 @@ struct MemoryFormView: View {
                 .opacity(photoLoading ? 0.5 : 1)
 
                 if photoFailed {
-                    Text("Fotoğraf yüklenemedi. Başka bir fotoğraf dene.")
+                    Text("The photo could not be loaded. Try another one.")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.warn)
                 }
@@ -279,10 +278,10 @@ struct MemoryFormView: View {
         }
     }
 
-    /// "Kimler oynadı?": the roster, each name tapped in or out of the game.
+    /// "Who played?": the roster, each name tapped in or out of the game.
     private var playersSection: some View {
         let photos = players.photos
-        return field("Kimler oynadı?") {
+        return field(String(localized: "Who played?")) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(names, id: \.self) { name in
                     let on = draft.players.contains(name)
@@ -302,7 +301,7 @@ struct MemoryFormView: View {
                             Spacer(minLength: 0)
                             Image(systemName: on ? "checkmark.circle.fill" : "circle")
                                 .font(.system(size: 19))
-                                .foregroundStyle(on ? Theme.accent : Color(hex: 0xC9B99F))
+                                .foregroundStyle(on ? Theme.accent : Theme.edge)
                         }
                         .padding(.leading, 8)
                         .padding(.trailing, 10)
@@ -313,7 +312,7 @@ struct MemoryFormView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Oynayan: \(name)")
+                    .accessibilityLabel("Playing: \(name)")
                     .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 }
                 if !adding && players.count < Player.rosterLimit {
@@ -326,7 +325,7 @@ struct MemoryFormView: View {
                                 .font(.system(size: 14, weight: .bold))
                                 .frame(width: 34, height: 34)
                                 .background(Theme.well, in: Circle())
-                            Text("Oyuncu ekle")
+                            Text("Add player")
                                 .font(.system(size: 15, weight: .semibold))
                             Spacer(minLength: 0)
                         }
@@ -334,7 +333,7 @@ struct MemoryFormView: View {
                         .padding(.leading, 8)
                         .padding(.trailing, 12)
                         .frame(height: 52)
-                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color(hex: 0xCDBB9E), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.edge, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
                         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -342,7 +341,7 @@ struct MemoryFormView: View {
             }
             if adding {
                 HStack(spacing: 8) {
-                    TextField("", text: $newName, prompt: Text("Oyuncunun adı").foregroundColor(Theme.muted))
+                    TextField("", text: $newName, prompt: Text("Player's name").foregroundColor(Theme.muted))
                         .focused($nameFocused)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
@@ -354,9 +353,9 @@ struct MemoryFormView: View {
                         .padding(.horizontal, 14)
                         .frame(height: 48)
                         .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color(hex: 0xCDBB9E), lineWidth: 1))
-                        .accessibilityLabel("Yeni oyuncunun adı")
-                    Button("Ekle", action: addPlayer)
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
+                        .accessibilityLabel("New player's name")
+                    Button("Add", action: addPlayer)
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(Theme.onAccent)
                         .padding(.horizontal, 18)
@@ -369,12 +368,12 @@ struct MemoryFormView: View {
         }
     }
 
-    /// "Kim kazandı?": the faces at the table; a tap crowns one.
+    /// "Who won?": the faces at the table; a tap crowns one.
     private var winnerSection: some View {
         let photos = players.photos
-        return field("Kim kazandı?") {
+        return field(String(localized: "Who won?")) {
             if table.isEmpty {
-                Text("Önce oynayanları seç.")
+                Text("Pick who played first.")
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 56)
@@ -391,7 +390,7 @@ struct MemoryFormView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Kazanan: \(name)")
+                        .accessibilityLabel("Winner: \(name)")
                         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                     }
                 }
@@ -450,10 +449,10 @@ struct SmallButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Theme.chocolate)
+            .foregroundStyle(Theme.strong)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color(hex: 0xCDBB9E), lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1.5))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

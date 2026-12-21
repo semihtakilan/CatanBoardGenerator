@@ -61,19 +61,24 @@ enum PieceArt {
 
     /// The printed set's tile designs, in the order of their image numbers.
     private static let designs: [Terrain: [String]] = [
-        .forest: ["Oduncu kampı", "Kadim ağaç", "Haydut kampı", "Druid çemberi", "Ağaç köyü", "Karanlık çamlık"],
-        .hills: ["Kızıl kanyon", "Kaya kemeri", "Peri bacaları", "Tuğla harmanı", "Kızıl uçurum"],
-        .fields: ["Yel değirmeni", "Hasat günü", "Harman yeri", "Beylik kulesi", "Güvercinlik", "Ulu meşe"],
-        .desert: ["Kumul denizi", "Kervan"],
-        .pasture: ["Yumuşak tepeler", "Taş duvarlar", "Koç kayası", "Sürü yolu", "Yalnız meşe", "Çoban"],
-        .mountains: ["İkiz kuleler", "Maden ocağı", "Dağ kapısı", "Ejder ini", "Bin iğne"],
+        .forest: [String(localized: "Lumber camp"), String(localized: "Ancient tree"), String(localized: "Bandit camp"),
+                  String(localized: "Druid circle"), String(localized: "Tree village"), String(localized: "Dark pinewood")],
+        .hills: [String(localized: "Red canyon"), String(localized: "Rock arch"), String(localized: "Fairy chimneys"),
+                 String(localized: "Brickyard"), String(localized: "Red cliff")],
+        .fields: [String(localized: "Windmill"), String(localized: "Harvest day"), String(localized: "Threshing floor"),
+                  String(localized: "Manor tower"), String(localized: "Dovecote"), String(localized: "Great oak")],
+        .desert: [String(localized: "Sea of dunes"), String(localized: "Caravan")],
+        .pasture: [String(localized: "Rolling hills"), String(localized: "Stone walls"), String(localized: "Ram rock"),
+                   String(localized: "Herd trail"), String(localized: "Lone oak"), String(localized: "Shepherd")],
+        .mountains: [String(localized: "Twin towers"), String(localized: "Mine"), String(localized: "Mountain gate"),
+                     String(localized: "Dragon's lair"), String(localized: "Thousand needles")],
     ]
 
     private static func design(_ tile: Tile) -> Int {
         tile.variant % max(1, designs[tile.terrain]?.count ?? 1)
     }
 
-    /// The name of the printed tile shown for this tile ("Kadim ağaç").
+    /// The name of the printed tile shown for this tile ("Ancient tree").
     static func designName(_ tile: Tile) -> String {
         designs[tile.terrain]?[design(tile)] ?? tile.terrain.info.name
     }

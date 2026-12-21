@@ -16,7 +16,7 @@ struct MemoryVisual: View {
             Color.clear
                 .overlay(Image(uiImage: image).resizable().scaledToFill())
                 .clipped()
-                .accessibilityLabel("Oyun fotoğrafı")
+                .accessibilityLabel("Game photo")
         } else if let board = memory.board {
             if detailed {
                 BoardPicture(island: IslandStore.shared.island(for: board), look: app.look)
@@ -32,21 +32,21 @@ struct MemoryVisual: View {
                 Theme.well
                 Image(systemName: "crown.fill")
                     .font(.system(size: 40))
-                    .foregroundStyle(Color(hex: 0xCDBB9E))
+                    .foregroundStyle(Theme.edge)
             }
             .accessibilityHidden(true)
         }
     }
 }
 
-/// "1.si · Deniz"
+/// "Winner · Deniz". It sits on pictures, so it is the same in both appearances.
 struct WinnerBadge: View {
     let name: String
 
     var body: some View {
         HStack(spacing: 6) {
             Crown(size: 15, color: Theme.highlight)
-            Text("1.si · \(name)")
+            Text("Winner · \(name)")
                 .font(.system(size: 13, weight: .bold))
                 .lineLimit(1)
         }
@@ -74,7 +74,7 @@ struct MemoriesScreen: View {
             }
         }
         .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle("Anılar")
+        .navigationTitle("Memories")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -82,7 +82,7 @@ struct MemoriesScreen: View {
                 } label: {
                     Image(systemName: "plus").fontWeight(.semibold)
                 }
-                .accessibilityLabel("Yeni anı ekle")
+                .accessibilityLabel("Add a new memory")
             }
         }
         .sheet(isPresented: $showForm) {
@@ -98,14 +98,14 @@ struct MemoriesScreen: View {
                 .frame(width: 92, height: 92)
                 .background(Theme.wheat.opacity(0.3), in: Circle())
                 .accessibilityHidden(true)
-            Text("Henüz anı yok")
+            Text("No memories yet")
                 .font(.display(26))
                 .foregroundStyle(Theme.text)
-            Text("İlk oyun bitince kazananı, fotoğrafı ve hikâyesini buraya ekle.")
+            Text("When the first game ends, add its winner, photo and story here.")
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.soft)
                 .multilineTextAlignment(.center)
-            Button("İlk anıyı ekle") { showForm = true }
+            Button("Add the first memory") { showForm = true }
                 .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: 220)
                 .padding(.top, 8)
@@ -119,16 +119,16 @@ struct MemoriesScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 // Who leads and by how much is on the players tab.
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Her oyunun fotoğrafı, hikâyesi ve 1.si.")
+                    Text("Each game's photo, story and winner.")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.muted)
                     Spacer(minLength: 8)
-                    Text("\(memories.count) oyun")
+                    Text("\(memories.count) games")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                 }
 
-                Text("Son oyun").sectionLabel().padding(.top, 4)
+                Text("Latest game").sectionLabel().padding(.top, 4)
                 if let latest = memories.first {
                     NavigationLink(value: latest) {
                         FeaturedCard(memory: latest)
@@ -137,7 +137,7 @@ struct MemoriesScreen: View {
                 }
 
                 if memories.count > 1 {
-                    Text("Daha eski").sectionLabel().padding(.top, 4)
+                    Text("Earlier").sectionLabel().padding(.top, 4)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         ForEach(memories.dropFirst()) { memory in
                             NavigationLink(value: memory) {
@@ -163,7 +163,7 @@ private struct FeaturedCard: View {
                 .frame(height: 220)
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .topLeading) {
-                    Text(memory.date.longTurkish)
+                    Text(memory.date.longDay)
                         .font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -189,7 +189,7 @@ private struct FeaturedCard: View {
                         .lineLimit(1)
                     Spacer()
                     HStack(spacing: 2) {
-                        Text("Aç")
+                        Text("Open")
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
                     }
                     .font(.system(size: 13, weight: .bold))
@@ -205,7 +205,7 @@ private struct FeaturedCard: View {
         .background(Theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
-        .shadow(color: Theme.chocolate.opacity(0.1), radius: 10, y: 4)
+        .shadow(color: Theme.shadow.opacity(0.1), radius: 10, y: 4)
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
@@ -219,7 +219,7 @@ private struct SmallCard: View {
                 .frame(height: 118)
                 .frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 2) {
-                Text(memory.date.longTurkish)
+                Text(memory.date.longDay)
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
                 HStack(spacing: 5) {
@@ -238,10 +238,10 @@ private struct SmallCard: View {
         .background(Theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
-        .shadow(color: Theme.chocolate.opacity(0.07), radius: 8, y: 3)
+        .shadow(color: Theme.shadow.opacity(0.07), radius: 8, y: 3)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(memory.date.longTurkish), kazanan \(memory.winner)")
+        .accessibilityLabel("\(memory.date.longDay), winner \(memory.winner)")
     }
 }
 
@@ -272,18 +272,18 @@ struct MemoryDetailScreen: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Düzenle") { editing = true }
+                Button("Edit") { editing = true }
                     .disabled(deleted)
             }
         }
         .sheet(isPresented: $editing) {
             MemoryFormView(editing: memory, offeredBoard: app.island)
         }
-        .alert("Bu anı silinsin mi?", isPresented: $askDelete) {
-            Button("Sil", role: .destructive, action: delete)
-            Button("Vazgeç", role: .cancel) {}
+        .alert("Delete this memory?", isPresented: $askDelete) {
+            Button("Delete", role: .destructive, action: delete)
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Fotoğrafı ve notu da silinir, oyuncuların istatistiklerinden düşer. Geri alınamaz.")
+            Text("Its photo and note are deleted too, and it no longer counts in the players' statistics. This cannot be undone.")
         }
     }
 
@@ -299,7 +299,7 @@ struct MemoryDetailScreen: View {
                     }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(memory.date.longTurkish)
+                    Text(memory.date.longDay)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                     Text(memory.displayTitle)
@@ -317,12 +317,12 @@ struct MemoryDetailScreen: View {
                 if memory.players != nil && memory.table.count > 1 {
                     let photos = players.photos
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Masadakiler").sectionLabel()
+                        Text("At the table").sectionLabel()
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
                             ForEach(memory.table, id: \.self) { name in
                                 FaceCell(name: name, photo: photos[name], size: 52, crowned: name == memory.winner)
                                     .accessibilityElement(children: .ignore)
-                                    .accessibilityLabel(name == memory.winner ? "\(name), kazanan" : name)
+                                    .accessibilityLabel(name == memory.winner ? String(localized: "\(name), winner") : name)
                             }
                         }
                         .padding(.horizontal, 8)
@@ -340,7 +340,7 @@ struct MemoryDetailScreen: View {
                                 .frame(width: 44, height: 44)
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("O akşamın tahtası")
+                                Text("That night's board")
                                     .font(.display(17))
                                 Text(board.label)
                                     .font(.system(size: 12))
@@ -359,7 +359,7 @@ struct MemoryDetailScreen: View {
                     .buttonStyle(.plain)
                 }
 
-                Button("Anıyı sil", role: .destructive) { askDelete = true }
+                Button("Delete memory", role: .destructive) { askDelete = true }
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.warn)
                     .frame(maxWidth: .infinity, minHeight: 48)
