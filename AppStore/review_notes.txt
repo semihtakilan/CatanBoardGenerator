@@ -18,6 +18,7 @@ DATA AND NETWORK
 
 CONTENT
 - The app is not affiliated with or endorsed by any board game publisher. The app itself (name, icon, interface, screenshots, description) does not use any publisher's name or logo.
+- All artwork in the app is the developer's own design: the 3D pieces are rendered from the developer's own models, the resource pictures come from the developer's own cards, and the flat tiles were drawn for this app.
 
 REGIONAL DIFFERENCES
 The app works the same in every region. It is in English and Turkish and follows the device language.

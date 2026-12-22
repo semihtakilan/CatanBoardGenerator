@@ -29,6 +29,7 @@ Yapılanlar:
 - Yaş derecelendirme soruları "yok" diye cevaplandı, fiyat ücretsiz, bütün ülkeler açık.
 - İnceleme notları girildi (iletişim bilgileri hariç).
 - Derleme yüklendi ve 1.0 sürümüne bağlandı.
+- Content Rights: "üçüncü taraf içerik yok" diye cevaplandı (5. bölüm).
 - Gizlilik ve destek sayfaları yayında (GitHub Pages, dal `initial-import`, klasör `/docs`):
   - Destek: https://semihtakilan.github.io/CatanBoardGenerator/
   - Gizlilik: https://semihtakilan.github.io/CatanBoardGenerator/privacy.html
@@ -40,7 +41,7 @@ Sana kalanlar (App Store Connect'te, API ile yapılamıyor ya da senin bilgin ge
 
 1. **App Privacy.** "Data Not Collected" (2. bölümdeki cevap) ve "Publish".
 2. **App Review Information.** Ad, telefon, e-posta.
-3. **Copyright** ve **Content Rights** (5. bölüm).
+3. **Copyright.** `2026 <adın>`.
 
 ### Anahtarlar ve imzalama
 
@@ -79,11 +80,11 @@ oyunun yanında kullanılan bir araç; Games kategorisi yanlış olur.)
 Uygulama yalnızca sistemin HTTPS'ini kullanır.
 
 **Content Rights.** "Does your app contain, show, or access third-party content?"
-Cevap, aşağıdaki 5. bölümdeki görsellerin kime ait olduğuna bağlı.
+Cevap: hayır (`DOES_NOT_USE_THIRD_PARTY_CONTENT`), girildi. Dayanağı 5. bölümde.
 
 **App Review Information.** Sign-in required: kapalı. Notlar: `review_notes.txt`
-dosyasının içeriği. İletişim bilgilerini (ad, telefon, e-posta) kendin gir. Notlarda
-görsellerin kime ait olduğu yazmıyor; 5. bölümü netleştirince bir cümleyle ekle.
+dosyasının içeriği. İletişim bilgilerini (ad, telefon, e-posta) kendin gir. Notların son
+maddesi görsellerin geliştiriciye ait olduğunu söyler.
 
 **Copyright.** `2026 <adın>`.
 
@@ -135,15 +136,15 @@ gerekir:
 - *Uygulama ikonu:* gece denizinde altıgen ada karosu. Bir görsel üretim modeliyle
   (Creative Claw hesabınla) üretildi; basılı setin resimlerini içermiyor. Hizmetin
   üretilen görsellerin ticari kullanımına izin verdiğini plan koşullarından doğrula.
-- *3D görünüm:* basılı setin baskı dosyalarından üretilen resimler. Bu dosyaları sen
-  tasarlamadıysan, lisansının ticari olmayan bir uygulamada bile yeniden yayımlamaya izin
-  verip vermediğine bak.
-- *Liman simgeleri:* kaynak kartlarından kesildi. Kartların çizimi kime ait?
+- *3D görünüm:* basılı setin baskı dosyalarından üretilen resimler. Dosyalar uygulama
+  sahibinin kendi tasarımı (22 Aralık 2026'da kendisi belirtti).
+- *Liman simgeleri:* kaynak kartlarından kesildi. Kartlar da sahibinin kendi tasarımı.
 - *Klasik görünüm:* karolar ve deniz bu uygulama için çizildi; bir yayıncının
   çizimlerinin kopyası değil.
 
-Bir görselin hakkından emin değilsen o görünümü ilk sürümden çıkarmak ya da görseli
-yeniden çizmek, mağazadan kaldırılma riskinden ucuzdur.
+Content Rights cevabı buna dayanır. İleride başkasının tasarımı olan bir görsel eklenirse
+cevabı da değiştir; hakkından emin olmadığın bir görseli eklememek, mağazadan kaldırılma
+riskinden ucuzdur.
 
 ## 6. Ekran görüntülerini yeniden üretmek
 
