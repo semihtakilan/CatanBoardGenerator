@@ -28,21 +28,19 @@ Yapılanlar:
   tanıtım metni ve adresler iki dilde girildi; altışar tanıtım görseli yüklendi.
 - Yaş derecelendirme soruları "yok" diye cevaplandı, fiyat ücretsiz, bütün ülkeler açık.
 - İnceleme notları girildi (iletişim bilgileri hariç).
+- Derleme yüklendi ve 1.0 sürümüne bağlandı.
+- Gizlilik ve destek sayfaları yayında (GitHub Pages, dal `initial-import`, klasör `/docs`):
+  - Destek: https://semihtakilan.github.io/CatanBoardGenerator/
+  - Gizlilik: https://semihtakilan.github.io/CatanBoardGenerator/privacy.html
+
+  Uygulamanın ayarlar sayfasındaki "Gizlilik politikası" bağlantısı da bu adrese gider
+  (`AboutLine.privacyPolicy`). Depo adı değişirse adres de değişir.
 
 Sana kalanlar (App Store Connect'te, API ile yapılamıyor ya da senin bilgin gerekiyor):
 
 1. **App Privacy.** "Data Not Collected" (2. bölümdeki cevap) ve "Publish".
 2. **App Review Information.** Ad, telefon, e-posta.
 3. **Copyright** ve **Content Rights** (5. bölüm).
-4. **Derlemeyi seç.** Sürüm sayfasında "Build" altında yüklenen derlemeyi ekle.
-5. **Gizlilik ve destek sayfasını yayınla.** Depoda Settings → Pages → "Deploy from a
-   branch" → dal `initial-import`, klasör `/docs`. Sayfalar şu adreslerde açılır:
-   - Destek: https://semihtakilan.github.io/CatanBoardGenerator/
-   - Gizlilik: https://semihtakilan.github.io/CatanBoardGenerator/privacy.html
-
-   Uygulamanın ayarlar sayfasındaki "Gizlilik politikası" bağlantısı da bu adrese gider
-   (`AboutLine.privacyPolicy`). Depo adı değişirse adres de değişir. Bu adresler
-   açılmadan incelemeye gönderme: Apple ikisini de dener.
 
 ### Anahtarlar ve imzalama
 
