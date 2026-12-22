@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 3,
+  "appName": "Board Night",
+  "themeId": "board-night",
+  "fontId": "self-hosted",
+  "connectedCanvas": true,
+  "locales": [
+    "en",
+    "tr"
+  ],
+  "locale": "en",
+  "device": "iphone",
+  "orientation": "portrait",
+  "appIcon": "/app-icon.png",
+  "slidesByDevice": {
+    "iphone": [
+      {
+        "id": "bn_1",
+        "layout": "device-bottom",
+        "label": {
+          "en": "BOARD NIGHT",
+          "tr": "BOARD NIGHT"
+        },
+        "headline": {
+          "en": "A fair island\nin one tap.",
+          "tr": "Tek dokunuşla\nadil bir ada."
+        },
+        "screenshot": "/screenshots/apple/iphone/{locale}/01-board.png",
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 196,
+            "width": 1180,
+            "height": 640,
+            "rotation": 0,
+            "zIndex": 4
+          },
+          "device": {
+            "x": 260,
+            "y": 830,
+            "width": 800,
+            "height": 1633,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        },
+        "imageElements": [
+          {
+            "id": "bg",
+            "src": "/pano/bg-1.jpg",
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 2868,
+              "rotation": 0,
+              "zIndex": 1
+            },
+            "fit": "cover"
+          }
+        ],
+        "typography": {
+          "labelScale": 1.3
+        }
+      },
+      {
+        "id": "bn_2",
+        "layout": "device-bottom",
+        "label": {
+          "en": "BALANCE SCORE",
+          "tr": "DENGE PUANI"
+        },
+        "headline": {
+          "en": "See how fair\nit really is.",
+          "tr": "Ne kadar adil,\nhemen gör."
+        },
+        "screenshot": "/screenshots/apple/iphone/{locale}/02-balance.png",
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 196,
+            "width": 1180,
+            "height": 640,
+            "rotation": 0,
+            "zIndex": 4
+          },
+          "device": {
+            "x": 260,
+            "y": 940,
+            "width": 800,
+            "height": 1633,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        },
+        "imageElements": [
+          {
+            "id": "bg",
+            "src": "/pano/bg-2.jpg",
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 2868,
+              "rotation": 0,
+              "zIndex": 1
+            },
+            "fit": "cover"
+          }
+        ],
+        "typography": {
+          "labelScale": 1.3
+        }
+      },
+      {
+        "id": "bn_3",
+        "layout": "device-bottom",
+        "label": {
+          "en": "STEP BY STEP",
+          "tr": "ADIM ADIM"
+        },
+        "headline": {
+          "en": "Set it up\npiece by piece.",
+          "tr": "Parça parça\nmasaya diz."
+        },
+        "screenshot": "/screenshots/apple/iphone/{locale}/03-setup.png",
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 196,
+            "width": 1180,
+            "height": 640,
+            "rotation": 0,
+            "zIndex": 4
+          },
+          "device": {
+            "x": 260,
+            "y": 830,
+            "width": 800,
+            "height": 1633,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        },
+        "imageElements": [
+          {
+            "id": "bg",
+            "src": "/pano/bg-3.jpg",
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 2868,
+              "rotation": 0,
+              "zIndex": 1
+            },
+            "fit": "cover"
+          }
+        ],
+        "typography": {
+          "labelScale": 1.3
+        }
+      },
+      {
+        "id": "bn_4",
+        "layout": "device-bottom",
+        "label": {
+          "en": "MEMORIES",
+          "tr": "ANILAR"
+        },
+        "headline": {
+          "en": "Remember every\ngame night.",
+          "tr": "Her oyun gecesini\nhatırla."
+        },
+        "screenshot": "/screenshots/apple/iphone/{locale}/04-memories.png",
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 196,
+            "width": 1180,
+            "height": 640,
+            "rotation": 0,
+            "zIndex": 4
+          },
+          "device": {
+            "x": 260,
+            "y": 940,
+            "width": 800,
+            "height": 1633,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        },
+        "imageElements": [
+          {
+            "id": "bg",
+            "src": "/pano/bg-4.jpg",
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 2868,
+              "rotation": 0,
+              "zIndex": 1
+            },
+            "fit": "cover"
+          }
+        ],
+        "typography": {
+          "labelScale": 1.3,
+          "headlineScale": 0.88
+        }
+      },
+      {
+        "id": "bn_5",
+        "layout": "device-bottom",
+        "label": {
+          "en": "PLAYERS",
+          "tr": "OYUNCULAR"
+        },
+        "headline": {
+          "en": "Know who\nreally wins.",
+          "tr": "Asıl kim\nkazanıyor?"
+        },
+        "screenshot": "/screenshots/apple/iphone/{locale}/06-player.png",
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 196,
+            "width": 1180,
+            "height": 640,
+            "rotation": 0,
+            "zIndex": 4
+          },
+          "device": {
+            "x": 260,
+            "y": 830,
+            "width": 800,
+            "height": 1633,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        },
+        "imageElements": [
+          {
+            "id": "bg",
+            "src": "/pano/bg-5.jpg",
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 2868,
+              "rotation": 0,
+              "zIndex": 1
+            },
+            "fit": "cover"
+          }
+        ],
+        "typography": {
+          "labelScale": 1.3
+        }
+      },
+      {
+        "id": "bn_6",
+        "layout": "device-bottom",
+        "label": {
+          "en": "TWO LOOKS",
+          "tr": "İKİ GÖRÜNÜM"
+        },
+        "headline": {
+          "en": "Match the set\non your table.",
+          "tr": "Masandaki\nsete uysun."
+        },
+        "screenshot": "/screenshots/apple/iphone/{locale}/07-board-3d.png",
+        "transforms": {
+          "caption": {
+            "x": 70,
+            "y": 196,
+            "width": 1180,
+            "height": 640,
+            "rotation": 0,
+            "zIndex": 4
+          },
+          "device": {
+            "x": 260,
+            "y": 940,
+            "width": 800,
+            "height": 1633,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        },
+        "imageElements": [
+          {
+            "id": "bg",
+            "src": "/pano/bg-6.jpg",
+            "transform": {
+              "x": 0,
+              "y": 0,
+              "width": 1320,
+              "height": 2868,
+              "rotation": 0,
+              "zIndex": 1
+            },
+            "fit": "cover"
+          }
+        ],
+        "typography": {
+          "labelScale": 1.3
+        }
+      }
+    ],
+    "android": [],
+    "ipad": [],
+    "tvos": [],
+    "watchos": [],
+    "carplay": [],
+    "mac": [],
+    "android-7": [],
+    "android-10": [],
+    "feature-graphic": [],
+    "duo-outer": [],
+    "duo-outer-landscape": [],
+    "duo-inner": [],
+    "duo-inner-landscape": [],
+    "creative-universal": [],
+    "creative-header": [],
+    "creative-search": []
+  },
+  "importedFont": {
+    "src": "/fonts/imported/baloo2.woff2",
+    "format": "woff2",
+    "name": "Baloo 2"
+  },
+  "scene": {
+    "backdrop": "solid",
+    "span": false,
+    "decoration": "none",
+    "shadow": 70,
+    "glow": 28,
+    "tilt": 0,
+    "headlineWeight": 800,
+    "headlineScale": 1.3,
+    "headlineCase": "as-typed",
+    "captionAlign": "center"
+  }
+}
