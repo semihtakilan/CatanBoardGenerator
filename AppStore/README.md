@@ -5,54 +5,60 @@ hazır: paket kimliği, gizlilik bildirimi, şifreleme beyanı, ikon ve iki dil 
 
 | Bilgi | Değer |
 |---|---|
-| Uygulama adı | Board Night (iki dilde de aynı) |
+| Telefondaki ad | Board Night |
+| Mağazadaki ad | Board Night: Island Setup (iki dilde de aynı) |
 | Paket kimliği (Bundle ID) | `com.semihtakilan.boardnight` |
-| SKU (önerilen) | `boardnight-ios` |
+| SKU | `boardnight-ios` |
 | Ana dil | English (U.S.), ek dil: Turkish |
 | Cihaz | Yalnızca iPhone, dikey, iOS 17 ve üstü |
 | Sürüm | 1.0 |
 
-Paket kimliği ilk yüklemeden sonra değiştirilemez. Başka bir kimlik istiyorsan
-uygulama kaydını açmadan önce `project.pbxproj` içindeki `PRODUCT_BUNDLE_IDENTIFIER`
-değerlerini değiştir.
+Paket kimliği ilk yüklemeden sonra değiştirilemez.
 
-Uygulamanın eski adı "Ada Kur", eski kimliği `com.semihtakilan.adakur` idi. O adla bir
-şey açtıysan silmen gerekmez:
+## 1. Hesaptaki durum
 
-- *Eski kimliği kaydettiysen:* kullanılmadan kalabilir ya da Identifiers listesinden
-  silebilirsin. Yenisini 1. adımdaki gibi kaydet.
-- *Eski adla uygulama kaydı açtıysan:* App Store Connect → uygulama → App Information
-  altında adı "Board Night", Bundle ID'yi yeni kimlik yap. Bundle ID, ilk derleme
-  yüklenene kadar değiştirilebilir. SKU değişmez ama onu yalnızca sen görürsün.
+"Board Night" adı mağazada başka bir hesapta kullanıldığı için App Store Connect onu
+kabul etmedi. Mağaza adı bu yüzden "Board Night: Island Setup"; telefonun ana ekranında
+yine "Board Night" yazar. Mağaza adı her sürümle birlikte değiştirilebilir.
 
-## 1. Hesapta yapılacaklar
+Yapılanlar:
 
-1. **Kimliği kaydet.** developer.apple.com → Certificates, Identifiers & Profiles →
-   Identifiers → "+" → App IDs → App. Bundle ID: *Explicit*, `com.semihtakilan.boardnight`.
-   Ek yetenek (capability) işaretleme.
-2. **Uygulama kaydını aç.** App Store Connect → Apps → "+" → New App. Platform iOS,
-   ad "Board Night", ana dil English (U.S.), yukarıdaki paket kimliği, SKU
-   `boardnight-ios`. Ad başka bir uygulamada kullanılıyorsa App Store Connect burada
-   söyler (mağaza aramasında bu adla uygulama çıkmadı, ama kesin cevap bu adımdadır).
-   Alınmışsa mağaza adı olarak "Board Night: Island Setup" yaz; telefondaki ad yine
-   "Board Night" kalır.
-3. **API anahtarı al.** App Store Connect → Users and Access → Integrations →
-   App Store Connect API → Team Keys → "+". Erişim için "App Manager" yeterli olmalı;
-   imzalama adımı yetki hatası verirse "Admin" gerekir. İndirilen `AuthKey_XXXXXXXXXX.p8`
-   dosyasını şuraya koy (depoya **koyma**, bir kez indirilebilir):
+- Kimlik `com.semihtakilan.boardnight` kayıtlı, uygulama kaydı açık (SKU `boardnight-ios`).
+- Ad, alt başlık, kategoriler (Utilities, Entertainment), açıklama, anahtar kelimeler,
+  tanıtım metni ve adresler iki dilde girildi; ekran görüntüleri yüklendi.
+- Yaş derecelendirme soruları "yok" diye cevaplandı, fiyat ücretsiz, bütün ülkeler açık.
+- İnceleme notları girildi (iletişim bilgileri hariç).
 
-   ```
-   ~/.appstoreconnect/private_keys/AuthKey_XXXXXXXXXX.p8
-   ```
-4. **Üç değeri not et:** Key ID, Issuer ID (aynı sayfada) ve Team ID
-   (developer.apple.com → Membership details).
+Sana kalanlar (App Store Connect'te, API ile yapılamıyor ya da senin bilgin gerekiyor):
+
+1. **App Privacy.** "Data Not Collected" (2. bölümdeki cevap) ve "Publish".
+2. **App Review Information.** Ad, telefon, e-posta.
+3. **Copyright** ve **Content Rights** (5. bölüm).
+4. **Derlemeyi seç.** Sürüm sayfasında "Build" altında yüklenen derlemeyi ekle.
 5. **Gizlilik ve destek sayfasını yayınla.** Depoda Settings → Pages → "Deploy from a
    branch" → dal `initial-import`, klasör `/docs`. Sayfalar şu adreslerde açılır:
    - Destek: https://semihtakilan.github.io/CatanBoardGenerator/
    - Gizlilik: https://semihtakilan.github.io/CatanBoardGenerator/privacy.html
 
    Uygulamanın ayarlar sayfasındaki "Gizlilik politikası" bağlantısı da bu adrese gider
-   (`AboutLine.privacyPolicy`). Depo adı değişirse adres de değişir.
+   (`AboutLine.privacyPolicy`). Depo adı değişirse adres de değişir. Bu adresler
+   açılmadan incelemeye gönderme: Apple ikisini de dener.
+
+### Anahtarlar ve imzalama
+
+Hiçbiri depoda değil; hepsi yalnızca senin kullanıcının okuyabildiği klasörlerde:
+
+| Ne | Nerede |
+|---|---|
+| App Store Connect API anahtarı | `~/.appstoreconnect/private_keys/AuthKey_<KEY ID>.p8` |
+| Apple Distribution sertifikası ve özel anahtarı | `~/.appstoreconnect/signing/dist.p12` ve `signing.keychain-db` (parolası `keychain_password` dosyasında) |
+| App Store profili "Board Night App Store" | `~/.appstoreconnect/signing/` ve Xcode'un profil klasörü |
+
+Sertifika ve profil 22 Aralık 2027'ye kadar geçerli. API anahtarı bulutta yönetilen
+sertifikaları kullanamadığı için (o yetki Admin rolü ister) sertifika API üzerinden
+oluşturuldu. Bu klasörü başka bir Mac'e taşımadan orada yükleme yapılamaz; kaybolursa
+developer.apple.com → Certificates altından sertifikayı iptal edip yenisini oluşturmak
+yeterli, yayındaki uygulama etkilenmez.
 
 ## 2. App Store Connect'teki sorulara cevaplar
 
@@ -101,8 +107,9 @@ ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx ASC_TEA
   Tools/appstore_upload.sh
 ```
 
-Betik Release arşivini alır, hesabın otomatik imzalamasıyla imzalar ve App Store
-Connect'e yükler. Derleme numarası yükleme anının tarih ve saatidir, böylece her
+Betik Release arşivini imzasız alır, `~/.appstoreconnect/signing` içindeki dağıtım
+sertifikası ve profille imzalar ve App Store Connect'e yükler. (O klasör yoksa Xcode'un
+bulut imzalamasını dener; bu, Admin rolünde bir API anahtarı ister.) Derleme numarası yükleme anının tarih ve saatidir, böylece her
 yükleme bir öncekinden büyük numara alır. Yüklenen derleme birkaç dakika içinde
 TestFlight sekmesinde görünür.
 

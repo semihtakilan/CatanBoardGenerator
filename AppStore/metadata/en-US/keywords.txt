@@ -1,1 +1,1 @@
-generator,hexagon,map,random,balanced,tiles,tabletop,winner,stats,scoreboard,players,dice,resources
+generator,hexagon,random,fair,tiles,tabletop,winner,stats,scoreboard,players,dice,resources,ports

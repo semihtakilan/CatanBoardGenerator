@@ -1,1 +1,1 @@
-Hex island setup & game log
+Balanced hex map & game log
