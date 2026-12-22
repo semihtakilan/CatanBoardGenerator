@@ -99,8 +99,9 @@ görsellerin kime ait olduğu yazmıyor; 5. bölümü netleştirince bir cümley
 | `editor/` | Tanıtım görsellerinin kaynağı ve düzenleyicisi. Nasıl çalıştığı `editor/README.md` içinde. |
 | `review_notes.txt` | İnceleme ekibine notlar (İngilizce). |
 
-Metinlerde ve anahtar kelimelerde hiçbir kutu oyununun ya da yayıncının adı geçmez;
-açıklamanın sonunda bağımsızlık notu vardır. Öyle kalsın (bkz. 5. bölüm).
+Adda, alt başlıkta, açıklamada ve görsellerde hiçbir kutu oyununun ya da yayıncının adı
+geçmez; açıklamanın sonunda bağımsızlık notu vardır. Tek istisna anahtar kelimelerdir:
+sahibinin isteğiyle `catan` ve `colonist` eklendi (bkz. 5. bölüm).
 
 ## 4. Derlemeyi yüklemek
 
@@ -121,6 +122,10 @@ TestFlight sekmesinde görünür.
 ekran görüntülerinde başka bir oyunun ya da yayıncının tescilli adı geçmemeli. Apple
 bunu 5.2.1 maddesiyle reddeder; yayıncılar da sonradan kaldırma talebi gönderebilir.
 Bu klasördeki metinler buna göre yazıldı, mağazaya giden paketin içinde de o ad yok.
+Anahtar kelimeler bilerek bunun dışında: sahibinin kararıyla `catan` ve `colonist`
+eklendi (kullanıcı görmez, aramada eşleşir). İnceleme bunları 2.3.7 ya da 5.2.1 ile
+geri çevirirse `metadata/*/keywords.txt` dosyalarından ikisini silip yerine
+`resources,ports` (tr: `kaynak,liman,karo`) koymak yeter.
 Geriye kalan iki yer: depo adı (gizlilik sayfasının adresinde görünür) ve Xcode
 projesinin adı (kullanıcı görmez). Depoyu `BoardNight` olarak yeniden adlandırırsan
 gizlilik ve destek adresleri de değişir: `metadata/*/` altındaki üç adres dosyası ile

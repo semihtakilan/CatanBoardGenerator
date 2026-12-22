@@ -1,1 +1,1 @@
-generator,hexagon,random,fair,tiles,tabletop,winner,stats,scoreboard,players,dice,resources,ports
+catan,colonist,generator,hexagon,random,fair,tiles,tabletop,winner,stats,scoreboard,players,dice

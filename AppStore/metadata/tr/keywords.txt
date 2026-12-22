@@ -1,1 +1,1 @@
-kutu,masa,harita,rastgele,dengeli,kurulum,oyun,gece,skor,istatistik,zar,kaynak,liman,karo,galibiyet
+catan,colonist,kutu,masa,harita,rastgele,dengeli,kurulum,oyun,gece,skor,istatistik,zar,galibiyet
