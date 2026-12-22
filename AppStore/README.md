@@ -25,7 +25,7 @@ Yapılanlar:
 
 - Kimlik `com.semihtakilan.boardnight` kayıtlı, uygulama kaydı açık (SKU `boardnight-ios`).
 - Ad, alt başlık, kategoriler (Utilities, Entertainment), açıklama, anahtar kelimeler,
-  tanıtım metni ve adresler iki dilde girildi; ekran görüntüleri yüklendi.
+  tanıtım metni ve adresler iki dilde girildi; altışar tanıtım görseli yüklendi.
 - Yaş derecelendirme soruları "yok" diye cevaplandı, fiyat ücretsiz, bütün ülkeler açık.
 - İnceleme notları girildi (iletişim bilgileri hariç).
 
@@ -94,7 +94,9 @@ görsellerin kime ait olduğu yazmıyor; 5. bölümü netleştirince bir cümley
 | Dosya | Ne |
 |---|---|
 | `metadata/en-US/`, `metadata/tr/` | Mağaza metinleri: ad, alt başlık, tanıtım metni, açıklama, anahtar kelimeler, sürüm notu, adresler. Dosya adları fastlane düzeninde. |
-| `screenshots/en-US/`, `screenshots/tr/` | 6,9 inç iPhone ekran görüntüleri (1320 × 2868), yedişer tane. |
+| `marketing/en-US/`, `marketing/tr/` | Mağazaya yüklenen tanıtım görselleri (1320 × 2868), altışar tane. Manzara bir görselden ötekine devam eder. |
+| `screenshots/en-US/`, `screenshots/tr/` | Uygulamanın ham ekran görüntüleri (1320 × 2868), yedişer tane. Tanıtım görsellerindeki telefonların içine bunlar girer. |
+| `editor/` | Tanıtım görsellerinin kaynağı ve düzenleyicisi. Nasıl çalıştığı `editor/README.md` içinde. |
 | `review_notes.txt` | İnceleme ekibine notlar (İngilizce). |
 
 Metinlerde ve anahtar kelimelerde hiçbir kutu oyununun ya da yayıncının adı geçmez;
@@ -159,3 +161,7 @@ xcrun simctl delete $UDID
 
 Test, boş bir kurulumu dört oyuncu ve beş oyunla doldurur, sonra ekranları çeker.
 Olağan test koşusunda atlanır.
+
+Bunlar ham görüntülerdir. Mağazaya yüklenen tanıtım görsellerini yenilemek için ardından
+`AppStore/editor` içinde `pnpm dev --port 3311` ve `pnpm export` çalıştır
+(`editor/README.md`), sonra `marketing/` altındaki dosyaları App Store Connect'e yükle.

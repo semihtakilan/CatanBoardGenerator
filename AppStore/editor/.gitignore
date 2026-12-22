@@ -1,0 +1,26 @@
+node_modules
+.next
+out
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+
+# Uploaded screenshots belong to the generated project: commit them alongside
+# app-store-screenshots.json so decks remain reproducible after cloning.
+
+# Fonts imported from the editor toolbar are user assets too (and font licences
+# often forbid redistributing them), so keep them out of the template as well.
+public/fonts/imported/*
+!public/fonts/imported/.gitkeep
+# Baloo 2 is under the SIL Open Font License (public/fonts/Baloo2-OFL.txt), so it is kept.
+!public/fonts/imported/baloo2.woff2
+
+# Tester Army output
+.e2e/
+
+
+# Apple's product bezels are licensed for making mock-ups, not for redistribution:
+# copy them from the skill's template (see README). Without them the editor draws its
+# own phone frame.
+public/frames/
