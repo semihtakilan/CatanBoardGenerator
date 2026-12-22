@@ -17,7 +17,8 @@ DATA AND NETWORK
 - The only network request is made at launch to Apple's own lookup service (itunes.apple.com/lookup) to see whether a newer version of this app is on the App Store. If there is one, the app shows an alert with "Update" (opens the App Store page) and "Later".
 
 CONTENT
-- The app is not affiliated with or endorsed by any board game publisher, and does not use any publisher's name or logo.
+- The app is not affiliated with or endorsed by any board game publisher. The app itself (name, icon, interface, screenshots, description) does not use any publisher's name or logo.
+- All artwork in the app is the developer's own design: the 3D pieces are rendered from the developer's own models, the resource pictures come from the developer's own cards, and the flat tiles were drawn for this app.
 
 REGIONAL DIFFERENCES
 The app works the same in every region. It is in English and Turkish and follows the device language.
