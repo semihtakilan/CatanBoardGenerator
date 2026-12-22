@@ -1,4 +1,4 @@
-Ada Kur, altıgen karolu ada kutu oyununu saniyeler içinde masaya hazırlar ve her oyun gecesini sonradan hatırlamanı sağlar.
+Board Night, altıgen karolu ada kutu oyununu saniyeler içinde masaya hazırlar ve her oyun gecesini sonradan hatırlamanı sağlar.
 
 ADA KUR
 • Tek dokunuşla yeni bir ada: 3–4 kişilik temel oyun (19 parça) ya da 5–6 kişilik genişleme (30 parça) için.
@@ -23,4 +23,4 @@ YALNIZCA SENİN
 • Hesap yok, reklam yok, takip yok. Girdiğin her şey telefonunda kalır.
 • Açık ve koyu görünüm, Türkçe ve İngilizce.
 
-Ada Kur, altıgen karolu ada kutu oyunları için bağımsız bir yardımcı uygulamadır. Hiçbir kutu oyunu yayıncısıyla bağlantısı, sponsorluğu ya da onayı yoktur. Bir oyun değildir: oynamak için kendi kutu oyununa ihtiyacın var.
+Board Night, altıgen karolu ada kutu oyunları için bağımsız bir yardımcı uygulamadır. Hiçbir kutu oyunu yayıncısıyla bağlantısı, sponsorluğu ya da onayı yoktur. Bir oyun değildir: oynamak için kendi kutu oyununa ihtiyacın var.

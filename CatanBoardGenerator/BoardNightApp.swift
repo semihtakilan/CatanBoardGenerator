@@ -3,7 +3,7 @@ import SwiftData
 import BoardCore
 
 @main
-struct AdaKurApp: App {
+struct BoardNightApp: App {
     @StateObject private var app = AppState()
     @StateObject private var updates = UpdateCheck()
 

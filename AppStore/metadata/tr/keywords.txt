@@ -1,1 +1,1 @@
-kutu oyunu,harita,rastgele,dengeli,kurulum,oyun gecesi,skor,istatistik,masa oyunu,zar,kaynak,liman
+kutu,masa,harita,rastgele,dengeli,kurulum,oyun,gece,skor,istatistik,zar,kaynak,liman,karo,galibiyet

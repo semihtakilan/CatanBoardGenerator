@@ -1,13 +1,13 @@
 # App Store'a çıkış
 
-Ada Kur'u App Store'a göndermek için gerekenler bu klasörde. Uygulamanın kendisi
+Board Night'ı App Store'a göndermek için gerekenler bu klasörde. Uygulamanın kendisi
 hazır: paket kimliği, gizlilik bildirimi, şifreleme beyanı, ikon ve iki dil yerinde.
 
 | Bilgi | Değer |
 |---|---|
-| Uygulama adı | Ada Kur |
-| Paket kimliği (Bundle ID) | `com.semihtakilan.adakur` |
-| SKU (önerilen) | `adakur-ios` |
+| Uygulama adı | Board Night (iki dilde de aynı) |
+| Paket kimliği (Bundle ID) | `com.semihtakilan.boardnight` |
+| SKU (önerilen) | `boardnight-ios` |
 | Ana dil | English (U.S.), ek dil: Turkish |
 | Cihaz | Yalnızca iPhone, dikey, iOS 17 ve üstü |
 | Sürüm | 1.0 |
@@ -16,14 +16,26 @@ Paket kimliği ilk yüklemeden sonra değiştirilemez. Başka bir kimlik istiyor
 uygulama kaydını açmadan önce `project.pbxproj` içindeki `PRODUCT_BUNDLE_IDENTIFIER`
 değerlerini değiştir.
 
+Uygulamanın eski adı "Ada Kur", eski kimliği `com.semihtakilan.adakur` idi. O adla bir
+şey açtıysan silmen gerekmez:
+
+- *Eski kimliği kaydettiysen:* kullanılmadan kalabilir ya da Identifiers listesinden
+  silebilirsin. Yenisini 1. adımdaki gibi kaydet.
+- *Eski adla uygulama kaydı açtıysan:* App Store Connect → uygulama → App Information
+  altında adı "Board Night", Bundle ID'yi yeni kimlik yap. Bundle ID, ilk derleme
+  yüklenene kadar değiştirilebilir. SKU değişmez ama onu yalnızca sen görürsün.
+
 ## 1. Hesapta yapılacaklar
 
 1. **Kimliği kaydet.** developer.apple.com → Certificates, Identifiers & Profiles →
-   Identifiers → "+" → App IDs → App. Bundle ID: *Explicit*, `com.semihtakilan.adakur`.
+   Identifiers → "+" → App IDs → App. Bundle ID: *Explicit*, `com.semihtakilan.boardnight`.
    Ek yetenek (capability) işaretleme.
 2. **Uygulama kaydını aç.** App Store Connect → Apps → "+" → New App. Platform iOS,
-   ad "Ada Kur", ana dil English (U.S.), yukarıdaki paket kimliği, SKU `adakur-ios`.
-   Ad başka bir uygulamada kullanılıyorsa App Store Connect burada söyler.
+   ad "Board Night", ana dil English (U.S.), yukarıdaki paket kimliği, SKU
+   `boardnight-ios`. Ad başka bir uygulamada kullanılıyorsa App Store Connect burada
+   söyler (mağaza aramasında bu adla uygulama çıkmadı, ama kesin cevap bu adımdadır).
+   Alınmışsa mağaza adı olarak "Board Night: Island Setup" yaz; telefondaki ad yine
+   "Board Night" kalır.
 3. **API anahtarı al.** App Store Connect → Users and Access → Integrations →
    App Store Connect API → Team Keys → "+". Erişim için "App Manager" yeterli olmalı;
    imzalama adımı yetki hatası verirse "Admin" gerekir. İndirilen `AuthKey_XXXXXXXXXX.p8`
@@ -101,11 +113,16 @@ ekran görüntülerinde başka bir oyunun ya da yayıncının tescilli adı geç
 bunu 5.2.1 maddesiyle reddeder; yayıncılar da sonradan kaldırma talebi gönderebilir.
 Bu klasördeki metinler buna göre yazıldı, mağazaya giden paketin içinde de o ad yok.
 Geriye kalan iki yer: depo adı (gizlilik sayfasının adresinde görünür) ve Xcode
-projesinin adı (kullanıcı görmez).
+projesinin adı (kullanıcı görmez). Depoyu `BoardNight` olarak yeniden adlandırırsan
+gizlilik ve destek adresleri de değişir: `metadata/*/` altındaki üç adres dosyası ile
+`AboutLine.privacyPolicy` yeni adrese çevrilmeli.
 
 **Görsellerin hakları.** Mağazaya çıkan her görselin sana ait ya da lisanslı olması
 gerekir:
 
+- *Uygulama ikonu:* gece denizinde altıgen ada karosu. Bir görsel üretim modeliyle
+  (Creative Claw hesabınla) üretildi; basılı setin resimlerini içermiyor. Hizmetin
+  üretilen görsellerin ticari kullanımına izin verdiğini plan koşullarından doğrula.
 - *3D görünüm:* basılı setin baskı dosyalarından üretilen resimler. Bu dosyaları sen
   tasarlamadıysan, lisansının ticari olmayan bir uygulamada bile yeniden yayımlamaya izin
   verip vermediğine bak.
@@ -125,7 +142,7 @@ UDID=$(xcrun simctl create "magaza" com.apple.CoreSimulator.SimDeviceType.iPhone
 xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID -b
 xcrun simctl status_bar $UDID override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 for L in en tr; do
-  xcrun simctl uninstall $UDID com.semihtakilan.adakur
+  xcrun simctl uninstall $UDID com.semihtakilan.boardnight
   TEST_RUNNER_STORE_SHOTS=$L TEST_RUNNER_SHOTS_DIR=$PWD/AppStore/screenshots/$([ $L = en ] && echo en-US || echo tr) \
     xcodebuild test -project CatanBoardGenerator.xcodeproj -scheme CatanBoardGenerator \
     -destination "id=$UDID" -only-testing:CatanBoardGeneratorUITests/StoreScreenshots

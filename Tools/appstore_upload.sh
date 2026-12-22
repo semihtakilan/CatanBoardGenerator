@@ -18,7 +18,7 @@ KEY="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p
 [ -f "$KEY" ] || { echo "No API key file at $KEY" >&2; exit 1; }
 
 cd "$(dirname "$0")/.."
-OUT="${TMPDIR:-/tmp}/adakur-appstore"
+OUT="${TMPDIR:-/tmp}/boardnight-appstore"
 rm -rf "$OUT" && mkdir -p "$OUT"
 BUILD="$(date +%Y%m%d%H%M)"
 AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
@@ -26,10 +26,10 @@ AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKey
 echo "Archiving build $BUILD…"
 xcodebuild archive \
   -project CatanBoardGenerator.xcodeproj -scheme CatanBoardGenerator -configuration Release \
-  -destination "generic/platform=iOS" -archivePath "$OUT/AdaKur.xcarchive" \
+  -destination "generic/platform=iOS" -archivePath "$OUT/BoardNight.xcarchive" \
   DEVELOPMENT_TEAM="$ASC_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD" "${AUTH[@]}" \
   | grep -E "error:|warning: .*(sign|provision)|ARCHIVE (SUCCEEDED|FAILED)" || true
-[ -d "$OUT/AdaKur.xcarchive" ] || { echo "The archive was not made." >&2; exit 1; }
+[ -d "$OUT/BoardNight.xcarchive" ] || { echo "The archive was not made." >&2; exit 1; }
 
 cat > "$OUT/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -46,7 +46,7 @@ cat > "$OUT/ExportOptions.plist" <<PLIST
 PLIST
 
 echo "Uploading to App Store Connect…"
-xcodebuild -exportArchive -archivePath "$OUT/AdaKur.xcarchive" -exportPath "$OUT/export" \
+xcodebuild -exportArchive -archivePath "$OUT/BoardNight.xcarchive" -exportPath "$OUT/export" \
   -exportOptionsPlist "$OUT/ExportOptions.plist" "${AUTH[@]}" \
   | grep -E "error:|EXPORT (SUCCEEDED|FAILED)|Upload" || true
 echo "Build $BUILD: see App Store Connect > TestFlight for its processing state."
