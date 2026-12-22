@@ -1,4 +1,4 @@
-Ada Kur gets a hex-tile island board game onto the table in seconds, and remembers every game night afterwards.
+Board Night gets a hex-tile island board game onto the table in seconds, and remembers every game night afterwards.
 
 BUILD AN ISLAND
 • A new island at a tap, for a 3–4 player base game (19 tiles) or a 5–6 player extension (30 tiles).
@@ -23,4 +23,4 @@ YOURS ALONE
 • No account, no ads, no tracking. Everything you enter stays on your phone.
 • Light and dark appearance, in English and Turkish.
 
-Ada Kur is an independent companion app for hex-tile island board games. It is not affiliated with, sponsored by or endorsed by any board game publisher. It is not a game: you need your own board game to play.
+Board Night is an independent companion app for hex-tile island board games. It is not affiliated with, sponsored by or endorsed by any board game publisher. It is not a game: you need your own board game to play.

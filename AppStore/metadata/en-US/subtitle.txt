@@ -1,1 +1,1 @@
-Hex island board generator
+Hex island setup & game log
