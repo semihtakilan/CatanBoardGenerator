@@ -1,6 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
+    "%@ · %@ win rate" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ kazanma"
+          }
+        }
+      }
+    },
     "%@ port" : {
       "localizations" : {
         "tr" : {
@@ -17,16 +30,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ kazandı"
-          }
-        }
-      }
-    },
-    "%@ · %@ win rate" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ kazanma"
           }
         }
       }
@@ -341,6 +344,16 @@
         }
       }
     },
+    "3–4 players\n19 tiles" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3–4 oyuncu\n19 parça"
+          }
+        }
+      }
+    },
     "3:1 port" : {
       "localizations" : {
         "tr" : {
@@ -357,16 +370,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3D set"
-          }
-        }
-      }
-    },
-    "3–4 players\n19 tiles" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3–4 oyuncu\n19 parça"
           }
         }
       }
@@ -1911,6 +1914,16 @@
         }
       }
     },
+    "the player" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyuncu"
+          }
+        }
+      }
+    },
     "The player's photo" : {
       "localizations" : {
         "tr" : {
@@ -2171,6 +2184,16 @@
         }
       }
     },
+    "won" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kazandı"
+          }
+        }
+      }
+    },
     "Won the last %lld games in a row" : {
       "localizations" : {
         "tr" : {
@@ -2187,26 +2210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yün"
-          }
-        }
-      }
-    },
-    "the player" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oyuncu"
-          }
-        }
-      }
-    },
-    "won" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kazandı"
           }
         }
       }
