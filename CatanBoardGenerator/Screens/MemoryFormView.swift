@@ -189,7 +189,7 @@ struct MemoryFormView: View {
             // plays again. Before any such game, with everyone on the roster.
             if editing == nil && draft == original && draft.players.isEmpty {
                 let roster = Set(players.map(\.name))
-                let last = memories.first { $0.players != nil }.map { Set($0.table).intersection(roster) } ?? []
+                let last = party.visible(memories).first { $0.players != nil }.map { Set($0.table).intersection(roster) } ?? []
                 draft.players = last.isEmpty ? roster : last
                 original = draft
             }

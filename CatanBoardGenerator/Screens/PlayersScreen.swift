@@ -68,7 +68,7 @@ struct PlayersScreen: View {
     }
 
     private var list: some View {
-        let records = Standings.records(of: players, in: memories)
+        let records = Standings.records(of: players, in: party.visible(memories))
         let ranked = Standings.ranked(records)
         let leaders = Standings.leaders(records)
         let photos = players.photos
@@ -239,6 +239,8 @@ struct PlayerScreen: View {
     }
 
     private var content: some View {
+        // A hidden member's memories count nowhere, as on the players tab.
+        let memories = party.visible(self.memories)
         let records = Standings.records(of: players, in: memories)
         let record = records.first { $0.name == player.name } ?? PlayerRecord(name: player.name)
         let rank = (Standings.ranked(records).firstIndex { $0.name == player.name } ?? 0) + 1

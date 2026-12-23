@@ -13,6 +13,11 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
     @Published private(set) var info: PartyInfo? {
         didSet { if info != oldValue { persist() } }
     }
+    /// Members whose comments and memories this phone does not show. It is this
+    /// phone's own choice: it never leaves the phone and changes nothing for the others.
+    @Published private(set) var hidden: Set<String> {
+        didSet { if hidden != oldValue { defaults.set(hidden.sorted(), forKey: PartyStore.hiddenKey) } }
+    }
     @Published private(set) var busy = false
     @Published private(set) var pending = 0
     @Published private(set) var online = true
@@ -47,11 +52,14 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
     private var transport: PartyTransport?
     private var monitor: NWPathMonitor?
     private static let key = "party.v1"
+    private static let hiddenKey = "party.hidden.v1"
 
     init(context: ModelContext, defaults: UserDefaults = .standard) {
         self.context = context
         self.defaults = defaults
-        info = defaults.data(forKey: PartyStore.key).flatMap { try? JSONDecoder().decode(PartyInfo.self, from: $0) }
+        let known = defaults.data(forKey: PartyStore.key).flatMap { try? JSONDecoder().decode(PartyInfo.self, from: $0) }
+        info = known
+        hidden = known == nil ? [] : Set(defaults.stringArray(forKey: PartyStore.hiddenKey) ?? [])
         giveLastingIDs()
         if let info {
             link().resume(info)
@@ -110,6 +118,84 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
     func isMe(_ player: Player) -> Bool {
         guard let me, inParty else { return false }
         return player.ownerID == me
+    }
+
+    // MARK: Hiding and reporting
+
+    /// Another member can be hidden; oneself cannot.
+    func canHide(_ member: String?) -> Bool {
+        guard inParty, let member else { return false }
+        return member != me
+    }
+
+    func isHidden(_ member: String?) -> Bool {
+        guard inParty, let member else { return false }
+        return hidden.contains(member)
+    }
+
+    /// Their comments and the memories they added are no longer shown on this phone.
+    func hide(_ member: String?) {
+        guard canHide(member), let member else { return }
+        hidden.insert(member)
+    }
+
+    func showAll() {
+        hidden = []
+    }
+
+    func shows(_ memory: GameMemory) -> Bool {
+        !(memory.isShared && isHidden(memory.authorID))
+    }
+
+    func shows(_ comment: MemoryComment) -> Bool {
+        !isHidden(comment.authorID)
+    }
+
+    /// The memories this phone shows and counts: every list and every figure reads
+    /// them through here, so they agree.
+    func visible(_ memories: [GameMemory]) -> [GameMemory] {
+        hidden.isEmpty || !inParty ? memories : memories.filter { shows($0) }
+    }
+
+    func visible(_ comments: [MemoryComment]) -> [MemoryComment] {
+        hidden.isEmpty || !inParty ? comments : comments.filter { shows($0) }
+    }
+
+    /// Hands a report to the app's published contact: a message to an address, or the
+    /// report on the clipboard and the page opened. `hiding` also hides its author.
+    func report(_ report: PartyReport, hiding: Bool) {
+        if hiding { hide(report.member) }
+        let words = report.words
+        let mail = PartyReport.contact.scheme == "mailto"
+        var target = PartyReport.contact
+        if mail, var parts = URLComponents(url: target, resolvingAgainstBaseURL: false) {
+            parts.queryItems = [URLQueryItem(name: "subject", value: PartyReport.subject), URLQueryItem(name: "body", value: words)]
+            target = parts.url ?? target
+        } else {
+            UIPasteboard.general.string = words
+        }
+        #if DEBUG
+        // The tests stay in the app: nothing is opened. A page counts as opened, a
+        // message as a phone with no mail app, so both notices are seen.
+        if ProcessInfo.processInfo.environment["PARTY_TEST"] != nil {
+            reported(opened: !mail, mail: mail, words: words)
+            return
+        }
+        #endif
+        UIApplication.shared.open(target) { opened in
+            Task { @MainActor in self.reported(opened: opened, mail: mail, words: words) }
+        }
+    }
+
+    private func reported(opened: Bool, mail: Bool, words: String) {
+        if !opened {
+            UIPasteboard.general.string = words
+            notice = Notice(title: String(localized: "The report could not be opened"),
+                            message: String(localized: "It is copied, ready to paste. Send it to \(PartyReport.contactWords)"))
+        } else if !mail {
+            notice = Notice(title: String(localized: "The report is copied"),
+                            message: String(localized: "Paste it into a new issue on the support page. That page is public."))
+        }
     }
 
     // MARK: Starting, joining, leaving
@@ -542,6 +628,7 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         }
         for comment in comments() { comment.cloudMeta = nil }
         save()
+        hidden = []
         info = nil
         drop()
     }

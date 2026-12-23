@@ -74,6 +74,17 @@ final class PartyTests: XCTestCase {
         wait(for: [gone], timeout: 5)
     }
 
+    /// The "..." beside each comment, in the order the comments are shown.
+    private var commentOptions: XCUIElementQuery {
+        app.buttons.matching(NSPredicate(format: "label == 'Yorum seçenekleri'"))
+    }
+
+    /// Closes a menu that is open without choosing from it.
+    private func closeMenu() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09)).tap()
+        Thread.sleep(forTimeInterval: 0.6)
+    }
+
     private func tab(_ label: String) -> XCUIElement {
         let inBar = app.tabBars.buttons[label]
         return inBar.exists ? inBar : app.buttons[label].firstMatch
@@ -113,7 +124,13 @@ final class PartyTests: XCTestCase {
             expect(toggle)
             XCTAssertEqual(toggle.value as? String, "1", "in a party a new memory is shared unless switched off")
             if !share {
-                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+                // The form may still be settling after the swipe: the tap is repeated
+                // until the switch has taken it.
+                let off = NSPredicate(format: "value == '0'")
+                for _ in 0..<3 where toggle.value as? String != "0" {
+                    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+                    _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: off, object: toggle)], timeout: 2)
+                }
                 XCTAssertEqual(toggle.value as? String, "0")
             }
         } else {
@@ -191,7 +208,15 @@ final class PartyTests: XCTestCase {
         expect(heading("Yorumlar"))
         expect(text("Rematch on Friday!"), "the friend's comment arrives")
         expect(text("Deniz"), "under the name they go by in the party")
-        XCTAssertFalse(app.buttons["Yorum seçenekleri"].exists, "a friend's comment is not this phone's to delete")
+        // A friend's comment is not this phone's to delete; it can be reported.
+        expect(commentOptions.firstMatch)
+        XCTAssertEqual(commentOptions.count, 1)
+        commentOptions.firstMatch.tap()
+        expect(app.buttons["Yorumu bildir"])
+        expect(app.buttons["Bu üyeyi gizle"])
+        XCTAssertFalse(app.buttons["Yorumu sil"].exists, "a friend's comment is not this phone's to delete")
+        closeMenu()
+        XCTAssertFalse(app.buttons["Anı seçenekleri"].exists, "one's own memory is edited, not reported")
         snap("ani-yorumlar")
 
         // Writing one, and taking it back.
@@ -203,13 +228,38 @@ final class PartyTests: XCTestCase {
         app.buttons["Yorumu gönder"].tap()
         expect(text("Bu sefer şans bendeydi"))
         snap("ani-yorum-yazildi")
-        expect(app.buttons["Yorum seçenekleri"])
-        app.buttons["Yorum seçenekleri"].tap()
+        XCTAssertEqual(commentOptions.count, 2)
+        commentOptions.element(boundBy: 1).tap()
         expect(app.buttons["Yorumu sil"])
+        XCTAssertFalse(app.buttons["Yorumu bildir"].exists, "one's own comment is deleted, not reported")
         app.buttons["Yorumu sil"].tap()
         expectGone(text("Bu sefer şans bendeydi"))
         expect(text("Rematch on Friday!"))
+
+        // Hiding the friend: their comment goes from this phone, the memory stays (it
+        // is this phone's own), and the card no longer counts the comment.
+        commentOptions.firstMatch.tap()
+        app.buttons["Bu üyeyi gizle"].tap()
+        expect(text("Deniz gizlensin mi?"))
+        snap("uye-gizle")
+        app.alerts.buttons["Gizle"].tap()
+        expectGone(text("Rematch on Friday!"))
+        expect(text("Henüz yorum yok. İlkini sen yaz."))
+        XCTAssertFalse(commentOptions.firstMatch.exists)
         goBack()
+        expect(element(containing: "partiyle paylaşıldı"))
+        XCTAssertFalse(element(containing: "1 yorum").exists, "a hidden member's comment is not counted")
+        // The party's options bring them back.
+        tab("Oyuncular").tap()
+        app.buttons["Parti seçenekleri"].tap()
+        expect(app.buttons["Gizlenen üyeleri göster"])
+        app.buttons["Gizlenen üyeleri göster"].tap()
+        app.buttons["Parti seçenekleri"].tap()
+        expect(app.buttons["Partiyi kapat"])
+        XCTAssertFalse(app.buttons["Gizlenen üyeleri göster"].exists, "nobody is hidden any more")
+        closeMenu()
+        tab("Anılar").tap()
+        expect(element(containing: "partiyle paylaşıldı, 1 yorum"))
 
         // A game with other people stays on this phone.
         app.buttons["Yeni anı ekle"].tap()
@@ -242,6 +292,7 @@ final class PartyTests: XCTestCase {
         button(containing: "kazanan Deniz").tap()
         expect(heading("Yorumlar"), "the comments stay, to be read")
         expect(text("Rematch on Friday!"))
+        XCTAssertFalse(commentOptions.firstMatch.exists, "nothing to report or hide after the party")
         XCTAssertFalse(app.textFields["Yorum yaz"].exists, "nothing to write to after the party")
         expect(app.buttons["Düzenle"])
         expect(app.buttons["Anıyı sil"])
@@ -313,11 +364,63 @@ final class PartyTests: XCTestCase {
         expect(text("Ben de varım"))
         expect(text("East"))
         snap("katildi-yorum")
+
+        // One's own comment is deleted, not reported; a friend's is reported, not deleted.
+        XCTAssertEqual(commentOptions.count, 2)
+        commentOptions.element(boundBy: 1).tap()
+        expect(app.buttons["Yorumu sil"])
+        XCTAssertFalse(app.buttons["Yorumu bildir"].exists)
+        XCTAssertFalse(app.buttons["Bu üyeyi gizle"].exists)
+        closeMenu()
+        commentOptions.firstMatch.tap()
+        expect(app.buttons["Bu üyeyi gizle"])
+        XCTAssertFalse(app.buttons["Yorumu sil"].exists)
+        app.buttons["Yorumu bildir"].tap()
+        expect(text("Bu yorum bildirilsin mi?"))
+        expect(app.alerts.buttons["Bildir ve üyeyi gizle"])
+        snap("yorumu-bildir")
+        app.alerts.buttons["Bildir"].tap()
+        // The stand-in party opens no mail app: the report is copied and the address shown.
+        expect(text("Bildirim açılamadı"))
+        expect(element(containing: "semihtakilan.dev@gmail.com"))
+        app.alerts.buttons["Tamam"].tap()
+        expect(text("Rematch on Friday!"), "reported, not hidden")
+
+        // The memory is a friend's too: it can be reported, and the friend hidden.
+        app.buttons["Anı seçenekleri"].tap()
+        expect(app.buttons["Bu üyeyi gizle"])
+        app.buttons["Anıyı bildir"].tap()
+        expect(text("Bu anı bildirilsin mi?"))
+        app.alerts.buttons["Bildir ve üyeyi gizle"].tap()
+        expect(text("Bildirim açılamadı"))
+        app.alerts.buttons["Tamam"].tap()
+        // It leaves the screen and the list, and counts nowhere.
+        expect(text("Eski oyun"))
+        expectGone(text("Harbour race"))
+        XCTAssertFalse(button(containing: "partiyle paylaşıldı").exists, "a hidden member's memory is not listed")
+        expect(text("1 oyun"))
+        snap("gizlendi-anilar")
+        tab("Oyuncular").tap()
+        expect(button(containing: "South: 1 oyun, 1 galibiyet"), "nor does it count in the figures")
+        expect(button(containing: "North: 0 oyun, 0 galibiyet, Partide"))
+        expect(button(containing: "East: 0 oyun, 0 galibiyet, Sen"))
+        button(containing: "South: 1 oyun, 1 galibiyet").tap()
+        expect(element(containing: "Eski oyun"))
+        XCTAssertFalse(element(containing: "Harbour race").exists, "a player's page lists only what is shown")
         goBack()
+
+        // Bringing them back: the memory, its comments and the figures return.
+        app.buttons["Parti seçenekleri"].tap()
+        app.buttons["Gizlenen üyeleri göster"].tap()
+        expect(button(containing: "South: 2 oyun, 2 galibiyet"))
+        tab("Anılar").tap()
+        expect(button(containing: "partiyle paylaşıldı, 2 yorum"))
+        expect(text("2 oyun"))
 
         // Leaving: the party's memory stays as this phone's own.
         tab("Oyuncular").tap()
         app.buttons["Parti seçenekleri"].tap()
+        XCTAssertFalse(app.buttons["Gizlenen üyeleri göster"].exists)
         app.buttons["Partiden ayrıl"].tap()
         expect(text("Partiden ayrılıyor musun?"))
         app.alerts.buttons["Partiden ayrıl"].tap()

@@ -69,11 +69,13 @@ struct MemoriesScreen: View {
     @State private var showForm = false
 
     var body: some View {
-        Group {
-            if memories.isEmpty {
+        // A hidden member's memories are not shown here, nor counted anywhere.
+        let shown = party.visible(memories)
+        return Group {
+            if shown.isEmpty {
                 empty
             } else {
-                list
+                list(shown)
             }
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -117,9 +119,9 @@ struct MemoriesScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var list: some View {
+    private func list(_ memories: [GameMemory]) -> some View {
         // How many comments each memory has.
-        let counts = comments.reduce(into: [String: Int]()) { $0[$1.memoryID, default: 0] += 1 }
+        let counts = party.visible(comments).reduce(into: [String: Int]()) { $0[$1.memoryID, default: 0] += 1 }
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 // Who leads and by how much is on the players tab.
@@ -299,6 +301,8 @@ struct MemoryDetailScreen: View {
     /// Counts the comments written here, so the page can follow each one down.
     @State private var sent = 0
     private static let commentsEnd = "comments-end"
+    /// A report or a hiding that waits to be confirmed.
+    @State private var moderation: Moderation?
 
     /// Gone, or going: nothing of the memory is read any more.
     private var gone: Bool { deleted || memory.isDeleted }
@@ -306,10 +310,12 @@ struct MemoryDetailScreen: View {
     private var live: Bool { !gone && party.inParty && memory.isShared }
     /// Only whoever added a shared memory changes or deletes it.
     private var mine: Bool { gone || party.canChange(memory) }
+    /// Whoever added it was hidden while it was open: it leaves the screen.
+    private var hiddenAway: Bool { !gone && !party.shows(memory) }
 
     var body: some View {
         Group {
-            if gone {
+            if gone || hiddenAway {
                 Theme.bg
             } else {
                 content
@@ -323,12 +329,35 @@ struct MemoryDetailScreen: View {
                 if mine {
                     Button("Edit") { editing = true }
                         .disabled(deleted)
+                } else if live && !hiddenAway {
+                    // Another member's memory: it can be reported, and its author hidden.
+                    Menu {
+                        Button {
+                            moderation = .report(report)
+                        } label: {
+                            Label("Report memory", systemImage: "exclamationmark.bubble")
+                        }
+                        if let author = memory.authorID, party.canHide(author) {
+                            Button {
+                                moderation = .hide(member: author, name: memory.author(among: players) ?? "")
+                            } label: {
+                                Label("Hide this member", systemImage: "eye.slash")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel("Memory options")
                 }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if live { CommentBar(memory: memory) { sent += 1 } }
+            if live && !hiddenAway { CommentBar(memory: memory) { sent += 1 } }
         }
+        .onChange(of: hiddenAway) { _, hidden in
+            if hidden { dismiss() }
+        }
+        .modifier(ModerationAlerts(pending: $moderation))
         // Deleted on another phone of the party while it was open here.
         .onChange(of: gone) { _, gone in
             if gone && !deleted { dismiss() }
@@ -347,7 +376,7 @@ struct MemoryDetailScreen: View {
     }
 
     private var content: some View {
-        let comments = allComments.filter { $0.memoryID == memory.uuid }
+        let comments = party.visible(allComments.filter { $0.memoryID == memory.uuid })
         return ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -428,7 +457,7 @@ struct MemoryDetailScreen: View {
 
                 // After the party the comments stay with the memory, to be read.
                 if live || !comments.isEmpty {
-                    CommentsSection(memory: memory, comments: comments, players: players)
+                    CommentsSection(memory: memory, comments: comments, players: players, moderation: $moderation)
                         .padding(.top, 4)
                         .id(MemoryDetailScreen.commentsEnd)
                 }
@@ -459,6 +488,12 @@ struct MemoryDetailScreen: View {
         if memory.authorID != nil, memory.authorID == party.me { return String(localized: "Shared with the party · added by you") }
         if let author = memory.author(among: players), !author.isEmpty { return String(localized: "Shared with the party · added by \(author)") }
         return String(localized: "Shared with the party")
+    }
+
+    /// What a report of this memory says: its title and its note.
+    private var report: PartyReport {
+        PartyReport(kind: .memory, member: memory.authorID, name: memory.author(among: players) ?? "", date: memory.date,
+                    text: [memory.displayTitle, memory.note].filter { !$0.isEmpty }.joined(separator: "\n"))
     }
 
     private func delete() {

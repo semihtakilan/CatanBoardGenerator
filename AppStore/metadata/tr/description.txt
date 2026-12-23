@@ -1,3 +1,5 @@
+Bu uygulamayı arkadaşım Yunus için geliştirdim!
+
 Board Night, altıgen karolu ada kutu oyununu saniyeler içinde masaya hazırlar ve her oyun gecesini sonradan hatırlamanı sağlar.
 
 ADA KUR

@@ -79,6 +79,13 @@ struct PartyCard: View {
                 }
                 Spacer(minLength: 8)
                 Menu {
+                    if !party.hidden.isEmpty {
+                        Button {
+                            party.showAll()
+                        } label: {
+                            Label("Show hidden members", systemImage: "eye")
+                        }
+                    }
                     Button(role: .destructive) {
                         askLeave = true
                     } label: {
@@ -278,6 +285,7 @@ struct PartySetupSheet: View {
                         PartyPoint(symbol: "crown.fill", text: String(localized: "Memories recorded from now on are shared with the party. Earlier ones stay only on this phone."))
                         PartyPoint(symbol: "bubble.left.fill", text: String(localized: "Everyone in the party can comment on a shared memory."))
                         PartyPoint(symbol: "person.2.fill", text: String(localized: "The players on this phone, with their photos, become the party's roster."))
+                        PartyPoint(symbol: "hand.raised.fill", text: PartyPoint.conduct)
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -347,6 +355,12 @@ private struct PartyPoint: View {
     let symbol: String
     let text: String
 
+    /// What everyone agrees to by being in a party, and what they can do about a
+    /// member who does not keep to it.
+    static var conduct: String {
+        String(localized: "Share nothing offensive. Anyone can report a comment or a memory, or hide a member.")
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
@@ -415,9 +429,13 @@ struct PartyJoinSheet: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("Memories recorded from now on are shared with the party. Your earlier ones stay only on this phone.")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.soft)
+                    VStack(alignment: .leading, spacing: 12) {
+                        PartyPoint(symbol: "crown.fill", text: String(localized: "Memories recorded from now on are shared with the party. Your earlier ones stay only on this phone."))
+                        PartyPoint(symbol: "hand.raised.fill", text: PartyPoint.conduct)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Which one are you?").sectionLabel()
@@ -489,6 +507,8 @@ struct CommentsSection: View {
     let memory: GameMemory
     let comments: [MemoryComment]
     let players: [Player]
+    /// Where a report or a hiding waits to be confirmed.
+    @Binding var moderation: Moderation?
 
     @EnvironmentObject private var party: PartyStore
 
@@ -537,12 +557,30 @@ struct CommentsSection: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if party.canDelete(comment) {
+            // One's own comment can be taken back; another member's can be reported,
+            // and its writer hidden. After the party there is nothing to do to either.
+            if party.canDelete(comment) || party.canHide(comment.authorID) {
                 Menu {
-                    Button(role: .destructive) {
-                        party.delete(comment)
-                    } label: {
-                        Label("Delete comment", systemImage: "trash")
+                    if party.canDelete(comment) {
+                        Button(role: .destructive) {
+                            party.delete(comment)
+                        } label: {
+                            Label("Delete comment", systemImage: "trash")
+                        }
+                    } else {
+                        Button {
+                            moderation = .report(PartyReport(kind: .comment, member: comment.authorID, name: name,
+                                                             date: comment.createdAt, text: comment.text))
+                        } label: {
+                            Label("Report comment", systemImage: "exclamationmark.bubble")
+                        }
+                        if let author = comment.authorID {
+                            Button {
+                                moderation = .hide(member: author, name: name)
+                            } label: {
+                                Label("Hide this member", systemImage: "eye.slash")
+                            }
+                        }
                     }
                 } label: {
                     Image(systemName: "ellipsis")
@@ -555,6 +593,47 @@ struct CommentsSection: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// The two questions before a member acts on another member's words: "Report this?"
+/// and "Hide them?".
+struct ModerationAlerts: ViewModifier {
+    @Binding var pending: Moderation?
+    @EnvironmentObject private var party: PartyStore
+
+    private var report: PartyReport? {
+        if case .report(let report)? = pending { return report }
+        return nil
+    }
+
+    private var hiding: (member: String, name: String)? {
+        if case .hide(let member, let name)? = pending { return (member, name) }
+        return nil
+    }
+
+    private func shown(_ on: Bool) -> Binding<Bool> {
+        Binding(get: { on }, set: { if !$0 { pending = nil } })
+    }
+
+    func body(content: Content) -> some View {
+        let hideTitle: LocalizedStringKey = (hiding?.name ?? "").isEmpty ? "Hide this member?" : "Hide \(hiding?.name ?? "")?"
+        return content
+            .alert(report?.kind == .memory ? "Report this memory?" : "Report this comment?", isPresented: shown(report != nil), presenting: report) { report in
+                Button("Report") { party.report(report, hiding: false) }
+                if party.canHide(report.member) {
+                    Button("Report and hide this member") { party.report(report, hiding: true) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("The report opens as an e-mail to the developer for you to send. It holds the text, who wrote it and when. Photos are not included.")
+            }
+            .alert(hideTitle, isPresented: shown(hiding != nil), presenting: hiding) { hiding in
+                Button("Hide") { party.hide(hiding.member) }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("Their comments and the memories they added disappear from this phone. Nothing changes for the others. You can bring them back from the party's options.")
+            }
     }
 }
 

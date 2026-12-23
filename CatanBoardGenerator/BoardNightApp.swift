@@ -81,6 +81,9 @@ struct RootView: View {
     @EnvironmentObject private var party: PartyStore
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @Environment(\.modelContext) private var modelContext
+    #endif
 
     var body: some View {
         TabView(selection: $app.tab) {
@@ -125,7 +128,12 @@ struct RootView: View {
     private var partyLayer: some View {
         Color.clear
             // A friend's link opened the app, or was opened while it ran.
-            .task { await party.launched() }
+            .task {
+                await party.launched()
+                #if DEBUG
+                if PartySelfTest.wanted { await PartySelfTest.run(party: party, context: modelContext) }
+                #endif
+            }
             .onReceive(NotificationCenter.default.publisher(for: PartyInbox.arrived)) { _ in
                 Task { await party.open(PartyInbox.take()) }
             }

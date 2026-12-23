@@ -1294,6 +1294,46 @@
         }
       }
     },
+    "Hide" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizle"
+          }
+        }
+      }
+    },
+    "Hide %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gizlensin mi?"
+          }
+        }
+      }
+    },
+    "Hide this member" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu üyeyi gizle"
+          }
+        }
+      }
+    },
+    "Hide this member?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu üye gizlensin mi?"
+          }
+        }
+      }
+    },
     "Hills" : {
       "localizations" : {
         "tr" : {
@@ -1380,6 +1420,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ada ayarları"
+          }
+        }
+      }
+    },
+    "It is copied, ready to paste. Send it to %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin kopyalandı, yapıştırmaya hazır. Şuraya gönder: %@"
           }
         }
       }
@@ -1680,6 +1730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bundan sonra kaydedilen anılar partiyle paylaşılır. Önceki anıların yalnızca bu telefonda kalır."
+          }
+        }
+      }
+    },
+    "Memory options" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anı seçenekleri"
           }
         }
       }
@@ -2004,6 +2064,16 @@
         }
       }
     },
+    "Paste it into a new issue on the support page. That page is public." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destek sayfasında yeni bir kayıt açıp yapıştır. O sayfa herkese açıktır."
+          }
+        }
+      }
+    },
     "Pasture" : {
       "localizations" : {
         "tr" : {
@@ -2154,6 +2224,66 @@
         }
       }
     },
+    "Report" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildir"
+          }
+        }
+      }
+    },
+    "Report and hide this member" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildir ve üyeyi gizle"
+          }
+        }
+      }
+    },
+    "Report comment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorumu bildir"
+          }
+        }
+      }
+    },
+    "Report memory" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anıyı bildir"
+          }
+        }
+      }
+    },
+    "Report this comment?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yorum bildirilsin mi?"
+          }
+        }
+      }
+    },
+    "Report this memory?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu anı bildirilsin mi?"
+          }
+        }
+      }
+    },
     "Resources and luck are spread evenly over the island." : {
       "localizations" : {
         "tr" : {
@@ -2284,6 +2414,16 @@
         }
       }
     },
+    "Share nothing offensive. Anyone can report a comment or a memory, or hide a member." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rahatsız edici hiçbir şey paylaşma. Herkes bir yorumu ya da anıyı bildirebilir, bir üyeyi gizleyebilir."
+          }
+        }
+      }
+    },
     "Share with the party" : {
       "localizations" : {
         "tr" : {
@@ -2340,6 +2480,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çoban"
+          }
+        }
+      }
+    },
+    "Show hidden members" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlenen üyeleri göster"
           }
         }
       }
@@ -2644,12 +2794,52 @@
         }
       }
     },
+    "The report could not be opened" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirim açılamadı"
+          }
+        }
+      }
+    },
+    "The report opens as an e-mail to the developer for you to send. It holds the text, who wrote it and when. Photos are not included." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirim, göndermen için geliştiriciye yazılmış bir e-posta olarak açılır. İçinde metin, kimin yazdığı ve tarihi yer alır. Fotoğraflar eklenmez."
+          }
+        }
+      }
+    },
+    "The report is copied" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirim kopyalandı"
+          }
+        }
+      }
+    },
     "The story of this game… who robbed whom, which roll changed everything?" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu oyunun hikâyesi… kim kimi soydu, hangi zar her şeyi değiştirdi?"
+          }
+        }
+      }
+    },
+    "Their comments and the memories they added disappear from this phone. Nothing changes for the others. You can bring them back from the party's options." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorumları ve eklediği anılar bu telefonda görünmez olur. Diğerleri için bir şey değişmez. Parti seçeneklerinden geri getirebilirsin."
           }
         }
       }

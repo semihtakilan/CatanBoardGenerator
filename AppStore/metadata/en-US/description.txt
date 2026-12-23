@@ -1,3 +1,5 @@
+I built this app for my friend Yunus!
+
 Board Night gets a hex-tile island board game onto the table in seconds, and remembers every game night afterwards.
 
 BUILD AN ISLAND
