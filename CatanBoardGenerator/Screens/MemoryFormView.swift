@@ -20,8 +20,11 @@ struct MemoryFormView: View {
         var date = Date()
         var photo: Data?
         var attach = false
+        /// Shared with the party. Only asked in a party.
+        var share = false
     }
 
+    @EnvironmentObject private var party: PartyStore
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Player.createdAt) private var players: [Player]
@@ -52,7 +55,8 @@ struct MemoryFormView: View {
             players: Set(editing?.table ?? []),
             date: editing?.date ?? Calendar.current.startOfDay(for: Date()),
             photo: editing?.photo,
-            attach: editing.map { $0.board != nil } ?? (board != nil)
+            attach: editing.map { $0.board != nil } ?? (board != nil),
+            share: editing?.isShared ?? false
         )
         _original = State(initialValue: start)
         _draft = State(initialValue: start)
@@ -121,6 +125,30 @@ struct MemoryFormView: View {
                         .card()
                     }
 
+                    if party.inParty {
+                        Toggle(isOn: $draft.share) {
+                            HStack(spacing: 12) {
+                                Image(systemName: draft.share ? "person.2.fill" : "lock.fill")
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(draft.share ? Theme.accent : Theme.muted)
+                                    .frame(width: 44, height: 44)
+                                    .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Share with the party")
+                                        .font(.system(size: 15, weight: .semibold))
+                                    Text(draft.share ? "Everyone in the party sees it and can comment." : "Stays only on this phone.")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Theme.muted)
+                                }
+                            }
+                        }
+                        .tint(Theme.switchOn)
+                        .padding(.leading, 10)
+                        .padding(.trailing, 14)
+                        .frame(minHeight: 64)
+                        .card()
+                    }
+
                     VStack(spacing: 8) {
                         Button(action: save) {
                             Label("Save memory", systemImage: "crown.fill")
@@ -151,6 +179,11 @@ struct MemoryFormView: View {
         }
         .interactiveDismissDisabled(dirty)
         .onAppear {
+            // In a party a new memory is the party's, unless switched off.
+            if editing == nil && draft == original && party.inParty {
+                draft.share = true
+                original = draft
+            }
             if players.isEmpty && draft.winner == nil { adding = true }
             // A new memory starts with the table of the game before: the same group mostly
             // plays again. Before any such game, with everyone on the roster.
@@ -412,7 +445,9 @@ struct MemoryFormView: View {
         if let existing = players.first(where: { Player.same($0.name, name) }) {
             draft.players.insert(existing.name)
         } else {
-            context.insert(Player(name: name))
+            let player = Player(name: name)
+            context.insert(player)
+            party.saved(player, isNew: true)
             draft.players.insert(name)
         }
         newName = ""
@@ -428,18 +463,22 @@ struct MemoryFormView: View {
         let attached = draft.attach ? board : nil
         // The winner sits at the table whether ticked or not.
         let seated = names.filter { draft.players.contains($0) || $0 == winner }
+        let memory: GameMemory
         if let editing {
+            memory = editing
             editing.date = day
             editing.winner = winner
             editing.players = seated
             editing.title = title
             editing.note = note
-            editing.photo = draft.photo
+            if editing.photo != draft.photo { editing.photo = draft.photo }
             editing.board = attached
         } else {
-            context.insert(GameMemory(date: day, winner: winner, players: seated, title: title, note: note, photo: draft.photo, board: attached))
+            memory = GameMemory(date: day, winner: winner, players: seated, title: title, note: note, photo: draft.photo, board: attached)
+            context.insert(memory)
         }
         try? context.save()
+        party.saved(memory, share: draft.share)
         dismiss()
         onSaved()
     }

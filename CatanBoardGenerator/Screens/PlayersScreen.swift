@@ -5,6 +5,7 @@ import BoardCore
 /// "Players": everyone in the group, ranked by their wins. A player opens to their own
 /// page with their photo, their figures and the games they played.
 struct PlayersScreen: View {
+    @EnvironmentObject private var party: PartyStore
     @Query(sort: \Player.createdAt) private var players: [Player]
     @Query private var memories: [GameMemory]
     @State private var showForm = false
@@ -58,6 +59,12 @@ struct PlayersScreen: View {
         }
         .padding(.horizontal, 40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The party is offered here too: a group can start with it.
+        .safeAreaInset(edge: .bottom) {
+            PartyCard()
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
+        }
     }
 
     private var list: some View {
@@ -67,6 +74,9 @@ struct PlayersScreen: View {
         let photos = players.photos
         return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                PartyCard()
+                    .padding(.bottom, 8)
+
                 HStack(alignment: .firstTextBaseline) {
                     Text("Games played and games won.")
                         .font(.system(size: 14))
@@ -81,7 +91,8 @@ struct PlayersScreen: View {
                 ForEach(Array(ranked.enumerated()), id: \.element.name) { index, record in
                     if let player = players.first(where: { $0.name == record.name }) {
                         NavigationLink(value: player) {
-                            PlayerRow(rank: index + 1, record: record, photo: photos[record.name], leads: leaders.contains(record.name))
+                            PlayerRow(rank: index + 1, record: record, photo: photos[record.name], leads: leaders.contains(record.name),
+                                      me: party.isMe(player), member: party.inParty && player.isShared && player.ownerID != nil)
                         }
                         .buttonStyle(.plain)
                     }
@@ -111,6 +122,10 @@ private struct PlayerRow: View {
     let record: PlayerRecord
     let photo: Data?
     let leads: Bool
+    /// This phone's own profile in the party.
+    var me = false
+    /// Somebody's profile in the party.
+    var member = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -124,9 +139,24 @@ private struct PlayerRow: View {
                     if leads { Crown(size: 17).offset(y: -12) }
                 }
             VStack(alignment: .leading, spacing: 2) {
-                Text(record.name)
-                    .font(.display(18))
-                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(record.name)
+                        .font(.display(18))
+                        .lineLimit(1)
+                    if me {
+                        Text("You")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(Theme.onStrong)
+                            .padding(.horizontal, 7)
+                            .frame(height: 18)
+                            .background(Theme.strong, in: Capsule())
+                    } else if member {
+                        Image(systemName: "person.2.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Theme.accent)
+                            .accessibilityHidden(true)
+                    }
+                }
                 Text(record.games == 0 ? String(localized: "No games yet") : String(localized: "\(record.gamesText) · \(record.rateText) win rate"))
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
@@ -150,7 +180,7 @@ private struct PlayerRow: View {
         .card(radius: 18)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(rank). \(record.name): \(record.gamesText), \(record.winsText)"))
+        .accessibilityLabel(Text(verbatim: "\(rank). \(record.name): \(record.gamesText), \(record.winsText)" + (me ? ", " + String(localized: "You") : member ? ", " + String(localized: "In the party") : "")))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -160,6 +190,7 @@ private struct PlayerRow: View {
 struct PlayerScreen: View {
     let player: Player
 
+    @EnvironmentObject private var party: PartyStore
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Player.createdAt) private var players: [Player]
@@ -183,18 +214,27 @@ struct PlayerScreen: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { editing = true }
-                    .disabled(deleted)
+                // Another member's profile is theirs to change.
+                if deleted || player.isDeleted || party.canChange(player) {
+                    Button("Edit") { editing = true }
+                        .disabled(deleted)
+                }
             }
         }
         .sheet(isPresented: $editing) {
             PlayerFormView(editing: player)
         }
+        // Deleted on another phone of the party while their page was open here.
+        .onChange(of: player.isDeleted) { _, gone in
+            if gone && !deleted { dismiss() }
+        }
         .alert("Delete \(deleted ? String(localized: "the player") : player.name)?", isPresented: $askDelete) {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("They leave the roster and the standings. Their games and name stay in the memories.")
+            Text(party.inParty && !deleted && !player.isDeleted && player.isShared
+                 ? "They leave the roster and the standings for everyone in the party. Their games and name stay in the memories."
+                 : "They leave the roster and the standings. Their games and name stay in the memories.")
         }
     }
 
@@ -220,6 +260,12 @@ struct PlayerScreen: View {
                     Text(standing(record, rank: rank, leads: leads))
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(Theme.muted)
+                    if party.inParty && player.isShared && player.ownerID != nil {
+                        Label(party.isMe(player) ? "Your profile in the party" : "In the party", systemImage: "person.2.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
+                            .padding(.top, 2)
+                    }
                 }
                 .frame(maxWidth: .infinity)
 
@@ -257,11 +303,14 @@ struct PlayerScreen: View {
                     }
                 }
 
-                Button("Delete player", role: .destructive) { askDelete = true }
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Theme.warn)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .padding(.top, 8)
+                // A profile stays while its owner is in the party.
+                if party.canDelete(player) {
+                    Button("Delete player", role: .destructive) { askDelete = true }
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.warn)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .padding(.top, 8)
+                }
             }
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 20)
@@ -281,6 +330,7 @@ struct PlayerScreen: View {
         // Remove them once the screen has gone, so nothing on screen still shows them.
         let target = player
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            party.deleting(target)
             context.delete(target)
             try? context.save()
         }

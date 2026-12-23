@@ -19,8 +19,13 @@ KNOW YOUR GROUP
 • Add your players with their photos.
 • See who has won the most, each player's win rate and their longest winning streak.
 
-YOURS ALONE
-• No account, no ads, no tracking. Everything you enter stays on your phone.
+PLAY TOGETHER
+• Start a party and invite your group with a link.
+• Memories recorded for the party show up on everyone's phone, and everyone can comment on them.
+• Games you would rather keep to yourself stay on your phone.
+
+YOURS
+• No sign-up, no ads, no tracking. Without a party, everything you enter stays on your phone. A party is kept in iCloud and seen only by its members.
 • Light and dark appearance, in English and Turkish.
 
 Board Night is an independent companion app for hex-tile island board games. It is not affiliated with, sponsored by or endorsed by any board game publisher. It is not a game: you need your own board game to play.

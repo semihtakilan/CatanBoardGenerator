@@ -4,10 +4,32 @@ import BoardCore
 
 @main
 struct BoardNightApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var app = AppState()
     @StateObject private var updates = UpdateCheck()
+    @StateObject private var party: PartyStore
+    private let container: ModelContainer
 
     init() {
+        #if DEBUG
+        // A test that needs an empty phone says so.
+        if ProcessInfo.processInfo.environment["FRESH_START"] != nil { BoardNightApp.forgetEverything() }
+        #endif
+
+        // The phone's own store. The party reads and writes it through the same door
+        // as the screens. The store itself stays out of iCloud: with the app's iCloud
+        // entitlement SwiftData would otherwise try to mirror all of it there by itself,
+        // and refuse to open. Only what a party shares leaves the phone, through `PartyStore`.
+        let container: ModelContainer
+        do {
+            container = try ModelContainer(for: GameMemory.self, Player.self, MemoryComment.self,
+                                           configurations: ModelConfiguration(cloudKitDatabase: .none))
+        } catch {
+            fatalError("The app's data could not be opened: \(error)")
+        }
+        self.container = container
+        _party = StateObject(wrappedValue: PartyStore(context: container.mainContext))
+
         // Titles in the serif of a game box, on the app's paper. The colours follow the
         // phone's appearance by themselves.
         let bar = UINavigationBarAppearance()
@@ -29,21 +51,36 @@ struct BoardNightApp: App {
         UITabBar.appearance().unselectedItemTintColor = Theme.UI.muted
     }
 
+    #if DEBUG
+    /// Settings, tonight's island, memories, players and the party: all gone, as on a
+    /// phone that has just installed the app.
+    private static func forgetEverything() {
+        if let bundle = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: bundle) }
+        let files = FileManager.default
+        guard let folder = files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
+              let kept = try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
+        for file in kept { try? files.removeItem(at: file) }
+    }
+    #endif
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(app)
                 .environmentObject(updates)
+                .environmentObject(party)
                 .tint(Theme.accent)
         }
-        .modelContainer(for: [GameMemory.self, Player.self])
+        .modelContainer(container)
     }
 }
 
 struct RootView: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var updates: UpdateCheck
+    @EnvironmentObject private var party: PartyStore
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $app.tab) {
@@ -80,5 +117,28 @@ struct RootView: View {
         } message: { release in
             Text("Version \(release.version) is on the App Store.")
         }
+        .background(partyLayer)
+    }
+
+    /// The party's own sheet and alert. They hang on a layer of their own, so they do
+    /// not get in the way of the update offer's.
+    private var partyLayer: some View {
+        Color.clear
+            // A friend's link opened the app, or was opened while it ran.
+            .task { await party.launched() }
+            .onReceive(NotificationCenter.default.publisher(for: PartyInbox.arrived)) { _ in
+                Task { await party.open(PartyInbox.take()) }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await party.refresh() } }
+            }
+            .sheet(isPresented: Binding(get: { party.joining != nil }, set: { if !$0 { party.joining = nil } })) {
+                PartyJoinSheet()
+            }
+            .alert(party.notice?.title ?? "", isPresented: Binding(get: { party.notice != nil }, set: { if !$0 { party.notice = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(party.notice?.message ?? "")
+            }
     }
 }

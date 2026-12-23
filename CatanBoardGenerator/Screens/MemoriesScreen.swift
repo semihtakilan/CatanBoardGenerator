@@ -61,8 +61,11 @@ struct WinnerBadge: View {
 
 struct MemoriesScreen: View {
     @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var party: PartyStore
     @Query(sort: [SortDescriptor(\GameMemory.date, order: .reverse), SortDescriptor(\GameMemory.createdAt, order: .reverse)])
     private var memories: [GameMemory]
+    @Query private var comments: [MemoryComment]
+    @Query(sort: \Player.createdAt) private var players: [Player]
     @State private var showForm = false
 
     var body: some View {
@@ -115,7 +118,9 @@ struct MemoriesScreen: View {
     }
 
     private var list: some View {
-        ScrollView {
+        // How many comments each memory has.
+        let counts = comments.reduce(into: [String: Int]()) { $0[$1.memoryID, default: 0] += 1 }
+        return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 // Who leads and by how much is on the players tab.
                 HStack(alignment: .firstTextBaseline) {
@@ -131,7 +136,7 @@ struct MemoriesScreen: View {
                 Text("Latest game").sectionLabel().padding(.top, 4)
                 if let latest = memories.first {
                     NavigationLink(value: latest) {
-                        FeaturedCard(memory: latest)
+                        FeaturedCard(memory: latest, mark: mark(latest, counts), author: party.inParty && latest.isShared ? latest.author(among: players) : nil)
                     }
                     .buttonStyle(.plain)
                 }
@@ -141,7 +146,7 @@ struct MemoriesScreen: View {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         ForEach(memories.dropFirst()) { memory in
                             NavigationLink(value: memory) {
-                                SmallCard(memory: memory)
+                                SmallCard(memory: memory, mark: mark(memory, counts))
                             }
                             .buttonStyle(.plain)
                         }
@@ -152,10 +157,34 @@ struct MemoriesScreen: View {
             .padding(.bottom, 24)
         }
     }
+
+    /// In a party every memory says whose it is: the party's, with its comments, or
+    /// this phone's own. Outside one, only memories that kept comments are marked.
+    private func mark(_ memory: GameMemory, _ counts: [String: Int]) -> MemoryMark? {
+        let count = memory.uuid.flatMap { counts[$0] } ?? 0
+        if party.inParty { return MemoryMark(shared: memory.isShared, comments: count) }
+        return nil
+    }
+}
+
+/// What a memory's card says about the party.
+struct MemoryMark: Equatable {
+    let shared: Bool
+    let comments: Int
+
+    /// For VoiceOver, after the card's own words.
+    var spoken: String {
+        var parts = [shared ? String(localized: "shared with the party") : String(localized: "only on this phone")]
+        if comments > 0 { parts.append(String(localized: "\(comments) comments")) }
+        return parts.joined(separator: ", ")
+    }
 }
 
 private struct FeaturedCard: View {
     let memory: GameMemory
+    var mark: MemoryMark?
+    /// Who added it, for a memory the party shares.
+    var author: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -173,6 +202,9 @@ private struct FeaturedCard: View {
                 .overlay(alignment: .bottomLeading) {
                     WinnerBadge(name: memory.winner).padding(12)
                 }
+                .overlay(alignment: .topTrailing) {
+                    if let mark { ShareMark(shared: mark.shared, comments: mark.comments).padding(12) }
+                }
             VStack(alignment: .leading, spacing: 6) {
                 Text(memory.displayTitle)
                     .font(.display(21))
@@ -183,7 +215,7 @@ private struct FeaturedCard: View {
                         .lineLimit(3)
                 }
                 HStack {
-                    Text(memory.board?.label ?? "")
+                    Text(author.map { String(localized: "Added by \($0)") } ?? memory.board?.label ?? "")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
@@ -212,12 +244,16 @@ private struct FeaturedCard: View {
 
 private struct SmallCard: View {
     let memory: GameMemory
+    var mark: MemoryMark?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MemoryVisual(memory: memory, miniPadding: 12)
                 .frame(height: 118)
                 .frame(maxWidth: .infinity)
+                .overlay(alignment: .topTrailing) {
+                    if let mark { ShareMark(shared: mark.shared, comments: mark.comments).padding(8) }
+                }
             VStack(alignment: .leading, spacing: 2) {
                 Text(memory.date.longDay)
                     .font(.system(size: 12))
@@ -241,7 +277,7 @@ private struct SmallCard: View {
         .shadow(color: Theme.shadow.opacity(0.07), radius: 8, y: 3)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(memory.date.longDay), winner \(memory.winner)")
+        .accessibilityLabel(Text("\(memory.date.longDay), winner \(memory.winner)") + Text(verbatim: mark.map { ", " + $0.spoken } ?? ""))
     }
 }
 
@@ -251,17 +287,29 @@ struct MemoryDetailScreen: View {
     let memory: GameMemory
 
     @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var party: PartyStore
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Player.createdAt) private var players: [Player]
+    @Query(sort: \MemoryComment.createdAt) private var allComments: [MemoryComment]
     @State private var editing = false
     @State private var askDelete = false
     /// Set once delete is confirmed, so the screen stops reading the memory while it leaves.
     @State private var deleted = false
+    /// Counts the comments written here, so the page can follow each one down.
+    @State private var sent = 0
+    private static let commentsEnd = "comments-end"
+
+    /// Gone, or going: nothing of the memory is read any more.
+    private var gone: Bool { deleted || memory.isDeleted }
+    /// The party shares it: it can be commented on.
+    private var live: Bool { !gone && party.inParty && memory.isShared }
+    /// Only whoever added a shared memory changes or deletes it.
+    private var mine: Bool { gone || party.canChange(memory) }
 
     var body: some View {
         Group {
-            if deleted || memory.isDeleted {
+            if gone {
                 Theme.bg
             } else {
                 content
@@ -272,9 +320,18 @@ struct MemoryDetailScreen: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Edit") { editing = true }
-                    .disabled(deleted)
+                if mine {
+                    Button("Edit") { editing = true }
+                        .disabled(deleted)
+                }
             }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if live { CommentBar(memory: memory) { sent += 1 } }
+        }
+        // Deleted on another phone of the party while it was open here.
+        .onChange(of: gone) { _, gone in
+            if gone && !deleted { dismiss() }
         }
         .sheet(isPresented: $editing) {
             MemoryFormView(editing: memory, offeredBoard: app.island)
@@ -283,11 +340,15 @@ struct MemoryDetailScreen: View {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Its photo and note are deleted too, and it no longer counts in the players' statistics. This cannot be undone.")
+            Text(live
+                 ? "It is deleted for everyone in the party, with its photo, note and comments. This cannot be undone."
+                 : "Its photo and note are deleted too, and it no longer counts in the players' statistics. This cannot be undone.")
         }
     }
 
     private var content: some View {
+        let comments = allComments.filter { $0.memoryID == memory.uuid }
+        return ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 MemoryVisual(memory: memory, miniPadding: 22, detailed: true)
@@ -309,6 +370,12 @@ struct MemoryDetailScreen: View {
                             .font(.system(size: 15))
                             .lineSpacing(3)
                             .foregroundStyle(Theme.soft)
+                    }
+                    if party.inParty {
+                        Label(sharing, systemImage: memory.isShared ? "person.2.fill" : "lock.fill")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Theme.muted)
+                            .padding(.top, 2)
                     }
                 }
 
@@ -359,17 +426,39 @@ struct MemoryDetailScreen: View {
                     .buttonStyle(.plain)
                 }
 
-                Button("Delete memory", role: .destructive) { askDelete = true }
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Theme.warn)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .padding(.top, 12)
+                // After the party the comments stay with the memory, to be read.
+                if live || !comments.isEmpty {
+                    CommentsSection(memory: memory, comments: comments, players: players)
+                        .padding(.top, 4)
+                        .id(MemoryDetailScreen.commentsEnd)
+                }
+
+                if mine {
+                    Button("Delete memory", role: .destructive) { askDelete = true }
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.warn)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .padding(.top, 12)
+                }
             }
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
+        // A comment just written is shown, not left below the fold.
+        .onChange(of: sent) {
+            withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(MemoryDetailScreen.commentsEnd, anchor: .bottom) }
+        }
+        }
+    }
+
+    /// "Shared with the party · added by Deniz", or that it is this phone's own.
+    private var sharing: String {
+        guard memory.isShared else { return String(localized: "Only on this phone") }
+        if memory.authorID != nil, memory.authorID == party.me { return String(localized: "Shared with the party · added by you") }
+        if let author = memory.author(among: players), !author.isEmpty { return String(localized: "Shared with the party · added by \(author)") }
+        return String(localized: "Shared with the party")
     }
 
     private func delete() {
@@ -378,6 +467,7 @@ struct MemoryDetailScreen: View {
         // Remove it once the screen has gone, so nothing on screen still shows it.
         let target = memory
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            party.deleting(target)
             context.delete(target)
             try? context.save()
         }

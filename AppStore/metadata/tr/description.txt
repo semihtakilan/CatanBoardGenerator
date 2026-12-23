@@ -19,8 +19,13 @@ GRUBUNU TANI
 • Oyuncularını fotoğraflarıyla ekle.
 • En çok kimin kazandığını, herkesin kazanma oranını ve en uzun galibiyet serisini gör.
 
-YALNIZCA SENİN
-• Hesap yok, reklam yok, takip yok. Girdiğin her şey telefonunda kalır.
+BİRLİKTE OYNA
+• Bir parti kur, grubunu tek bağlantıyla davet et.
+• Parti için kaydedilen anılar herkesin telefonunda görünür, herkes altına yorum yazabilir.
+• Kendine saklamak istediğin oyunlar telefonunda kalır.
+
+SENİN
+• Üyelik yok, reklam yok, takip yok. Parti kurmadıkça girdiğin her şey telefonunda kalır. Parti iCloud'da saklanır, yalnızca üyeleri görür.
 • Açık ve koyu görünüm, Türkçe ve İngilizce.
 
 Board Night, altıgen karolu ada kutu oyunları için bağımsız bir yardımcı uygulamadır. Hiçbir kutu oyunu yayıncısıyla bağlantısı, sponsorluğu ya da onayı yoktur. Bir oyun değildir: oynamak için kendi kutu oyununa ihtiyacın var.

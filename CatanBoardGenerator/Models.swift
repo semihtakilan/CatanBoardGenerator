@@ -12,16 +12,42 @@ final class Player {
     /// A small square-ish JPEG; nil shows the name's first letter.
     @Attribute(.externalStorage) var photo: Data?
 
+    // What a party needs. All of it is optional: players from before parties open as they were.
+
+    /// A lasting id, the same on every phone of the party. Given when first needed.
+    var uuid: String?
+    /// In the party: everyone in it sees this player. Nil counts as no.
+    var shared: Bool?
+    /// The party member whose profile this is, by their iCloud user id. Nil for a guest.
+    var ownerID: String?
+    var modifiedAt: Date?
+    /// The party server's own bookkeeping for this record.
+    var cloudMeta: Data?
+
     init(name: String, createdAt: Date = Date(), photo: Data? = nil) {
         self.name = name
         self.createdAt = createdAt
         self.photo = photo
+        self.uuid = UUID().uuidString
     }
 
     /// The roster stays small enough to pick from at a glance.
     static let rosterLimit = 20
     static let nameLimit = 16
-    private static let turkish = Locale(identifier: "tr_TR")
+
+    var isShared: Bool { shared ?? false }
+
+    /// The lasting id, made on the spot for a player from before parties.
+    var stableID: String {
+        if let uuid { return uuid }
+        let made = UUID().uuidString
+        uuid = made
+        return made
+    }
+
+    var entry: PartyRules.Entry {
+        PartyRules.Entry(id: stableID, name: name, owner: ownerID, createdAt: createdAt, shared: isShared)
+    }
 
     /// A typed name made fit for the roster: single spaces, a capital first letter by the
     /// rules of the app's language (in Turkish ı → I and i → İ), no longer than `nameLimit`.
@@ -31,24 +57,31 @@ final class Player {
         return name.prefix(1).uppercased(with: .current) + name.dropFirst()
     }
 
-    /// Whether two names are the same player, whatever their capitals. Capitals are
-    /// matched by Turkish rules and by the plain ones, whichever language the app is in:
-    /// the names stay the same when the language changes.
+    /// Whether two names are the same player, whatever their capitals.
     static func same(_ a: String, _ b: String) -> Bool {
-        a.lowercased(with: turkish) == b.lowercased(with: turkish) || a.lowercased() == b.lowercased()
+        PartyRules.sameName(a, b)
     }
 
-    /// Gives the player a new name, in every memory too.
-    func rename(to newName: String, in memories: [GameMemory]) {
+    /// Gives the player a new name, in every memory too. Returns the memories it changed.
+    @discardableResult
+    func rename(to newName: String, in memories: [GameMemory]) -> [GameMemory] {
         let old = name
-        guard old != newName else { return }
+        guard old != newName else { return [] }
+        var changed: [GameMemory] = []
         for memory in memories {
-            if memory.winner == old { memory.winner = newName }
+            var touched = false
+            if memory.winner == old {
+                memory.winner = newName
+                touched = true
+            }
             if let players = memory.players, players.contains(old) {
                 memory.players = players.map { $0 == old ? newName : $0 }
+                touched = true
             }
+            if touched { changed.append(memory) }
         }
         name = newName
+        return changed
     }
 }
 
@@ -67,6 +100,19 @@ final class GameMemory {
     var boardData: Data?
     var createdAt: Date
 
+    // What a party needs. All of it is optional: memories from before parties open as they were.
+
+    /// A lasting id, the same on every phone of the party. Given when first needed.
+    var uuid: String?
+    /// In the party: everyone in it sees this memory and can comment. Nil counts as no.
+    var shared: Bool?
+    /// Who added it, by their iCloud user id, and the name they went by then.
+    var authorID: String?
+    var authorName: String?
+    var modifiedAt: Date?
+    /// The party server's own bookkeeping for this record.
+    var cloudMeta: Data?
+
     init(date: Date, winner: String, players: [String]? = nil, title: String = "", note: String = "", photo: Data? = nil, board: IslandConfig? = nil) {
         self.date = date
         self.winner = winner
@@ -76,6 +122,17 @@ final class GameMemory {
         self.photo = photo
         self.boardData = board.flatMap { try? JSONEncoder().encode($0) }
         self.createdAt = Date()
+        self.uuid = UUID().uuidString
+    }
+
+    var isShared: Bool { shared ?? false }
+
+    /// The lasting id, made on the spot for a memory from before parties.
+    var stableID: String {
+        if let uuid { return uuid }
+        let made = UUID().uuidString
+        uuid = made
+        return made
     }
 
     var board: IslandConfig? {
@@ -90,6 +147,30 @@ final class GameMemory {
     var table: [String] { result.players }
 
     var result: GameResult { GameResult(winner: winner, players: players ?? []) }
+}
+
+/// A few words under a shared memory, from someone in the party.
+@Model
+final class MemoryComment {
+    var uuid: String
+    /// The `uuid` of the memory it is written under.
+    var memoryID: String
+    /// Who wrote it, by their iCloud user id, and the name they went by then.
+    var authorID: String?
+    var authorName: String
+    var text: String
+    var createdAt: Date
+    /// The party server's own bookkeeping for this record.
+    var cloudMeta: Data?
+
+    init(uuid: String = UUID().uuidString, memoryID: String, authorID: String?, authorName: String, text: String, createdAt: Date = Date()) {
+        self.uuid = uuid
+        self.memoryID = memoryID
+        self.authorID = authorID
+        self.authorName = authorName
+        self.text = text
+        self.createdAt = createdAt
+    }
 }
 
 extension Standings {

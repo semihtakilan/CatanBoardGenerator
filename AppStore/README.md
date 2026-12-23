@@ -169,3 +169,51 @@ Olağan test koşusunda atlanır.
 Bunlar ham görüntülerdir. Mağazaya yüklenen tanıtım görsellerini yenilemek için ardından
 `AppStore/editor` içinde `pnpm dev --port 3311` ve `pnpm export` çalıştır
 (`editor/README.md`), sonra `marketing/` altındaki dosyaları App Store Connect'e yükle.
+
+## 7. Sürüm 1.1: partiler (iCloud)
+
+1.1 ile gelen parti özelliği verisini iCloud'da (CloudKit) tutar: parti, kuranın özel
+veritabanında bir kayıt bölgesidir ve bağlantıyla paylaşılır. Kod hazır; aşağıdakiler
+hesap tarafında yapılmadan gerçek telefonlarda çalışmaz ve mağazaya yüklenemez.
+
+**Yapılacaklar, sırayla:**
+
+1. **iCloud kapsayıcısı ve yetkiler.** Kimliğe (`com.semihtakilan.boardnight`) iCloud
+   (CloudKit) ve Push Notifications yetkileri eklenmeli, `iCloud.com.semihtakilan.boardnight`
+   kapsayıcısı oluşturulup kimliğe bağlanmalı. En kolayı: projeyi Xcode'da aç, hedef →
+   Signing & Capabilities, takımını seç; yetki dosyası (`BoardNight.entitlements`) zaten
+   projede olduğu için Xcode eksikleri kendi kaydeder. Elle: developer.apple.com →
+   Identifiers → iCloud Containers → "+", sonra uygulamanın kimliğinde iCloud → Configure.
+2. **Yeni App Store profili.** Yetkiler değişince eski "Board Night App Store" profili
+   geçersiz olur; aynı adla yenisi oluşturulup `~/.appstoreconnect/signing` içine konmalı.
+   `Tools/appstore_upload.sh` arşivi imzasız alıp dışa aktarırken imzalıyor: yetkilerin
+   (iCloud, push) imzalı pakete girdiği ilk yüklemede `codesign -d --entitlements -` ile
+   doğrulanmalı.
+3. **CloudKit şeması.** Kayıt türleri (`Player`, `Memory`, `Comment`) `CloudKit/schema.ckdb`
+   dosyasında. Geliştirme ortamına iki yoldan girer: iCloud'a girişli bir cihazda Xcode'dan
+   çalıştırıp bir parti kurmak, fotoğraflı bir anı ve bir yorum eklemek (türler kendiliğinden
+   oluşur) ya da `xcrun cktool import-schema` ile dosyayı içe aktarmak. Sonra CloudKit
+   Console → kapsayıcı → **Deploy Schema Changes to Production**. TestFlight ve mağaza
+   derlemeleri üretim ortamını kullanır: bu adım atlanırsa parti orada çalışmaz.
+   (Şema dosyası elle yazıldı, `cktool validate-schema` ile henüz doğrulanmadı.)
+4. **İki hesapla deneme (TestFlight).** Simülatördeki testler iCloud yerine geçen sahte bir
+   parti kullanır; gerçek paylaşım yalnızca iki ayrı Apple hesabıyla denenebilir. Bakılacaklar:
+   parti kurma ve davet bağlantısı; ikinci telefonda bağlantıyla katılma ve "Sen hangisisin?";
+   fotoğraflı ortak anının öbür telefona düşmesi; iki yönde yorum; anıyı düzenleme ve silme;
+   uçak modunda ekleyip sonra bağlanma; üyenin ayrılması; kurucunun partiyi kapatması.
+5. **App Store Connect cevapları.** 2. bölümdeki cevaplar 1.0 içindir; 1.1 gönderilmeden
+   gözden geçir:
+   - *App Privacy:* parti verisi kullanıcının kendi iCloud'unda durur, geliştirici erişemez.
+     Apple'ın tanımına göre bu "toplama" sayılmaz, etiket "Data Not Collected" kalabilir;
+     göndermeden önce Apple'ın güncel tanımıyla bir kez daha karşılaştır.
+   - *Age Rating:* artık üyeler birbirine yorum yazabiliyor. Ankette kullanıcıların ürettiği
+     içerik ya da mesajlaşma sorulursa cevap "evet"tir (yalnızca davetli kişiler arasında).
+   - *İnceleme notları:* `review_notes.txt` parti bölümüyle güncellendi.
+   - *Açıklama ve sürüm notu:* `metadata/` altında iki dilde güncellendi; mağazaya yeni
+     sürümle birlikte gider.
+
+**Nasıl çalışır (kod):** kurallar `Packages/BoardCore/Sources/BoardCore/Party.swift`
+(birim testli), telefonun verisiyle parti arasındaki köprü `Party/PartyStore.swift`, iCloud
+tarafı `Party/CloudParty.swift` (`CKSyncEngine`), testlerin sahte partisi
+`Party/PartyTransport.swift` içindeki `FakeParty` (`PARTY_TEST` başlatma değeriyle seçilir).
+

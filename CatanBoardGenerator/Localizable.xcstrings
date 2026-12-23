@@ -54,6 +54,46 @@
         }
       }
     },
+    "%lld comments" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld comment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld comments"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld yorum"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld yorum"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld games" : {
       "localizations" : {
         "en" : {
@@ -87,6 +127,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld oyun"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld members · %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld member · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld members · %@"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld üye · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld üye · %@"
                 }
               }
             }
@@ -504,6 +584,16 @@
         }
       }
     },
+    "Added by %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ekledi"
+          }
+        }
+      }
+    },
     "Ancient tree" : {
       "localizations" : {
         "tr" : {
@@ -634,6 +724,16 @@
         }
       }
     },
+    "Board Night party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board Night partisi"
+          }
+        }
+      }
+    },
     "Brick" : {
       "localizations" : {
         "tr" : {
@@ -684,12 +784,62 @@
         }
       }
     },
+    "Check your connection and that you are signed in to iCloud, then open the link again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantını ve iCloud'a giriş yaptığını kontrol edip bağlantıyı yeniden aç."
+          }
+        }
+      }
+    },
+    "Check your connection and that you are signed in to iCloud, then try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantını ve iCloud'a giriş yaptığını kontrol edip yeniden dene."
+          }
+        }
+      }
+    },
+    "Check your connection and try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantını kontrol edip yeniden dene."
+          }
+        }
+      }
+    },
     "Choose from library" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Galeriden seç"
+          }
+        }
+      }
+    },
+    "Choose your profile" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profilini seç"
+          }
+        }
+      }
+    },
+    "Choose your profile to comment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorum yazmak için profilini seç"
           }
         }
       }
@@ -704,12 +854,72 @@
         }
       }
     },
+    "Close the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyi kapat"
+          }
+        }
+      }
+    },
+    "Close the party for everyone?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti herkes için kapatılsın mı?"
+          }
+        }
+      }
+    },
+    "Comment options" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorum seçenekleri"
+          }
+        }
+      }
+    },
+    "Comments" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorumlar"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Devam et"
+          }
+        }
+      }
+    },
+    "Could not join the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiye katılınamadı"
+          }
+        }
+      }
+    },
+    "Could not leave the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiden ayrılınamadı"
           }
         }
       }
@@ -750,6 +960,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete comment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorumu sil"
           }
         }
       }
@@ -890,6 +1110,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oyuncuyu düzenle"
+          }
+        }
+      }
+    },
+    "Everyone in the party can comment on a shared memory." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partideki herkes paylaşılan anılara yorum yazabilir."
+          }
+        }
+      }
+    },
+    "Everyone in the party sees it and can comment." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partideki herkes görür ve yorum yazabilir."
+          }
+        }
+      }
+    },
+    "Everyone keeps the party's memories on their own phone, but they are no longer shared and nobody can comment." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkes partinin anılarını kendi telefonunda saklar, ama artık paylaşılmazlar ve kimse yorum yazamaz."
           }
         }
       }
@@ -1054,6 +1304,56 @@
         }
       }
     },
+    "I am %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ben %@"
+          }
+        }
+      }
+    },
+    "iCloud cannot be reached right now. Check your connection." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud'a şu an ulaşılamıyor. Bağlantını kontrol et."
+          }
+        }
+      }
+    },
+    "iCloud is switched off for this phone, so a party cannot be started." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefonda iCloud kapalı olduğu için parti kurulamıyor."
+          }
+        }
+      }
+    },
+    "In the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partide"
+          }
+        }
+      }
+    },
+    "Invite friends" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşlarını davet et"
+          }
+        }
+      }
+    },
     "Island map." : {
       "localizations" : {
         "tr" : {
@@ -1084,12 +1384,52 @@
         }
       }
     },
+    "It is deleted for everyone in the party, with its photo, note and comments. This cannot be undone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafı, notu ve yorumlarıyla birlikte partideki herkes için silinir. Geri alınamaz."
+          }
+        }
+      }
+    },
+    "Its memories and players stay on this phone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anıları ve oyuncuları bu telefonda kalır."
+          }
+        }
+      }
+    },
     "Its photo and note are deleted too, and it no longer counts in the players' statistics. This cannot be undone." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotoğrafı ve notu da silinir, oyuncuların istatistiklerinden düşer. Geri alınamaz."
+          }
+        }
+      }
+    },
+    "Join our Board Night party. Get the app first: %@ Then open this link: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board Night partimize katıl. Önce uygulamayı indir: %@ Sonra bu bağlantıyı aç: %@"
+          }
+        }
+      }
+    },
+    "Joining the party…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiye katılınıyor…"
           }
         }
       }
@@ -1174,6 +1514,26 @@
         }
       }
     },
+    "Leave the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiden ayrıl"
+          }
+        }
+      }
+    },
+    "Leave the party?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiden ayrılıyor musun?"
+          }
+        }
+      }
+    },
     "Leave the setup" : {
       "localizations" : {
         "tr" : {
@@ -1190,6 +1550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydetmeden çıkılsın mı?"
+          }
+        }
+      }
+    },
+    "Leave your party first to join another one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir partiye katılmak için önce partinden ayrıl."
           }
         }
       }
@@ -1294,6 +1664,26 @@
         }
       }
     },
+    "Memories recorded from now on are shared with the party. Earlier ones stay only on this phone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra kaydedilen anılar partiyle paylaşılır. Öncekiler yalnızca bu telefonda kalır."
+          }
+        }
+      }
+    },
+    "Memories recorded from now on are shared with the party. Your earlier ones stay only on this phone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra kaydedilen anılar partiyle paylaşılır. Önceki anıların yalnızca bu telefonda kalır."
+          }
+        }
+      }
+    },
     "Mine" : {
       "localizations" : {
         "tr" : {
@@ -1374,6 +1764,16 @@
         }
       }
     },
+    "No comments yet. Write the first one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz yorum yok. İlkini sen yaz."
+          }
+        }
+      }
+    },
     "No games yet" : {
       "localizations" : {
         "tr" : {
@@ -1444,6 +1844,16 @@
         }
       }
     },
+    "Not on the list?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listede yok musun?"
+          }
+        }
+      }
+    },
     "Note" : {
       "localizations" : {
         "tr" : {
@@ -1474,6 +1884,86 @@
         }
       }
     },
+    "Offline" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çevrimdışı"
+          }
+        }
+      }
+    },
+    "Offline · %lld changes waiting" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Offline · %lld change waiting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Offline · %lld changes waiting"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Çevrimdışı · %lld değişiklik bekliyor"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Çevrimdışı · %lld değişiklik bekliyor"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        }
+      }
+    },
+    "only on this phone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yalnızca bu telefonda"
+          }
+        }
+      }
+    },
+    "Only on this phone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu telefonda"
+          }
+        }
+      }
+    },
     "Open" : {
       "localizations" : {
         "tr" : {
@@ -1490,6 +1980,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maden"
+          }
+        }
+      }
+    },
+    "Party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti"
+          }
+        }
+      }
+    },
+    "Party options" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti seçenekleri"
           }
         }
       }
@@ -1734,12 +2244,92 @@
         }
       }
     },
+    "Send comment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorumu gönder"
+          }
+        }
+      }
+    },
+    "Send the link to your friends: it lets them in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantıyı arkadaşlarına gönder: onları partiye alır."
+          }
+        }
+      }
+    },
     "Set up step by step" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adım adım kur"
+          }
+        }
+      }
+    },
+    "Share memories with your group and comment on them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anıları grubunla paylaş, birbirinize yorum yazın."
+          }
+        }
+      }
+    },
+    "Share with the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyle paylaş"
+          }
+        }
+      }
+    },
+    "shared with the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "partiyle paylaşıldı"
+          }
+        }
+      }
+    },
+    "Shared with the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyle paylaşıldı"
+          }
+        }
+      }
+    },
+    "Shared with the party · added by %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyle paylaşıldı · %@ ekledi"
+          }
+        }
+      }
+    },
+    "Shared with the party · added by you" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyle paylaşıldı · sen ekledin"
           }
         }
       }
@@ -1784,6 +2374,16 @@
         }
       }
     },
+    "Sign in to iCloud in Settings to start a party." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti kurmak için Ayarlar'dan iCloud'a giriş yap."
+          }
+        }
+      }
+    },
     "Some clustering" : {
       "localizations" : {
         "tr" : {
@@ -1794,12 +2394,32 @@
         }
       }
     },
+    "Someone in the party already goes by this name." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partide bu adı kullanan biri zaten var."
+          }
+        }
+      }
+    },
     "Spiral layout" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spiral dizilim"
+          }
+        }
+      }
+    },
+    "Start a party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti kur"
           }
         }
       }
@@ -1820,6 +2440,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A'dan başla, sarı yolu izle, harf sırasıyla diz. Çölleri atla."
+          }
+        }
+      }
+    },
+    "Start the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyi kur"
+          }
+        }
+      }
+    },
+    "Stays only on this phone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu telefonda kalır."
           }
         }
       }
@@ -1850,6 +2490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taş duvarlar"
+          }
+        }
+      }
+    },
+    "Syncing…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitleniyor…"
           }
         }
       }
@@ -1904,6 +2554,56 @@
         }
       }
     },
+    "The party could not be closed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti kapatılamadı"
+          }
+        }
+      }
+    },
+    "The party could not be started" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti kurulamadı"
+          }
+        }
+      }
+    },
+    "The party has ended" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti sona erdi"
+          }
+        }
+      }
+    },
+    "The party is kept in iCloud, in your own account. Nobody outside the party can read it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti iCloud'da, kendi hesabında saklanır. Parti dışından kimse okuyamaz."
+          }
+        }
+      }
+    },
+    "The party's memories stay on this phone but stop updating. Your friends keep theirs." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partinin anıları bu telefonda kalır ama artık güncellenmez. Arkadaşlarındakiler onlarda kalır."
+          }
+        }
+      }
+    },
     "The photo could not be loaded. Try another one." : {
       "localizations" : {
         "tr" : {
@@ -1930,6 +2630,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oyuncunun fotoğrafı"
+          }
+        }
+      }
+    },
+    "The players on this phone, with their photos, become the party's roster." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefondaki oyuncular, fotoğraflarıyla birlikte partinin oyuncu listesi olur."
           }
         }
       }
@@ -1964,12 +2674,42 @@
         }
       }
     },
+    "They leave the roster and the standings for everyone in the party. Their games and name stay in the memories." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partideki herkes için oyuncu listesinden ve sıralamadan çıkar. Anılardaki oyunları ve adı kalır."
+          }
+        }
+      }
+    },
     "They leave the roster and the standings. Their games and name stay in the memories." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oyuncu listesinden ve sıralamadan çıkar. Anılardaki oyunları ve adı kalır."
+          }
+        }
+      }
+    },
+    "This is me" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu benim"
+          }
+        }
+      }
+    },
+    "This is your own party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu senin kendi partin"
           }
         }
       }
@@ -2044,6 +2784,16 @@
         }
       }
     },
+    "Up to date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncel"
+          }
+        }
+      }
+    },
     "Update" : {
       "localizations" : {
         "tr" : {
@@ -2110,6 +2860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oyun bitince kazananı ve fotoğrafı Anılar'a ekle."
+          }
+        }
+      }
+    },
+    "Which one are you?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen hangisisin?"
           }
         }
       }
@@ -2210,6 +2970,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yün"
+          }
+        }
+      }
+    },
+    "Write a comment" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorum yaz"
+          }
+        }
+      }
+    },
+    "Write a comment…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorum yaz…"
+          }
+        }
+      }
+    },
+    "You" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen"
+          }
+        }
+      }
+    },
+    "You are already in a party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten bir partidesin"
+          }
+        }
+      }
+    },
+    "You are in the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partidesin"
+          }
+        }
+      }
+    },
+    "You send your friends a link. They join with it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşlarına bir bağlantı gönderirsin, onunla katılırlar."
+          }
+        }
+      }
+    },
+    "Your comments carry this name and photo." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorumların bu ad ve fotoğrafla görünür."
+          }
+        }
+      }
+    },
+    "Your name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adın"
+          }
+        }
+      }
+    },
+    "Your profile in the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partideki profilin"
           }
         }
       }

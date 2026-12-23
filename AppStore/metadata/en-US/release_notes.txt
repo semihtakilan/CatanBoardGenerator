@@ -1,1 +1,4 @@
-The first version of Board Night.
+Parties: play with the same group? Start a party, invite your friends with a link, and the memories you record are shared with all of you.
+• Everyone in the party can comment on a shared memory.
+• Each member has a profile; the standings count the party's games for everyone.
+• Memories from before the party, and games you switch sharing off for, stay on your phone.

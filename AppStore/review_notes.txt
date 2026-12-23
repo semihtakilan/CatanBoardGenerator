@@ -8,12 +8,21 @@ HOW TO REACH EVERYTHING (no account, no sign-in, no purchases)
 4. The Players tab lists the group with their wins. "+" adds a player with an optional photo.
 5. The switch above the board changes between two looks of the board.
 
+PARTIES (new in 1.1, optional)
+A group that plays together can share its game nights. It uses the user's own iCloud account (CloudKit sharing); there is no sign-up and no server of the developer's.
+1. Players tab > "Start a party": pick which player you are, then "Start the party". This needs a device signed in to iCloud.
+2. "Invite friends" shares a link. A second device, signed in to another Apple Account and with the app installed, opens the link and joins, then says which player they are.
+3. Memories recorded while in a party have a "Share with the party" switch (on by default). A shared memory appears on every member's phone and has a comment section at the bottom.
+4. Only the person who added a shared memory can edit or delete it; a comment can be deleted by whoever wrote it. The party menu ("...") lets a member leave and the founder close the party.
+Everything except step 2 can be seen with a single device: a party of one works.
+Comments are visible only to the people the founder invited with the link; there is no public content and no contact with strangers.
+
 PERMISSIONS
 - Camera: asked only when the user taps "Take a photo" in a memory or player form. The photo is stored on the device.
 - Photos: the system photo picker is used, so no photo library permission is requested.
 
 DATA AND NETWORK
-- The app collects no data. Everything is stored on the device. There is no backend, no analytics and no advertising.
+- The app collects no data. Without a party everything is stored on the device. A party's players, memories and comments are stored in the founder's private iCloud database and shared with the invited members through CloudKit; the developer cannot read them. There is no backend of the developer's, no analytics and no advertising.
 - The only network request is made at launch to Apple's own lookup service (itunes.apple.com/lookup) to see whether a newer version of this app is on the App Store. If there is one, the app shows an alert with "Update" (opens the App Store page) and "Later".
 
 CONTENT

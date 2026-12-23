@@ -8,6 +8,7 @@ struct PlayerFormView: View {
     private let editing: Player?
     private let originalPhoto: Data?
 
+    @EnvironmentObject private var party: PartyStore
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Player.createdAt) private var players: [Player]
@@ -177,12 +178,17 @@ struct PlayerFormView: View {
     private func save() {
         guard canSave else { return }
         if let editing {
-            editing.rename(to: tidy, in: memories)
+            let renamed = editing.rename(to: tidy, in: memories)
             if photo != originalPhoto { editing.photo = photo }
+            try? context.save()
+            party.saved(editing, isNew: false)
+            party.renamed(in: renamed)
         } else {
-            context.insert(Player(name: tidy, photo: photo))
+            let player = Player(name: tidy, photo: photo)
+            context.insert(player)
+            try? context.save()
+            party.saved(player, isNew: true)
         }
-        try? context.save()
         dismiss()
     }
 }
