@@ -30,6 +30,7 @@
 		C0DE00000000000000000041 /* Exceptions for "CatanBoardGenerator" folder in "CatanBoardGenerator" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Info.plist,
 				Pieces/README.md,
 			);
 			target = C0DE00000000000000000010 /* CatanBoardGenerator */;
@@ -339,10 +340,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = CatanBoardGenerator/BoardNight.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CatanBoardGenerator/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Board Night";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to take a game photo and add it to a memory.";
@@ -353,7 +356,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.semihtakilan.boardnight;
 				PRODUCT_NAME = BoardNight;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -366,10 +369,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = CatanBoardGenerator/BoardNight.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CatanBoardGenerator/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Board Night";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to take a game photo and add it to a memory.";
@@ -380,7 +385,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.semihtakilan.boardnight;
 				PRODUCT_NAME = BoardNight;
 				SWIFT_EMIT_LOC_STRINGS = YES;

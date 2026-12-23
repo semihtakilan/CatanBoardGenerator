@@ -52,6 +52,7 @@ Hiçbiri depoda değil; hepsi yalnızca senin kullanıcının okuyabildiği klas
 | App Store Connect API anahtarı | `~/.appstoreconnect/private_keys/AuthKey_<KEY ID>.p8` |
 | Apple Distribution sertifikası ve özel anahtarı | `~/.appstoreconnect/signing/dist.p12` ve `signing.keychain-db` (parolası `keychain_password` dosyasında) |
 | App Store profili "Board Night App Store" | `~/.appstoreconnect/signing/` ve Xcode'un profil klasörü |
+| Issuer ID ve takım kimliği | `~/.appstoreconnect/issuer_id`, `~/.appstoreconnect/team_id` |
 
 Sertifika ve profil 22 Aralık 2027'ye kadar geçerli. API anahtarı bulutta yönetilen
 sertifikaları kullanamadığı için (o yetki Admin rolü ister) sertifika API üzerinden
@@ -105,14 +106,20 @@ sahibinin isteğiyle `catan` ve `colonist` eklendi (bkz. 5. bölüm).
 ## 4. Derlemeyi yüklemek
 
 ```
-ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx ASC_TEAM_ID=XXXXXXXXXX \
-  Tools/appstore_upload.sh
+Tools/appstore_upload.sh
 ```
 
-Betik Release arşivini imzasız alır, `~/.appstoreconnect/signing` içindeki dağıtım
-sertifikası ve profille imzalar ve App Store Connect'e yükler. (O klasör yoksa Xcode'un
-bulut imzalamasını dener; bu, Admin rolünde bir API anahtarı ister.) Derleme numarası yükleme anının tarih ve saatidir, böylece her
-yükleme bir öncekinden büyük numara alır. Yüklenen derleme birkaç dakika içinde
+Anahtarın kimliği, Issuer ID ve takım kimliği `~/.appstoreconnect` içinden okunur
+(`private_keys/AuthKey_<KEY ID>.p8`, `issuer_id`, `team_id`); istenirse `ASC_KEY_ID`,
+`ASC_ISSUER_ID`, `ASC_TEAM_ID` ile de verilebilir.
+
+Betik Release arşivini imzasız alır, arşivdeki uygulamayı dağıtım sertifikası ve
+uygulamanın yetkileriyle (iCloud, push) imzalar, App Store profiliyle dışa aktarır ve
+**yüklemeden önce** dışa aktarılan uygulamada iCloud kapsayıcısının, üretim ortamının ve
+push yetkisinin bulunduğunu denetler; biri eksikse yüklemez. `ASC_SKIP_UPLOAD=1` bu
+denetimden sonra durur. (İmzalama klasörü yoksa Xcode'un bulut imzalamasını dener; bu,
+Admin rolünde bir API anahtarı ister.) Derleme numarası yükleme anının tarih ve saatidir,
+böylece her yükleme bir öncekinden büyük numara alır. Yüklenen derleme birkaç dakika içinde
 TestFlight sekmesinde görünür.
 
 ## 5. Yayından önce karar verilecekler
@@ -169,3 +176,55 @@ Olağan test koşusunda atlanır.
 Bunlar ham görüntülerdir. Mağazaya yüklenen tanıtım görsellerini yenilemek için ardından
 `AppStore/editor` içinde `pnpm dev --port 3311` ve `pnpm export` çalıştır
 (`editor/README.md`), sonra `marketing/` altındaki dosyaları App Store Connect'e yükle.
+
+## 7. Sürüm 1.1: partiler (iCloud)
+
+1.1 ile gelen parti özelliği verisini iCloud'da (CloudKit) tutar: parti, kuranın özel
+veritabanında bir kayıt bölgesidir ve bağlantıyla paylaşılır.
+
+**Hesapta yapılanlar (23 Aralık 2026):**
+
+- Kimlikte (`com.semihtakilan.boardnight`) iCloud (CloudKit) ve Push Notifications açık;
+  `iCloud.com.semihtakilan.boardnight` kapsayıcısı oluşturuldu ve kimliğe bağlandı.
+  (Kapsayıcı API ile oluşturulamıyor: developer.apple.com → Identifiers → iCloud
+  Containers. Kapsayıcılar silinemez.)
+- Yetkiler değişince eski App Store profili geçersiz oldu; aynı adla ("Board Night App
+  Store") yenisi oluşturuldu ve `~/.appstoreconnect/signing` içine kondu.
+- CloudKit şeması (`Player`, `Memory`, `Comment`) geliştirme ortamında uygulamanın kendi
+  denemesiyle oluştu ve CloudKit Console'dan **üretim ortamına alındı**.
+  `CloudKit/schema.ckdb` aynı alanları yazar. Yeni bir alan eklenirse: önce geliştirme
+  ortamında o alan dolu bir kayıt kaydedilmeli (aşağıdaki deneme bunu yapar), sonra
+  Console → **Deploy Schema Changes**. Atlanırsa mağazadaki uygulama o kaydı kaydedemez.
+- App Store Connect'te 1.1 sürümü açıldı; açıklama, sürüm notu ve inceleme notları yüklendi.
+- Yaş derecelendirme: "User-Generated Content" ve "Messaging and Chat" 1.1 için **evet**
+  (üyeler birbirine yorum yazıyor). Derece 4+ kaldı.
+- Bu Mac, hesaba geliştirme cihazı olarak kayıtlı (aşağıdaki deneme için).
+
+**Gerçek iCloud denemesi (tek hesapla).** `Party/PartySelfTest.swift` yalnızca geliştirme
+derlemesinde vardır. `PARTY_SELFTEST` başlatma değeriyle açılınca gerçek iCloud'da bir parti
+kurar, oyuncuları, fotoğraflı ve tahtalı bir anıyı ve bir yorumu gönderir, sunucuya ne
+ulaştığını okur, düzenler, siler ve partiyi kapatır; her adımı sistem günlüğüne
+(`selftest` kategorisi) yazar. iCloud'a girişli bu Mac'te ("Designed for iPhone")
+çalıştırıldı: bütün adımlar geçti. Bu, kurucu tarafını kanıtlar.
+
+**Denenmemiş olan: katılan taraf.** Davet bağlantısını ikinci bir Apple hesabıyla açıp
+katılmak yalnızca iki ayrı hesapla denenebilir. İncelemeye göndermeden önce TestFlight'ta
+bakılacaklar: bağlantıyla katılma ve "Sen hangisisin?"; fotoğraflı ortak anının öbür
+telefona düşmesi; iki yönde yorum; anıyı düzenleme ve silme; uçak modunda ekleyip sonra
+bağlanma; üyenin ayrılması; kurucunun partiyi kapatması; "Bildir" ve "Bu üyeyi gizle".
+
+**App Store Connect cevapları (1.1):**
+
+- *App Privacy:* "Data Not Collected" kalır. Parti verisi kullanıcıların kendi iCloud'unda
+  durur, geliştirici erişemez; Apple'ın tanımına göre bu "toplama" değildir. "Bildir"
+  kullanıcının kendi gönderdiği bir e-postadır.
+- *Kural 1.2 (kullanıcı içeriği):* başkasının yorumunda ve anısında "Bildir" ve "Bu üyeyi
+  gizle" vardır; parti kurma ve katılma ekranları saldırgan içerik paylaşılmayacağını
+  söyler. Bildirimler geliştirici e-postasına gider (`PartyReport.contact`; adres destek
+  ve gizlilik sayfalarında da yazılı). İnceleme notları bildirimlerin 24 saat içinde
+  cevaplanacağını söyler: gelen bildirimlere bakmak sana düşer.
+
+**Nasıl çalışır (kod):** kurallar `Packages/BoardCore/Sources/BoardCore/Party.swift`
+(birim testli), telefonun verisiyle parti arasındaki köprü `Party/PartyStore.swift`, iCloud
+tarafı `Party/CloudParty.swift` (`CKSyncEngine`), testlerin sahte partisi
+`Party/PartyTransport.swift` içindeki `FakeParty` (`PARTY_TEST` başlatma değeriyle seçilir).
