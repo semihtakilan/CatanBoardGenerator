@@ -4,12 +4,11 @@ import BoardCore
 /// The picture of a counted game that has no photo: the winning total, and the game.
 struct ScoreVisual: View {
     let scores: Scoreboard
-    var game: String?
 
     var body: some View {
         GeometryReader { box in
-            // A thumbnail has room for the number alone.
-            let small = box.size.height < 90
+            // A thumbnail has room for the number alone, above the game's stamp.
+            let small = box.size.height < 130
             VStack(spacing: small ? 0 : 4) {
                 Text(verbatim: "\(scores.places.first?.total ?? 0)")
                     .font(.display(min(box.size.height * 0.42, 76)))
@@ -17,8 +16,8 @@ struct ScoreVisual: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                 if !small {
-                    // A game's name is a name: its capitals do not follow the phone's language.
-                    Text(verbatim: (game ?? "").uppercased(with: Locale(identifier: "en")))
+                    Text("points")
+                        .textCase(.uppercase)
                         .font(.system(size: box.size.height > 160 ? 14 : 11, weight: .bold))
                         .kerning(1.2)
                         .foregroundStyle(Theme.muted)

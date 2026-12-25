@@ -18,7 +18,7 @@ struct MemoryVisual: View {
                 .clipped()
                 .accessibilityLabel("Game photo")
         } else if let scores = memory.scores {
-            ScoreVisual(scores: scores, game: memory.gameName)
+            ScoreVisual(scores: scores)
         } else if let board = memory.board {
             if detailed {
                 BoardPicture(island: IslandStore.shared.island(for: board), look: app.look)
@@ -209,6 +209,9 @@ private struct FeaturedCard: View {
                 .overlay(alignment: .topTrailing) {
                     if let mark { ShareMark(shared: mark.shared, comments: mark.comments).padding(12) }
                 }
+                .overlay(alignment: .bottomTrailing) {
+                    GameStamp(kind: memory.kind).padding(14)
+                }
             VStack(alignment: .leading, spacing: 6) {
                 Text(memory.displayTitle)
                     .font(.display(21))
@@ -219,7 +222,7 @@ private struct FeaturedCard: View {
                         .lineLimit(3)
                 }
                 HStack {
-                    Text(author.map { String(localized: "Added by \($0)") } ?? memory.gameName ?? memory.board?.label ?? "")
+                    Text(author.map { String(localized: "Added by \($0)") } ?? memory.board?.label ?? "")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
@@ -258,6 +261,9 @@ private struct SmallCard: View {
                 .overlay(alignment: .topTrailing) {
                     if let mark { ShareMark(shared: mark.shared, comments: mark.comments).padding(8) }
                 }
+                .overlay(alignment: .bottomTrailing) {
+                    GameStamp(kind: memory.kind, small: true).padding(8)
+                }
             VStack(alignment: .leading, spacing: 2) {
                 Text(memory.date.longDay)
                     .font(.system(size: 12))
@@ -281,7 +287,7 @@ private struct SmallCard: View {
         .shadow(color: Theme.shadow.opacity(0.07), radius: 8, y: 3)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(memory.date.longDay), winner \(memory.winner)") + Text(verbatim: mark.map { ", " + $0.spoken } ?? ""))
+        .accessibilityLabel(Text(verbatim: memory.kind.name + ", ") + Text("\(memory.date.longDay), winner \(memory.winner)") + Text(verbatim: mark.map { ", " + $0.spoken } ?? ""))
     }
 }
 
@@ -389,9 +395,12 @@ struct MemoryDetailScreen: View {
                     .overlay(alignment: .bottomLeading) {
                         WinnerBadge(name: memory.winner).padding(12)
                     }
+                    .overlay(alignment: .bottomTrailing) {
+                        GameStamp(kind: memory.kind).padding(14)
+                    }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(verbatim: ([memory.date.longDay] + (memory.gameName.map { [$0] } ?? [])).joined(separator: " · "))
+                    Text(verbatim: memory.date.longDay)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                     Text(memory.displayTitle)

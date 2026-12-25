@@ -91,19 +91,19 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $app.tab) {
-            // The app opens on tonight's island: its settings are a sheet on the board.
-            NavigationStack {
-                BoardScreen(route: .liveBoard)
+            // Every game's own tool: the island's map and setup, the card game's counter.
+            // Picking one opens it; the app itself always opens on their list.
+            NavigationStack(path: $app.tools) {
+                GamesScreen()
+                    .navigationDestination(for: GameTool.self) { tool in
+                        switch tool {
+                        case .island: BoardScreen(route: .liveBoard)
+                        case .flip7: CounterScreen()
+                        }
+                    }
             }
-            .tabItem { Label("Board", systemImage: "hexagon.fill") }
-            .tag(AppTab.board)
-
-            // The score of tonight's card game. It ends as a memory, like a night on the island.
-            NavigationStack {
-                CounterScreen()
-            }
-            .tabItem { Label("Counter", systemImage: "square.stack.fill") }
-            .tag(AppTab.counter)
+            .tabItem { Label("tab.games", systemImage: "dice.fill") }
+            .tag(AppTab.games)
 
             NavigationStack(path: $app.memoriesPath) {
                 MemoriesScreen()

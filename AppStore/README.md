@@ -231,7 +231,16 @@ tarafı `Party/CloudParty.swift` (`CKSyncEngine`), testlerin sahte partisi
 
 ## 8. Sürüm 1.2: sayaç
 
-1.2 dördüncü bir sekme ekler: kart oyunu için puan sayacı. İlk puan kâğıdı Flip 7'nin
+**Oyun adları (sahibinin kararı, 25 Aralık 2026).** Uygulamanın içinde araçlar ve anılar
+oyunun adıyla anılır: "Catan", "Flip 7" (Oyunlar kartları, anı damgaları, oyun seçimi).
+Oyunlar sekmesinin altında uygulamanın resmî olmadığını söyleyen bir not durur. Mağaza
+adı, alt başlık ve açıklama genel kalır. Dikkat: Anılar ve Oyunlar ekranlarının mağaza
+ekran görüntülerinde bu adlar görünür; ekran görüntülerini yenilemeden önce buna karar
+verilmeli. Adlar tek yerde durur: `CatanBoardGenerator/Games.swift` (`GameKind.name`).
+
+1.2 ilk iki sekmeyi tek bir **Oyunlar** sekmesinde toplar: her oyunun aracı bir karttır
+(ada kurulumu, puan sayacı) ve seçince içine girilir; uygulama her zaman bu listede
+açılır. Yeni olan araç, kart oyunu için puan sayacıdır. İlk puan kâğıdı Flip 7'nin
 kurallarını sayar. Uygulamanın içinde bu ad yalnızca hangi oyunun sayıldığını söyler;
 mağaza adında, alt başlıkta, açıklamada ve ekran görüntülerinde **geçmez** ("kart oyunları
 için sayaç" denir). Sayaç kart dağıtmaz, çekmez: oyun gerçek kartlarla oynanır.

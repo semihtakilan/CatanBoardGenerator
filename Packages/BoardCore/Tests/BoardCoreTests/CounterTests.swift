@@ -95,21 +95,43 @@ final class CounterTests: XCTestCase {
         preconditionFailure("no hand is worth \(points)")
     }
 
-    func testARoundClosesOnlyWhenEveryHandIsIn() {
-        var game = Flip7.Game(players: ["North", "South"])
+    func testARoundClosesWithoutEveryHand() {
+        var game = Flip7.Game(players: ["North", "South", "East"])
         XCTAssertEqual(game.roundNumber, 1)
+        XCTAssertTrue(game.roundIsEmpty)
+
+        // One hand is enough: those left without one score nothing.
         game.set(Flip7.Hand(numbers: [10]), for: 0)
+        XCTAssertFalse(game.roundIsEmpty)
         XCTAssertFalse(game.roundIsComplete)
         game.closeRound()
-        XCTAssertEqual(game.rounds.count, 0, "a round with a hand missing stays open")
+        XCTAssertEqual(game.rounds.count, 1)
+        XCTAssertEqual(game.totals, [10, 0, 0])
+        XCTAssertEqual(game.roundNumber, 2)
+        XCTAssertTrue(game.roundIsEmpty, "the next round starts empty")
 
+        // Everybody bust: a round with no hand at all closes too, with no points for anyone.
+        game.closeRound()
+        XCTAssertEqual(game.rounds.count, 2)
+        XCTAssertEqual(game.totals, [10, 0, 0])
+        game.reopenRound()
+        XCTAssertEqual(game.current.map { $0?.points }, [0, 0, 0])
+        game.set(nil, for: 0)
+        game.set(nil, for: 1)
+        game.set(nil, for: 2)
+
+        // Entering every hand works as before.
+        game.set(Flip7.Hand(numbers: [4]), for: 0)
         game.set(.busted, for: 1)
+        game.set(Flip7.Hand(numbers: [7]), for: 2)
         XCTAssertTrue(game.roundIsComplete)
         game.closeRound()
-        XCTAssertEqual(game.rounds.count, 1)
-        XCTAssertEqual(game.totals, [10, 0])
-        XCTAssertEqual(game.roundNumber, 2)
-        XCTAssertFalse(game.roundIsComplete, "the next round starts empty")
+        XCTAssertEqual(game.totals, [14, 0, 7])
+
+        // A round taken back shows the hands that were filled in for those left out.
+        game.reopenRound()
+        game.reopenRound()
+        XCTAssertEqual(game.current.map { $0?.points }, [10, 0, 0])
     }
 
     func testTheGameEndsWhenSomeoneReachesTheTarget() {

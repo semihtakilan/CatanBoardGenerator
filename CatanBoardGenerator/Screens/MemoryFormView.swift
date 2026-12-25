@@ -3,15 +3,26 @@ import SwiftData
 import PhotosUI
 import BoardCore
 
-/// Add a memory, or edit one. Only the winner is required; who else was at the table
-/// comes filled in from the game before.
+/// Add a memory, or edit one. It starts with the game; only the winner is required, and
+/// who else was at the table comes filled in from the game before.
 struct MemoryFormView: View {
     private let editing: GameMemory?
     /// The island this memory can carry: its own when editing, otherwise tonight's.
     private let board: IslandConfig?
+    /// The game a new memory is about, when whoever opens the form knows it.
+    private let preset: GameKind?
     private let onSaved: () -> Void
 
+    /// What the row of games offers: a game, or a new one to be named.
+    private enum Pick: Hashable {
+        case kind(GameKind)
+        case new
+    }
+
     private struct Draft: Equatable {
+        var pick = Pick.kind(.catan)
+        /// The name of a game typed in here.
+        var newGame = ""
         var title = ""
         var note = ""
         var winner: String?
@@ -39,12 +50,15 @@ struct MemoryFormView: View {
     @State private var photoFailed = false
     @State private var showCamera = false
     @State private var askDiscard = false
-    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, onSaved: @escaping () -> Void = {}) {
+    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, game: GameKind? = nil, onSaved: @escaping () -> Void = {}) {
         self.editing = editing
+        self.preset = game
         self.onSaved = onSaved
-        let board = editing?.board ?? offeredBoard
+        // A counted card game was not played on an island: there is no board to offer.
+        let board = editing?.scoreData != nil ? editing?.board : (editing?.board ?? offeredBoard)
         self.board = board
         let start = Draft(
+            pick: .kind(editing?.kind ?? game ?? .catan),
             title: editing?.title ?? "",
             note: editing?.note ?? "",
             winner: editing?.winner,
@@ -59,6 +73,31 @@ struct MemoryFormView: View {
     }
 
     private var dirty: Bool { draft != original }
+
+    /// A counted game: its game, its table and its winner are the scores' own.
+    private var counted: Bool { editing?.scoreData != nil }
+
+    /// The game as it will be saved.
+    private var kind: GameKind {
+        switch draft.pick {
+        case .kind(let kind): return kind
+        case .new: return .other(draft.newGame.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+    }
+
+    /// A new game needs its name.
+    private var unnamed: Bool { draft.pick == .new && draft.newGame.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var canSave: Bool { draft.winner != nil && !unnamed }
+
+    /// The games to pick from: those with a tool of their own, those the group has
+    /// memories of, and one more to name on the spot.
+    private var picks: [(value: Pick, title: String, symbol: String, slug: String)] {
+        var kinds: Set<GameKind> = [.catan, .flip7]
+        for memory in party.visible(memories) { kinds.insert(memory.kind) }
+        if case .kind(let chosen) = draft.pick { kinds.insert(chosen) }
+        return GameKind.inOrder(kinds).map { (value: Pick.kind($0), title: $0.name, symbol: $0.symbol, slug: $0.slug) }
+            + [(value: Pick.new, title: String(localized: "Another game"), symbol: "plus", slug: "new")]
+    }
 
     /// The roster, plus anyone in this memory who is no longer on it.
     private var names: [String] {
@@ -76,9 +115,10 @@ struct MemoryFormView: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // A counted game keeps its game, its table and its winner: the scores name them.
+                    if !counted { gameSection }
                     photoSection
-                    // A counted game keeps its table and its winner: the scores name them.
-                    if editing?.scoreData == nil {
+                    if !counted {
                         playersSection
                         winnerSection
                     }
@@ -89,7 +129,7 @@ struct MemoryFormView: View {
                             .card()
                     }
                     field(String(localized: "Note")) {
-                        TextField("", text: $draft.note, prompt: Text("The story of this game… who robbed whom, which roll changed everything?").foregroundColor(Theme.muted), axis: .vertical)
+                        TextField("", text: $draft.note, prompt: Text(kind == .catan ? "The story of this game… who robbed whom, which roll changed everything?" : "The story of this game… the best move, the unluckiest moment?").foregroundColor(Theme.muted), axis: .vertical)
                             .lineLimit(3...8)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
@@ -102,7 +142,8 @@ struct MemoryFormView: View {
                         .frame(minHeight: 56)
                         .card()
 
-                    if let board {
+                    // Only a night of Catan was played on an island.
+                    if let board, kind == .catan {
                         Toggle(isOn: $draft.attach) {
                             HStack(spacing: 12) {
                                 MiniBoard(config: board, padding: 5)
@@ -153,9 +194,9 @@ struct MemoryFormView: View {
                             Label("Save memory", systemImage: "crown.fill")
                         }
                         .buttonStyle(PrimaryButtonStyle())
-                        .disabled(draft.winner == nil)
-                        if draft.winner == nil {
-                            Text("Pick the winner to save.")
+                        .disabled(!canSave)
+                        if !canSave {
+                            Text(unnamed ? "Write the game's name to save." : "Pick the winner to save.")
                                 .font(.system(size: 13))
                                 .foregroundStyle(Theme.muted)
                         }
@@ -178,6 +219,11 @@ struct MemoryFormView: View {
         }
         .interactiveDismissDisabled(dirty)
         .onAppear {
+            // A new memory is most likely about the game played last.
+            if editing == nil && preset == nil && draft == original, let last = party.visible(memories).first {
+                draft.pick = .kind(last.kind)
+                original = draft
+            }
             // In a party a new memory is the party's, unless switched off.
             if editing == nil && draft == original && party.inParty {
                 draft.share = true
@@ -238,8 +284,8 @@ struct MemoryFormView: View {
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44)
-                    .opacity(draft.winner == nil ? 0.45 : 1)
-                    .disabled(draft.winner == nil)
+                    .opacity(canSave ? 1 : 0.45)
+                    .disabled(!canSave)
             }
         }
         .padding(.horizontal, 20)
@@ -252,6 +298,22 @@ struct MemoryFormView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).sectionLabel()
             content()
+        }
+    }
+
+    /// "Which game?": the games as chips; another game is named on the spot.
+    private var gameSection: some View {
+        field(String(localized: "Which game?")) {
+            GameChips(options: picks, selection: $draft.pick)
+            if draft.pick == .new {
+                TextField("", text: $draft.newGame, prompt: Text("The game's name").foregroundColor(Theme.muted))
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 48)
+                    .card()
+                    .accessibilityLabel("The game's name")
+            }
         }
     }
 
@@ -357,11 +419,12 @@ struct MemoryFormView: View {
     // MARK: Actions
 
     private func save() {
-        guard let winner = draft.winner else { return }
+        guard canSave, let winner = draft.winner else { return }
         let day = Calendar.current.startOfDay(for: draft.date)
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let attached = draft.attach ? board : nil
+        let kind = self.kind
+        let attached = draft.attach && kind == .catan ? board : nil
         // The winner sits at the table whether ticked or not.
         let seated = names.filter { draft.players.contains($0) || $0 == winner }
         let memory: GameMemory
@@ -374,8 +437,10 @@ struct MemoryFormView: View {
             editing.note = note
             if editing.photo != draft.photo { editing.photo = draft.photo }
             editing.board = attached
+            if !counted && editing.kind != kind { editing.kind = kind }
         } else {
             memory = GameMemory(date: day, winner: winner, players: seated, title: title, note: note, photo: draft.photo, board: attached)
+            memory.kind = kind
             context.insert(memory)
         }
         try? context.save()

@@ -89,8 +89,12 @@ final class CounterTests: XCTestCase {
 
     func testCountAGame() {
         launch(fresh: true)
-        tab("Sayaç").tap()
-        expect(text("Flip 7"))
+        // A new phone opens on the list of games; the counter is one of its cards.
+        let card = app.buttons["game.flip7"]
+        expect(card)
+        XCTAssertTrue(card.label.contains("200 puana kadar"), card.label)
+        card.tap()
+        expect(app.navigationBars["Flip 7"])
 
         // With nobody on the roster the name field is already open; the game needs two.
         XCTAssertFalse(app.buttons["Saymaya başla"].isEnabled)
@@ -102,11 +106,17 @@ final class CounterTests: XCTestCase {
         snap("setup")
         app.buttons["Saymaya başla"].tap()
 
-        // Round 1. Nothing can be closed before every hand is in.
+        // Round 1. With no hand in, closing the round asks first: everybody may have bust,
+        // or it was a slip of the thumb.
         expect(text("1. tur"))
-        XCTAssertFalse(app.buttons["Turu bitir"].isEnabled)
         expect(text("Kartlarını girmek için bir oyuncuya dokun."))
         snap("round-empty")
+        app.buttons["Turu bitir"].tap()
+        let nobody = app.alerts["Bu tur kimse puan almadı mı?"]
+        expect(nobody)
+        expect(nobody.staticTexts["Hiç kart girilmedi. 1. turda herkes 0 puan alır."])
+        nobody.buttons["Vazgeç"].tap()
+        expect(text("1. tur"))
 
         // Kuzey: 12 and 7, doubled, plus 6: (12 + 7) × 2 + 6 = 44.
         app.buttons["seat.0"].tap()
@@ -125,6 +135,13 @@ final class CounterTests: XCTestCase {
         app.buttons["card.7"].tap()
         expectPoints(44)
         snap("hand")
+
+        // One hand is in: the round could be closed, and the others would get nothing.
+        app.buttons["hand.close"].tap()
+        XCTAssertTrue(app.buttons["Turu bitir"].isEnabled)
+        expect(text("Kart girilmeyenler 0 puan alır."))
+        app.buttons["seat.0"].tap()
+        expectPoints(44)
 
         // The sheet moves on round the table. Güney busts.
         app.buttons["hand.next"].tap()
@@ -158,10 +175,21 @@ final class CounterTests: XCTestCase {
         expect(text("2. tur"))
         expect(heading("Şimdiye kadarki turlar"))
 
-        // Closing the app in the middle of a game loses nothing.
+        // The list of games says a game is on, and its card leads back into it.
+        app.navigationBars.buttons["Oyunlar"].tap()
+        expect(card)
+        XCTAssertTrue(card.label.contains("2. tur sürüyor"), card.label)
+        snap("games")
+        card.tap()
+        expect(text("2. tur"))
+
+        // Closing the app in the middle of a game loses nothing. The app opens on the list
+        // of games, and the card leads back into the game.
         app.terminate()
         launch(fresh: false)
-        tab("Sayaç").tap()
+        expect(card)
+        XCTAssertTrue(card.label.contains("2. tur sürüyor"), card.label)
+        card.tap()
         expect(text("2. tur"))
         expect(app.buttons["seat.0"])
         XCTAssertTrue(app.buttons["seat.0"].label.contains("Kuzey, 44 puan"), app.buttons["seat.0"].label)
@@ -174,19 +202,16 @@ final class CounterTests: XCTestCase {
         app.buttons["extra.double"].tap()
         for extra in [2, 4, 6, 8, 10] { app.buttons["extra.\(extra)"].tap() }
         expectPoints(171)
-        app.buttons["hand.next"].tap()
-        app.buttons["hand.bust"].tap()
-        app.buttons["hand.next"].tap()
-        tapCards([12])
-        expectPoints(12)
-        app.buttons["hand.done"].tap()
+        // The other two scored nothing: their hands are not entered at all.
+        app.buttons["hand.close"].tap()
+        expect(text("Kart girilmeyenler 0 puan alır."))
         app.buttons["Turu bitir"].tap()
 
         // 44 + 171 = 215: past 200, so the game is over.
         expect(text("Kuzey kazandı"))
         expect(text("2 turda 215 puan"))
         expect(element(containing: "1. sıra: Kuzey, 215 puan"))
-        expect(element(containing: "2. sıra: Doğu, 48 puan"))
+        expect(element(containing: "2. sıra: Doğu, 36 puan"))
         expect(element(containing: "3. sıra: Güney, 0 puan"))
         snap("result")
 
@@ -203,7 +228,8 @@ final class CounterTests: XCTestCase {
         app.buttons["Anılara kaydet"].tap()
         expect(heading("Puanlar"))
         expect(text("Kuzey kazandı"))
-        expect(element(containing: "· Flip 7"))
+        // The picture carries the game's stamp.
+        expect(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Flip 7'")).firstMatch)
         expect(element(containing: "1. sıra: Kuzey, 215 puan"))
         snap("memory")
 
@@ -212,6 +238,9 @@ final class CounterTests: XCTestCase {
         expect(text("Anıyı düzenle"))
         XCTAssertFalse(heading("Kimler oynadı?").exists)
         XCTAssertFalse(heading("Kim kazandı?").exists)
+        // Nor the game, which the scores settle, nor the island: a card game was not played on one.
+        XCTAssertFalse(heading("Hangi oyun?").exists)
+        XCTAssertFalse(text("O akşamın tahtasını ekle").exists)
         app.buttons["Vazgeç"].tap()
         expectGone(text("Anıyı düzenle"))
 
@@ -222,7 +251,7 @@ final class CounterTests: XCTestCase {
         tab("Oyuncular").tap()
         expect(element(containing: "Kuzey"))
         expect(element(containing: "1 galibiyet"))
-        tab("Sayaç").tap()
+        tab("Oyunlar").tap()
         expect(app.buttons["Saymaya başla"])
         // The table of the last game is picked again.
         XCTAssertTrue(app.buttons["Oynayan: Kuzey"].isSelected)
