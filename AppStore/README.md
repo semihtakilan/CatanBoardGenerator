@@ -245,6 +245,21 @@ kurallarını sayar. Uygulamanın içinde bu ad yalnızca hangi oyunun sayıldı
 mağaza adında, alt başlıkta, açıklamada ve ekran görüntülerinde **geçmez** ("kart oyunları
 için sayaç" denir). Sayaç kart dağıtmaz, çekmez: oyun gerçek kartlarla oynanır.
 
+**Harmonies puan kâğıdı (25 Aralık 2026; sahibinin kararıyla 1.2 ile çıkacak).** Üçüncü kart:
+oyun sonunda her oyuncu tek ekranda tahtasındaki pullara dokunarak sayar (ağaçlar 1/3/7, dağlar 1/3/7, tarla grubu 5,
+bina 5, su: A yüzünde en uzun nehir 2-5-8-11-15 ve sonrası +4, B yüzünde ada başına 5,
+hayvan ve ruh kartlarının puanları), toplamı uygulama yapar. Puanlar eşitse hayvan küpleri
+sorulur; onlar da eşitse kural zaferi paylaştırır, anıya yazılacak ismi grup seçer. Kurallar
+`Packages/BoardCore/Sources/BoardCore/Harmonies.swift` içinde, ekranlar
+`Screens/HarmoniesScreen.swift` ve `Screens/HarmoniesSheetView.swift`. Anı aynı `game` ve
+`scores` alanlarını kullanır (yeni CloudKit alanı yok); puan tablosu tur yerine kalem kalem
+yazılır (`Scoreboard.rows`). Resmî kural kitabı okunamadı (dosya çok büyüktü); puanlar
+ikincil kaynaklardan alındı, uzun ağacın 7 puan olduğunu sahibi doğruladı. Hayvan kartları
+için hazır sayı düğmeleri 32 kartın puan basamaklarından üretilir (`Harmonies.animalCards`;
+iki bağımsız liste bütün basamaklarda aynı). Sürüm notu ve inceleme notu bu aracı henüz
+**anmıyor**; 1.2 yayınlanmadan önce toplu bir arayüz tasarımı yapılacak, notlar ve yeni
+build ondan sonra hazırlanır.
+
 **Yayından önce yapılacaklar:**
 
 - **CloudKit şeması.** Partide paylaşılan anı iki yeni alan taşır: `game` (hangi oyun) ve

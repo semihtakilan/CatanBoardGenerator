@@ -6,6 +6,7 @@ import BoardCore
 struct GamesScreen: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var counter: CounterStore
+    @EnvironmentObject private var harmonies: HarmoniesStore
 
     var body: some View {
         ScrollView {
@@ -36,6 +37,16 @@ struct GamesScreen: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("game.flip7")
+
+                NavigationLink(value: GameTool.harmonies) {
+                    GameCard(title: GameKind.harmonies.name,
+                             about: String(localized: "A score sheet: count what each board holds at the end and the sums are done."),
+                             status: harmonies.game == nil ? String(localized: "End-of-game scoring") : String(localized: "Scoring in progress")) {
+                        TokenLandscape()
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("game.harmonies")
 
                 Text("Board Night is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners.")
                     .font(.system(size: 12))
@@ -107,6 +118,30 @@ private struct GameCard<Picture: View>: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [title, about, status].filter { !$0.isEmpty }.joined(separator: ". ")))
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// A few stacks of round tokens, as a board of the game holds them: the score sheet's picture.
+private struct TokenLandscape: View {
+    private let stacks: [[Color]] = [
+        [Theme.chocolate, Theme.grass],
+        [Theme.stone, Theme.stone, Theme.stone],
+        [Theme.wheat],
+        [Theme.classicSea],
+        [Theme.chocolate, Theme.chocolate, Theme.grass],
+        [Theme.stone, Theme.brick],
+    ]
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            ForEach(Array(stacks.enumerated()), id: \.offset) { _, colors in
+                TokenStack(colors: colors, size: 42)
+                    .frame(width: 42, height: 84)
+                    .shadow(color: Theme.shadow.opacity(0.14), radius: 3, y: 2)
+            }
+        }
+        .padding(.bottom, 26)
+        .frame(maxHeight: .infinity, alignment: .bottom)
     }
 }
 

@@ -11,6 +11,8 @@ enum GameTool: Hashable {
     case island
     /// The score counter for Flip 7.
     case flip7
+    /// The end-of-game score sheet for Harmonies.
+    case harmonies
 }
 
 /// How the board is drawn. Each look has its own artwork: see `PieceArt`.

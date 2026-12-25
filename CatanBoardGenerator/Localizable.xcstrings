@@ -54,6 +54,34 @@
         }
       }
     },
+    "%@: %lld cubes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: %2$lld cube"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: %2$lld cubes"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld küp"
+          }
+        }
+      }
+    },
     "%lld comments" : {
       "localizations" : {
         "en" : {
@@ -384,6 +412,34 @@
         }
       }
     },
+    "%lld sheets to go" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sheet to go"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sheets to go"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kâğıt kaldı"
+          }
+        }
+      }
+    },
     "%lld steps left" : {
       "localizations" : {
         "en" : {
@@ -584,12 +640,32 @@
         }
       }
     },
+    "A card's points" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartın puanı"
+          }
+        }
+      }
+    },
     "A map generator: a fair island, laid out piece by piece." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Harita oluşturucu: adil bir ada, parça parça dizilir."
+          }
+        }
+      }
+    },
+    "A mountain must touch another mountain. A field is two or more yellow together. A building needs 3 different colours around it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dağ başka bir dağa değmeli. Tarla yan yana en az iki sarıdır. Binanın çevresinde 3 farklı renk olmalı."
           }
         }
       }
@@ -634,12 +710,32 @@
         }
       }
     },
+    "A score sheet: count what each board holds at the end and the sums are done." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puan kâğıdı: oyun sonunda her tahtadakileri say, toplamı o yapsın."
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "Add a card worth %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld puanlık kart ekle"
           }
         }
       }
@@ -744,12 +840,42 @@
         }
       }
     },
+    "Animal cards" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayvan kartları"
+          }
+        }
+      }
+    },
+    "Animals" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayvanlar"
+          }
+        }
+      }
+    },
     "Another game" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka oyun"
+          }
+        }
+      }
+    },
+    "Another number" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka sayı"
           }
         }
       }
@@ -810,6 +936,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anıya dön"
+          }
+        }
+      }
+    },
+    "Back to the sheets" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kâğıtlara dön"
           }
         }
       }
@@ -920,6 +1056,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ayarlarla yeni ada kur"
+          }
+        }
+      }
+    },
+    "Building" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bina"
+          }
+        }
+      }
+    },
+    "Buildings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binalar"
+          }
+        }
+      }
+    },
+    "Bush" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalı"
           }
         }
       }
@@ -1140,6 +1306,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partiden ayrılınamadı"
+          }
+        }
+      }
+    },
+    "count the longest" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en uzunu say"
           }
         }
       }
@@ -1374,6 +1550,16 @@
         }
       }
     },
+    "End-of-game scoring" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyun sonu puanlaması"
+          }
+        }
+      }
+    },
     "Everyone in the party can comment on a shared memory." : {
       "localizations" : {
         "tr" : {
@@ -1424,6 +1610,16 @@
         }
       }
     },
+    "Field group" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarla grubu"
+          }
+        }
+      }
+    },
     "Fields" : {
       "localizations" : {
         "tr" : {
@@ -1440,6 +1636,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haritayı sığdır"
+          }
+        }
+      }
+    },
+    "For a spirit card, or a number that is not listed." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruh kartı ya da listede olmayan bir sayı için."
           }
         }
       }
@@ -1530,6 +1736,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ulu meşe"
+          }
+        }
+      }
+    },
+    "harmonies.fields" : {
+      "comment" : "A line of the Harmonies score sheet. English: Fields.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fields"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarlalar"
+          }
+        }
+      }
+    },
+    "harmonies.mountains" : {
+      "comment" : "A line of the Harmonies score sheet. English: Mountains.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mountains"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dağlar"
           }
         }
       }
@@ -1670,6 +1912,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arkadaşlarını davet et"
+          }
+        }
+      }
+    },
+    "Island" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada"
           }
         }
       }
@@ -1914,6 +2166,46 @@
         }
       }
     },
+    "Level on cubes too: by the rules they share the win. Pick the name the memory records." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küpler de eşit: kurala göre zafer paylaşılır. Anıya yazılacak ismi seç."
+          }
+        }
+      }
+    },
+    "Level on points" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlar eşit"
+          }
+        }
+      }
+    },
+    "Level on points: whoever placed more animal cubes on their board wins." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlar eşit: tahtasına daha çok hayvan küpü yerleştiren kazanır."
+          }
+        }
+      }
+    },
+    "Line by line" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalem kalem"
+          }
+        }
+      }
+    },
     "Little clustering" : {
       "localizations" : {
         "tr" : {
@@ -2050,6 +2342,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dağ kapısı"
+          }
+        }
+      }
+    },
+    "Mountain of %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld katlı dağ"
           }
         }
       }
@@ -2334,6 +2636,26 @@
         }
       }
     },
+    "One fewer: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir azalt: %@"
+          }
+        }
+      }
+    },
+    "One more: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir artır: %@"
+          }
+        }
+      }
+    },
     "only on this phone" : {
       "localizations" : {
         "tr" : {
@@ -2430,6 +2752,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydetmek için kazananı seç."
+          }
+        }
+      }
+    },
+    "Pick two to four players." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki ile dört arası oyuncu seç."
           }
         }
       }
@@ -2594,6 +2926,16 @@
         }
       }
     },
+    "Remove the card worth %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld puanlık kartı çıkar"
+          }
+        }
+      }
+    },
     "Report" : {
       "localizations" : {
         "tr" : {
@@ -2660,6 +3002,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaynaklar ve şans adaya eşit yayılır."
+          }
+        }
+      }
+    },
+    "River" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nehir"
           }
         }
       }
@@ -2794,12 +3146,42 @@
         }
       }
     },
+    "Score sheet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puan kâğıdı"
+          }
+        }
+      }
+    },
+    "Score sheets" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puan kâğıtları"
+          }
+        }
+      }
+    },
     "Scores" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puanlar"
+          }
+        }
+      }
+    },
+    "Scoring in progress" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlama sürüyor"
           }
         }
       }
@@ -2840,6 +3222,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adım adım kur"
+          }
+        }
+      }
+    },
+    "Settle who won to save." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetmek için kazananı belirle."
           }
         }
       }
@@ -2924,6 +3316,16 @@
         }
       }
     },
+    "sheet not filled in" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kâğıt doldurulmadı"
+          }
+        }
+      }
+    },
     "Shepherd" : {
       "localizations" : {
         "tr" : {
@@ -2940,6 +3342,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gizlenen üyeleri göster"
+          }
+        }
+      }
+    },
+    "Show the result" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonucu göster"
           }
         }
       }
@@ -2970,6 +3382,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limanları da karıştır"
+          }
+        }
+      }
+    },
+    "Side A · river" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A yüzü · nehir"
+          }
+        }
+      }
+    },
+    "Side B · islands" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "B yüzü · adalar"
           }
         }
       }
@@ -3050,6 +3482,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saymaya başla"
+          }
+        }
+      }
+    },
+    "Start scoring" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlamaya başla"
           }
         }
       }
@@ -3152,12 +3594,32 @@
         }
       }
     },
+    "Tall tree" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun ağaç"
+          }
+        }
+      }
+    },
     "Tap a player to enter their cards." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kartlarını girmek için bir oyuncuya dokun."
+          }
+        }
+      }
+    },
+    "Tap a player to fill in their sheet." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kâğıdını doldurmak için bir oyuncuya dokun."
           }
         }
       }
@@ -3178,6 +3640,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Açtığı kartlara dokun."
+          }
+        }
+      }
+    },
+    "Tap the number on each card's highest emptied space." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kartta, küpü alınmış en üst kutudaki sayıya dokun."
+          }
+        }
+      }
+    },
+    "Tap the tokens on the board; the sheet adds them up." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahtadaki pullara dokun; toplamayı kâğıt yapar."
+          }
+        }
+      }
+    },
+    "Tap to add one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir eklemek için dokun."
           }
         }
       }
@@ -3482,6 +3974,16 @@
         }
       }
     },
+    "Tiebreak" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beraberlik"
+          }
+        }
+      }
+    },
     "Title" : {
       "localizations" : {
         "tr" : {
@@ -3512,12 +4014,32 @@
         }
       }
     },
+    "Tree" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağaç"
+          }
+        }
+      }
+    },
     "Tree village" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ağaç köyü"
+          }
+        }
+      }
+    },
+    "Trees" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağaçlar"
           }
         }
       }
@@ -3592,6 +4114,36 @@
         }
       }
     },
+    "Water" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su"
+          }
+        }
+      }
+    },
+    "Water scores 5 points for every island." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su, her ada için 5 puan verir."
+          }
+        }
+      }
+    },
+    "Water scores for the longest river." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su, en uzun nehre göre puan verir."
+          }
+        }
+      }
+    },
     "What are you playing tonight?" : {
       "localizations" : {
         "tr" : {
@@ -3632,6 +4184,16 @@
         }
       }
     },
+    "When the game is over, count what each board holds: trees, mountains, fields, buildings, water and animal cards. The sheet does the sums." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyun bitince her tahtadakileri say: ağaçlar, dağlar, tarlalar, binalar, su ve hayvan kartları. Toplamayı kâğıt yapar."
+          }
+        }
+      }
+    },
     "Which game?" : {
       "localizations" : {
         "tr" : {
@@ -3648,6 +4210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sen hangisisin?"
+          }
+        }
+      }
+    },
+    "Which side of the board?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahtanın hangi yüzü?"
           }
         }
       }

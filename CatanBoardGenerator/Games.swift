@@ -6,6 +6,7 @@ import BoardCore
 enum GameKind: Hashable {
     case catan
     case flip7
+    case harmonies
     /// Any other game, by the name the group gave it.
     case other(String)
 
@@ -18,6 +19,8 @@ enum GameKind: Hashable {
         }
         if stored == Flip7.id {
             self = .flip7
+        } else if stored == Harmonies.id {
+            self = .harmonies
         } else if stored.hasPrefix(GameKind.otherPrefix) {
             self = .other(String(stored.dropFirst(GameKind.otherPrefix.count)))
         } else {
@@ -32,6 +35,7 @@ enum GameKind: Hashable {
         switch self {
         case .catan: return nil
         case .flip7: return Flip7.id
+        case .harmonies: return Harmonies.id
         case .other(let name): return GameKind.otherPrefix + name
         }
     }
@@ -40,6 +44,7 @@ enum GameKind: Hashable {
         switch self {
         case .catan: return "Catan"
         case .flip7: return "Flip 7"
+        case .harmonies: return "Harmonies"
         case .other(let name): return name.isEmpty ? String(localized: "Another game") : name
         }
     }
@@ -48,7 +53,7 @@ enum GameKind: Hashable {
     /// whatever the phone's language; a name the group typed follows the language.
     var capitals: String {
         switch self {
-        case .catan, .flip7: return name.uppercased(with: Locale(identifier: "en"))
+        case .catan, .flip7, .harmonies: return name.uppercased(with: Locale(identifier: "en"))
         case .other: return name.uppercased(with: .current)
         }
     }
@@ -57,6 +62,7 @@ enum GameKind: Hashable {
         switch self {
         case .catan: return "hexagon.fill"
         case .flip7: return "square.stack.fill"
+        case .harmonies: return "leaf.fill"
         case .other: return "dice.fill"
         }
     }
@@ -66,6 +72,7 @@ enum GameKind: Hashable {
         switch self {
         case .catan: return Theme.accent
         case .flip7: return Color(light: 0x1F5E8C, dark: 0x7DB9E6)
+        case .harmonies: return Color(light: 0x7A4E9C, dark: 0xC3A0E0)
         case .other: return Theme.good
         }
     }
@@ -75,6 +82,7 @@ enum GameKind: Hashable {
         switch self {
         case .catan: return "catan"
         case .flip7: return "flip7"
+        case .harmonies: return "harmonies"
         case .other: return "other"
         }
     }
@@ -86,7 +94,8 @@ enum GameKind: Hashable {
                 switch kind {
                 case .catan: return 0
                 case .flip7: return 1
-                case .other: return 2
+                case .harmonies: return 2
+                case .other: return 3
                 }
             }
             if rank(a) != rank(b) { return rank(a) < rank(b) }

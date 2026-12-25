@@ -7,10 +7,14 @@ public struct Scoreboard: Codable, Hashable, Sendable {
     public var players: [String]
     /// One entry per round: each player's points that round, in `players` order.
     public var rounds: [[Int]]
+    /// What each entry of `rounds` is, for a game scored by kind of points and not by
+    /// round: one key per entry ("trees", "fields"). Nil for a game played in rounds.
+    public var rows: [String]?
 
-    public init(players: [String], rounds: [[Int]]) {
+    public init(players: [String], rounds: [[Int]], rows: [String]? = nil) {
         self.players = players
         self.rounds = rounds
+        self.rows = rows
     }
 
     public func total(of index: Int) -> Int {
