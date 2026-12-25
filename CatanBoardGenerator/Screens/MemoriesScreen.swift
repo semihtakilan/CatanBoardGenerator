@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import BoardCore
 
-/// The picture at the top of a memory: its photo, else its island, else a crown.
+/// The picture at the top of a memory: its photo, else its scores or its island, else a crown.
 struct MemoryVisual: View {
     let memory: GameMemory
     var miniPadding: CGFloat = 14
@@ -17,6 +17,8 @@ struct MemoryVisual: View {
                 .overlay(Image(uiImage: image).resizable().scaledToFill())
                 .clipped()
                 .accessibilityLabel("Game photo")
+        } else if let scores = memory.scores {
+            ScoreVisual(scores: scores, game: memory.gameName)
         } else if let board = memory.board {
             if detailed {
                 BoardPicture(island: IslandStore.shared.island(for: board), look: app.look)
@@ -217,7 +219,7 @@ private struct FeaturedCard: View {
                         .lineLimit(3)
                 }
                 HStack {
-                    Text(author.map { String(localized: "Added by \($0)") } ?? memory.board?.label ?? "")
+                    Text(author.map { String(localized: "Added by \($0)") } ?? memory.gameName ?? memory.board?.label ?? "")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
@@ -389,7 +391,7 @@ struct MemoryDetailScreen: View {
                     }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(memory.date.longDay)
+                    Text(verbatim: ([memory.date.longDay] + (memory.gameName.map { [$0] } ?? [])).joined(separator: " · "))
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                     Text(memory.displayTitle)
@@ -410,7 +412,17 @@ struct MemoryDetailScreen: View {
 
                 // Memories from before the app asked who played know only the winner, and
                 // the badge on the picture already names them.
-                if memory.players != nil && memory.table.count > 1 {
+                if let scores = memory.scores {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Scores").sectionLabel()
+                        ScoreRanking(scores: scores, photos: players.photos)
+                        if !scores.rounds.isEmpty {
+                            Text("Round by round").sectionLabel().padding(.top, 8)
+                            ScoreTable(scores: scores)
+                        }
+                    }
+                    .padding(.top, 4)
+                } else if memory.players != nil && memory.table.count > 1 {
                     let photos = players.photos
                     VStack(alignment: .leading, spacing: 8) {
                         Text("At the table").sectionLabel()

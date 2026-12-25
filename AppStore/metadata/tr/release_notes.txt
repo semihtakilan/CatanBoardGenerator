@@ -1,4 +1,5 @@
-Partiler: hep aynı grupla mı oynuyorsun? Bir parti kur, arkadaşlarını bağlantıyla davet et; kaydettiğiniz anılar hepinizde ortak olsun.
-• Partideki herkes ortak anıların altına yorum yazabilir.
-• Her üyenin bir profili olur; sıralama partinin oyunlarını herkes için sayar.
-• Partiden önceki anılar ve paylaşımını kapattığın oyunlar telefonunda kalır.
+Sayaç: kart oyununun puanını tutan yeni bir sekme.
+• Her oyuncunun açtığı kartlara dokun; turun puanı kendiliğinden toplanır.
+• Toplamlar ve sıralama oyun bitene kadar ekranda durur.
+• Biten oyun kazananı ve puanlarıyla bir anı olur.
+• Sıralamaya oyun oyun bakılabilir.

@@ -228,3 +228,31 @@ bağlanma; üyenin ayrılması; kurucunun partiyi kapatması; "Bildir" ve "Bu ü
 (birim testli), telefonun verisiyle parti arasındaki köprü `Party/PartyStore.swift`, iCloud
 tarafı `Party/CloudParty.swift` (`CKSyncEngine`), testlerin sahte partisi
 `Party/PartyTransport.swift` içindeki `FakeParty` (`PARTY_TEST` başlatma değeriyle seçilir).
+
+## 8. Sürüm 1.2: sayaç
+
+1.2 dördüncü bir sekme ekler: kart oyunu için puan sayacı. İlk puan kâğıdı Flip 7'nin
+kurallarını sayar. Uygulamanın içinde bu ad yalnızca hangi oyunun sayıldığını söyler;
+mağaza adında, alt başlıkta, açıklamada ve ekran görüntülerinde **geçmez** ("kart oyunları
+için sayaç" denir). Sayaç kart dağıtmaz, çekmez: oyun gerçek kartlarla oynanır.
+
+**Yayından önce yapılacaklar:**
+
+- **CloudKit şeması.** Partide paylaşılan anı iki yeni alan taşır: `game` (hangi oyun) ve
+  `scores` (puan tablosu). `CloudKit/schema.ckdb` bunları yazar, ama üretim ortamında
+  henüz yoklar. Bölüm 7'deki sırayla: önce gerçek iCloud denemesi geliştirme ortamında
+  çalıştırılır (deneme iki alanı da doldurur), sonra Console → **Deploy Schema Changes**.
+  Atlanırsa mağazadaki 1.2, sayaçla oynanan bir oyunu partiye kaydedemez.
+- App Store Connect'te 1.2 sürümü açılır; `metadata/` içindeki açıklama ve sürüm notu ile
+  `review_notes.txt` 1.2 için yazılmıştır, yüklenmeleri gerekir.
+- İstenirse sayaç için yeni bir ekran görüntüsü (oyunun adı görünmeyen bir ekran: kart
+  seçme ekranı ya da tur ekranı).
+- 1.1 kullanan bir parti üyesi, 1.2'den gelen sayaç anısını kazananı ve oyuncularıyla
+  görür; puan tablosunu göremez (alanları tanımaz). Veri bozulmaz.
+
+**Nasıl çalışır (kod):** puan kuralları ve oyunun bitişi
+`Packages/BoardCore/Sources/BoardCore/Counter.swift` (birim testli); süren oyun
+`Counter/CounterStore.swift` ile telefonda saklanır (uygulama kapanınca kaybolmaz);
+ekranlar `Screens/CounterScreen.swift` ve `Screens/HandSheet.swift`; anıdaki puan
+görünümleri `Screens/ScoreViews.swift`. Anının `game` ve `scoreData` alanları isteğe
+bağlıdır: eski anılar ada oyunu sayılır.

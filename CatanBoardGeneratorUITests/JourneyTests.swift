@@ -3,8 +3,8 @@ import XCTest
 /// Walks through the app the way a game night does: build an island, set it up,
 /// record who won, look the memory up again.
 ///
-/// The tests share the app's saved data and run in the order of their numbers, so
-/// start from a fresh install: delete the app from the simulator first.
+/// The tests share the app's saved data and run in the order of their numbers. The
+/// first one empties the phone as it starts, so whatever ran before leaves no trace.
 ///
 /// The journey is walked in Turkish, whatever the simulator's language; the later tests
 /// look at the dark appearance, at English and at the offer of an update.
@@ -14,16 +14,19 @@ final class JourneyTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        launch()
+        launch(fresh: name.contains("test1GameNight"))
     }
 
     /// Starts the app in a language. `storeVersion` is the version the App Store is said
     /// to have ("off": none), so no test waits on the network.
-    private func launch(language: String = "tr", storeVersion: String = "off") {
+    private func launch(language: String = "tr", storeVersion: String = "off", fresh: Bool = false) {
         app = XCUIApplication()
+        if fresh { app.launchEnvironment["FRESH_START"] = "1" }
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "tr" ? "tr_TR" : "en_US"]
         app.launchEnvironment["UPDATE_CHECK"] = storeVersion
         app.launch()
+        // Only this start empties the phone: the test opens the app again later.
+        app.launchEnvironment["FRESH_START"] = nil
     }
 
     // MARK: Helpers

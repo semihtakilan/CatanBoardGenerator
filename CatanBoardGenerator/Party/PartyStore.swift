@@ -405,7 +405,8 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
             return .memory(.init(id: key.id, date: memory.date, winner: memory.winner, players: memory.players,
                                  title: memory.title, note: memory.note, photo: memory.photo, board: memory.boardData,
                                  createdAt: memory.createdAt, authorID: memory.authorID, authorName: memory.authorName,
-                                 modifiedAt: memory.modifiedAt, meta: memory.cloudMeta))
+                                 modifiedAt: memory.modifiedAt, meta: memory.cloudMeta,
+                                 game: memory.game, scores: memory.scoreData))
         case .player:
             guard let player = players().first(where: { $0.uuid == key.id }), player.isShared else { return nil }
             return .player(.init(id: key.id, name: player.name, photo: player.photo, createdAt: player.createdAt,
@@ -552,6 +553,8 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         memory.note = item.note
         if memory.photo != item.photo { memory.photo = item.photo }
         memory.boardData = item.board
+        memory.game = item.game
+        memory.scoreData = item.scores
         memory.createdAt = item.createdAt
         memory.authorID = item.authorID
         memory.authorName = item.authorName

@@ -1,6 +1,6 @@
 I built this app for my friend Yunus!
 
-Board Night gets a hex-tile island board game onto the table in seconds, and remembers every game night afterwards.
+Board Night gets a hex-tile island board game onto the table in seconds, keeps the score of your card games, and remembers every game night afterwards.
 
 BUILD AN ISLAND
 • A new island at a tap, for a 3–4 player base game (19 tiles) or a 5–6 player extension (30 tiles).
@@ -12,6 +12,12 @@ SET IT UP STEP BY STEP
 • The setup shows one piece at a time: each tile and where it goes, then the number tokens along their path, then the ports.
 • Close the app half way and it opens where you left off.
 • Two looks for the board: a 3D-printed set and a classic flat board. Pinch or double-tap to look closer.
+
+KEEP THE SCORE
+• A counter for card games: tap the cards each player turned up and the app adds up the round.
+• Totals and places stay on screen, round after round, until the game is over.
+• Close the app in the middle of a game and the counter opens on the same round.
+• A finished game goes to your memories with its winner and its scores.
 
 REMEMBER THE GAME
 • Save each game with its winner, who was at the table, a photo, a note and the island it was played on.
@@ -30,4 +36,4 @@ YOURS
 • No sign-up, no ads, no tracking. Without a party, everything you enter stays on your phone. A party is kept in iCloud and seen only by its members.
 • Light and dark appearance, in English and Turkish.
 
-Board Night is an independent companion app for hex-tile island board games. It is not affiliated with, sponsored by or endorsed by any board game publisher. It is not a game: you need your own board game to play.
+Board Night is an independent companion app for hex-tile island board games and card games. It is not affiliated with, sponsored by or endorsed by any game publisher. It is not a game: you need your own board game or cards to play.

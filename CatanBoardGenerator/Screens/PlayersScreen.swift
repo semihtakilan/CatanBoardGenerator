@@ -9,6 +9,8 @@ struct PlayersScreen: View {
     @Query(sort: \Player.createdAt) private var players: [Player]
     @Query private var memories: [GameMemory]
     @State private var showForm = false
+    /// Which game the standings count: all of them, or one.
+    @State private var counted = GameFilter.all
 
     var body: some View {
         Group {
@@ -68,7 +70,11 @@ struct PlayersScreen: View {
     }
 
     private var list: some View {
-        let records = Standings.records(of: players, in: party.visible(memories))
+        let all = party.visible(memories)
+        // The choice is only offered once more than one game has been played.
+        let mixed = all.contains { $0.game == nil } && all.contains { $0.game != nil }
+        let filter = mixed ? counted : .all
+        let records = Standings.records(of: players, in: all.filter(filter.counts))
         let ranked = Standings.ranked(records)
         let leaders = Standings.leaders(records)
         let photos = players.photos
@@ -88,6 +94,11 @@ struct PlayersScreen: View {
                 }
                 .padding(.bottom, 6)
 
+                if mixed {
+                    ChoicePills(options: GameFilter.allCases.map { (value: $0, title: $0.title) }, selection: $counted, compact: true)
+                        .padding(.bottom, 6)
+                }
+
                 ForEach(Array(ranked.enumerated()), id: \.element.name) { index, record in
                     if let player = players.first(where: { $0.name == record.name }) {
                         NavigationLink(value: player) {
@@ -100,6 +111,27 @@ struct PlayersScreen: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+        }
+    }
+}
+
+/// Which games the standings count.
+enum GameFilter: Hashable, CaseIterable {
+    case all, island, flip7
+
+    var title: String {
+        switch self {
+        case .all: return String(localized: "All games")
+        case .island: return String(localized: "Island")
+        case .flip7: return "Flip 7"
+        }
+    }
+
+    func counts(_ memory: GameMemory) -> Bool {
+        switch self {
+        case .all: return true
+        case .island: return memory.game == nil
+        case .flip7: return memory.game == Flip7.id
         }
     }
 }

@@ -2,7 +2,7 @@ import SwiftUI
 import BoardCore
 
 enum AppTab: Hashable {
-    case board, memories, players
+    case board, counter, memories, players
 }
 
 /// How the board is drawn. Each look has its own artwork: see `PieceArt`.

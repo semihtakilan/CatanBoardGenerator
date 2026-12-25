@@ -7,6 +7,7 @@ struct BoardNightApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var app = AppState()
     @StateObject private var updates = UpdateCheck()
+    @StateObject private var counter = CounterStore()
     @StateObject private var party: PartyStore
     private let container: ModelContainer
 
@@ -68,6 +69,7 @@ struct BoardNightApp: App {
             RootView()
                 .environmentObject(app)
                 .environmentObject(updates)
+                .environmentObject(counter)
                 .environmentObject(party)
                 .tint(Theme.accent)
         }
@@ -93,6 +95,13 @@ struct RootView: View {
             }
             .tabItem { Label("Board", systemImage: "hexagon.fill") }
             .tag(AppTab.board)
+
+            // The score of tonight's card game. It ends as a memory, like a night on the island.
+            NavigationStack {
+                CounterScreen()
+            }
+            .tabItem { Label("Counter", systemImage: "square.stack.fill") }
+            .tag(AppTab.counter)
 
             NavigationStack(path: $app.memoriesPath) {
                 MemoriesScreen()
