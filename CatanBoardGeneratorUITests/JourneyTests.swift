@@ -19,8 +19,9 @@ final class JourneyTests: XCTestCase {
 
     /// Starts the app in a language. `storeVersion` is the version the App Store is said
     /// to have ("off": none), so no test waits on the network.
-    private func launch(language: String = "tr", storeVersion: String = "off", fresh: Bool = false) {
+    private func launch(language: String = "tr", storeVersion: String = "off", fresh: Bool = false, updatePause: Int? = nil) {
         app = XCUIApplication()
+        if let updatePause { app.launchEnvironment["UPDATE_PAUSE"] = "\(updatePause)" }
         if fresh { app.launchEnvironment["FRESH_START"] = "1" }
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "tr" ? "tr_TR" : "en_US"]
         app.launchEnvironment["UPDATE_CHECK"] = storeVersion
@@ -755,7 +756,8 @@ final class JourneyTests: XCTestCase {
     }
 
     /// When the App Store has a later version, the app offers it as it opens, in the
-    /// phone's language; "Later" leaves the app as it was.
+    /// phone's language; "Later" leaves the app as it was. An app left in the background
+    /// offers it again when it comes back after a while, not each time it comes back.
     func test6UpdateOffer() {
         app.terminate()
         launch(storeVersion: "9.0")
@@ -767,6 +769,27 @@ final class JourneyTests: XCTestCase {
         offer.buttons["Sonra"].tap()
         expectGone(offer)
         expect(text("Bu akşamın adası"))
+
+        // Back from the home screen soon after: the store was just asked, nothing is offered.
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1.5)
+        app.activate()
+        expect(text("Bu akşamın adası"))
+        XCTAssertFalse(offer.waitForExistence(timeout: 3), "asked again too soon")
+
+        // Back after the wait is over (here: three seconds): the offer is made again.
+        app.terminate()
+        launch(storeVersion: "9.0", updatePause: 3)
+        expect(offer)
+        offer.buttons["Sonra"].tap()
+        expectGone(offer)
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 4)
+        app.activate()
+        expect(offer)
+        expect(offer.staticTexts["9.0 sürümü App Store'da."])
+        offer.buttons["Sonra"].tap()
+        expectGone(offer)
 
         app.terminate()
         launch(language: "en", storeVersion: "9.0")

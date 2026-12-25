@@ -66,7 +66,7 @@ Bunlar uygulamanın bugünkü davranışına göre doğru cevaplardır.
 
 **App Privacy (gizlilik etiketleri).** "Do you or your third-party partners collect
 data from this app?" → **No**. Etiket "Data Not Collected" olur. Uygulama hiçbir veriyi
-dışarı göndermez; hesap, analiz ve reklam yoktur. Tek ağ isteği açılışta Apple'ın kendi
+dışarı göndermez; hesap, analiz ve reklam yoktur. Parti dışındaki tek ağ isteği, açılışta ve arka plandan dönüşte Apple'ın kendi
 servisine yapılan sürüm sorgusudur.
 
 **Age Rating.** Bütün içerik sorularına "None" / "No". Kullanıcıların birbirine içerik

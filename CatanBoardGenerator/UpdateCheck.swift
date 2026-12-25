@@ -8,15 +8,27 @@ struct StoreRelease: Equatable {
     let page: URL
 }
 
-/// Asks the App Store, once at launch, whether it has a later version of the app than
-/// this one. If it does, the app offers the update; "Later" leaves it until the next
-/// launch. Nothing is shown when the phone is offline, when the store cannot be reached,
-/// or while the app is not on the store yet.
+/// Asks the App Store whether it has a later version of the app than this one: as the
+/// app opens, and again when it comes back to the front after a while. A phone keeps an
+/// app in the background for days, so asking at launch alone would leave most people
+/// without the news. If there is a later version, the app offers the update; "Later"
+/// leaves it until the next time the store is asked. Nothing is shown when the phone is
+/// offline, when the store cannot be reached, or while the app is not on the store yet.
 @MainActor
 final class UpdateCheck: ObservableObject {
     /// The later version to offer, if there is one.
     @Published var offer: StoreRelease?
-    private var asked = false
+    /// When the store was last asked, while the app has been running.
+    private var lastAsked: Date?
+    /// How long the app waits before asking again when it comes back to the front:
+    /// often enough to hear of a release the same day, without nagging after "Later".
+    private let pause: TimeInterval = {
+        #if DEBUG
+        // A test that brings the app back to the front says how long to wait, in seconds.
+        if let seconds = ProcessInfo.processInfo.environment["UPDATE_PAUSE"].flatMap(TimeInterval.init) { return seconds }
+        #endif
+        return 12 * 60 * 60
+    }()
 
     /// Whether the offer is on screen. Closing it drops the offer.
     var offering: Bool {
@@ -25,8 +37,11 @@ final class UpdateCheck: ObservableObject {
     }
 
     func run() async {
-        guard !asked else { return }
-        asked = true
+        let now = Date()
+        if let lastAsked, now.timeIntervalSince(lastAsked) < pause { return }
+        lastAsked = now
+        // An offer still on screen stays as it is.
+        guard offer == nil else { return }
         let installed = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         #if DEBUG
         // Tests say what the store has, so they need no network: "off" for nothing, or a
