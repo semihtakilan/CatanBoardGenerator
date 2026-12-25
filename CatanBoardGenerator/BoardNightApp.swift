@@ -83,6 +83,8 @@ struct RootView: View {
     @EnvironmentObject private var party: PartyStore
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    /// The app went to the background and has not been looked at since.
+    @State private var wasAway = false
     #if DEBUG
     @Environment(\.modelContext) private var modelContext
     #endif
@@ -121,8 +123,19 @@ struct RootView: View {
             .tabItem { Label("Players", systemImage: "person.2.fill") }
             .tag(AppTab.players)
         }
-        // Once at launch: if the App Store has a newer version, offer it.
+        // As the app opens, and when it comes back to the front after a while: if the
+        // App Store has a newer version, offer it.
         .task { await updates.run() }
+        .onChange(of: scenePhase) { _, phase in
+            // Only a return from the background counts: the camera, the photo picker and
+            // the system's own sheets also make the app active again.
+            if phase == .background {
+                wasAway = true
+            } else if phase == .active && wasAway {
+                wasAway = false
+                Task { await updates.run() }
+            }
+        }
         .alert("A new version is available", isPresented: $updates.offering, presenting: updates.offer) { release in
             Button("Update") { openURL(release.page) }
             Button("Later", role: .cancel) {}

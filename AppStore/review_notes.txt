@@ -32,11 +32,11 @@ PERMISSIONS
 
 DATA AND NETWORK
 - The app collects no data. Without a party everything stays on the device. A party's players, memories and comments are in the founder's private iCloud database, shared with the invited members through CloudKit; the developer cannot read them. No analytics, no advertising.
-- Apart from iCloud for parties, the only network request is at launch, to Apple's lookup service (itunes.apple.com/lookup), to see whether a newer version is on the App Store; if so, an alert offers "Update" or "Later".
+- Apart from iCloud for parties, the only network request goes to Apple's lookup (itunes.apple.com/lookup), at launch and on return to the app, to see whether a newer version is out; if so, an alert offers "Update" or "Later".
 
 CONTENT
 - The app is not affiliated with or endorsed by any game publisher. The counter's score sheet carries the name of the card game whose scoring it follows ("Flip 7"), only to say which game it counts; no logo, artwork or card design of a publisher is used.
 - All artwork is the developer's own: the 3D pieces are rendered from the developer's models, the resource pictures come from the developer's cards, the flat tiles were drawn for this app.
 
 REGIONS
-The same in every region. English and Turkish, following the device language.
+The same in every region. English and Turkish, by device language.
