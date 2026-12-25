@@ -134,46 +134,6 @@
         }
       }
     },
-    "%lld hands to go" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld hand to go"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld hands to go"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld oyuncunun kartları eksik"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld oyuncunun kartları eksik"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld members · %@" : {
       "localizations" : {
         "en" : {
@@ -624,6 +584,16 @@
         }
       }
     },
+    "A map generator: a fair island, laid out piece by piece." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita oluşturucu: adil bir ada, parça parça dizilir."
+          }
+        }
+      }
+    },
     "A new version is available" : {
       "localizations" : {
         "tr" : {
@@ -650,6 +620,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotoğrafı ve hikâyeyi sonra anıya ekleyebilirsin."
+          }
+        }
+      }
+    },
+    "A score counter: tap the cards each player turned up and the round adds itself up." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puan sayacı: her oyuncunun açtığı kartlara dokun, tur kendiliğinden toplansın."
           }
         }
       }
@@ -764,6 +744,16 @@
         }
       }
     },
+    "Another game" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka oyun"
+          }
+        }
+      }
+    },
     "At the table" : {
       "localizations" : {
         "tr" : {
@@ -800,6 +790,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tahtaya dön"
+          }
+        }
+      }
+    },
+    "Back to the games" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyunlara dön"
           }
         }
       }
@@ -874,12 +874,12 @@
         }
       }
     },
-    "Board" : {
+    "Board Night is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahta"
+            "value" : "Board Night resmî olmayan bir yardımcı uygulamadır; oyunların yapımcıları tarafından hazırlanmadı ve onaylanmadı. Oyun adları sahiplerine aittir."
           }
         }
       }
@@ -1140,16 +1140,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partiden ayrılınamadı"
-          }
-        }
-      }
-    },
-    "Counter" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sayaç"
           }
         }
       }
@@ -1684,16 +1674,6 @@
         }
       }
     },
-    "Island" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ada"
-          }
-        }
-      }
-    },
     "Island map." : {
       "localizations" : {
         "tr" : {
@@ -2144,6 +2124,16 @@
         }
       }
     },
+    "No cards were entered. Everyone gets 0 points for round %lld." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiç kart girilmedi. %lld. turda herkes 0 puan alır."
+          }
+        }
+      }
+    },
     "No comments yet. Write the first one." : {
       "localizations" : {
         "tr" : {
@@ -2220,6 +2210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kural yok, tamamen şans. Kaos sevenlere."
+          }
+        }
+      }
+    },
+    "Nobody scored this round?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tur kimse puan almadı mı?"
           }
         }
       }
@@ -2484,12 +2484,32 @@
         }
       }
     },
+    "Players without cards get 0 points." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kart girilmeyenler 0 puan alır."
+          }
+        }
+      }
+    },
     "Playing: %@" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oynayan: %@"
+          }
+        }
+      }
+    },
+    "points" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "puan"
           }
         }
       }
@@ -2674,6 +2694,16 @@
         }
       }
     },
+    "Round %lld in progress" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. tur sürüyor"
+          }
+        }
+      }
+    },
     "Round by round" : {
       "localizations" : {
         "tr" : {
@@ -2750,6 +2780,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anılara kaydet"
+          }
+        }
+      }
+    },
+    "Score counter" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puan sayacı"
           }
         }
       }
@@ -3074,6 +3114,24 @@
         }
       }
     },
+    "tab.games" : {
+      "comment" : "The first tab and its title: the list of games. English: Games.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Games"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyunlar"
+          }
+        }
+      }
+    },
     "Take a photo" : {
       "localizations" : {
         "tr" : {
@@ -3150,6 +3208,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçilen oyuncu fotoğrafı"
+          }
+        }
+      }
+    },
+    "The game's name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyunun adı"
           }
         }
       }
@@ -3290,6 +3358,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bildirim, göndermen için geliştiriciye yazılmış bir e-posta olarak açılır. İçinde metin, kimin yazdığı ve tarihi yer alır. Fotoğraflar eklenmez."
+          }
+        }
+      }
+    },
+    "The story of this game… the best move, the unluckiest moment?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu oyunun hikâyesi… en iyi hamle, en şanssız an?"
           }
         }
       }
@@ -3454,6 +3532,16 @@
         }
       }
     },
+    "Up to %lld points" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld puana kadar"
+          }
+        }
+      }
+    },
     "Up to date" : {
       "localizations" : {
         "tr" : {
@@ -3504,6 +3592,16 @@
         }
       }
     },
+    "What are you playing tonight?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu akşam ne oynuyorsunuz?"
+          }
+        }
+      }
+    },
     "What you wrote will not be saved to this memory." : {
       "localizations" : {
         "tr" : {
@@ -3530,6 +3628,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oyun bitince kazananı ve fotoğrafı Anılar'a ekle."
+          }
+        }
+      }
+    },
+    "Which game?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi oyun?"
           }
         }
       }
@@ -3670,6 +3778,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yorum yaz…"
+          }
+        }
+      }
+    },
+    "Write the game's name to save." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetmek için oyunun adını yaz."
           }
         }
       }

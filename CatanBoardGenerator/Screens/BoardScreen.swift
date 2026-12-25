@@ -55,13 +55,11 @@ struct BoardScreen: View {
         .toolbar(isPast || phase != .overview ? .hidden : .visible, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                // Tonight's island at rest is the first screen, with nowhere to go back to.
-                if isPast || phase != .overview {
-                    Button(action: back) {
-                        Image(systemName: "chevron.left").fontWeight(.semibold)
-                    }
-                    .accessibilityLabel(backLabel)
+                // Out of the setup first, then back to where the island was opened from.
+                Button(action: back) {
+                    Image(systemName: "chevron.left").fontWeight(.semibold)
                 }
+                .accessibilityLabel(backLabel)
             }
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
@@ -93,7 +91,7 @@ struct BoardScreen: View {
             }
         }
         .sheet(isPresented: $showForm) {
-            MemoryFormView(offeredBoard: config) {
+            MemoryFormView(offeredBoard: config, game: .catan) {
                 phase = .overview
                 app.showMemories()
             }
@@ -206,7 +204,7 @@ struct BoardScreen: View {
         switch phase {
         case .setup: return String(localized: "Leave the setup")
         case .done: return String(localized: "Back to the board")
-        case .overview: return String(localized: "Back to the memory")
+        case .overview: return isPast ? String(localized: "Back to the memory") : String(localized: "Back to the games")
         }
     }
 

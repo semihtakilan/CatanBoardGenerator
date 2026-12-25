@@ -123,7 +123,7 @@ enum PartySelfTest {
         let memory = GameMemory(date: Date(), winner: "South", players: names, title: "Self-test night", note: "Written by the self-test.",
                                 photo: photo(), board: island)
         let scores = Scoreboard(players: names, rounds: [[12, 30, 0], [41, 25, 17]])
-        memory.game = Flip7.id
+        memory.kind = .flip7
         memory.scores = scores
         context.insert(memory)
         try? context.save()

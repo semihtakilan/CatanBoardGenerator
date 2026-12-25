@@ -149,11 +149,16 @@ public enum Flip7 {
             current[index] = hand
         }
 
-        /// Every player's hand is in: the round can be closed.
+        /// Every player's hand is in.
         public var roundIsComplete: Bool { !current.contains(where: { $0 == nil }) }
 
+        /// No hand is in yet. Such a round can still be closed: everybody may have bust.
+        public var roundIsEmpty: Bool { !current.contains(where: { $0 != nil }) }
+
+        /// Closes the round. Nobody has to enter a hand that scored nothing: a player left
+        /// without one gets no points for the round.
         public mutating func closeRound() {
-            guard roundIsComplete, !isOver else { return }
+            guard !isOver else { return }
             rounds.append(current.map { $0 ?? Hand() })
             current = Array(repeating: nil, count: players.count)
         }

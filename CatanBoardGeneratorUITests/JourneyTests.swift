@@ -32,6 +32,14 @@ final class JourneyTests: XCTestCase {
 
     // MARK: Helpers
 
+    /// The app opens on the list of games; tonight's island is one card away.
+    private func openIsland(_ title: String = "Bu akşamın adası") {
+        let card = app.buttons["game.island"]
+        expect(card)
+        card.tap()
+        expect(text(title))
+    }
+
     private func snap(_ name: String) {
         // Let any animation finish, so the picture shows the screen at rest.
         Thread.sleep(forTimeInterval: 0.7)
@@ -146,8 +154,22 @@ final class JourneyTests: XCTestCase {
     // MARK: The journey
 
     func test1GameNight() {
-        // The app opens on tonight's island, built from the default settings, with the tabs
-        // below it. There is no settings screen to go back to.
+        // A new phone opens on the list of games: one card for each game's tool.
+        expect(app.navigationBars["Oyunlar"])
+        expect(app.buttons["game.flip7"])
+        let islandCard = app.buttons["game.island"]
+        expect(islandCard)
+        XCTAssertTrue(islandCard.label.contains("Catan"), islandCard.label)
+        XCTAssertTrue(islandCard.label.contains("Temel · Dengeli"), islandCard.label)
+        snap("oyunlar")
+
+        // The island's card opens tonight's island, built from the default settings, with
+        // the tabs below it. Back leads to the list, and the card opens the island again.
+        islandCard.tap()
+        expect(text("Bu akşamın adası"))
+        app.buttons["Oyunlara dön"].tap()
+        expect(islandCard)
+        islandCard.tap()
         expect(text("Bu akşamın adası"))
         expect(text("Temel · Dengeli"))
         expect(app.tabBars.buttons["Anılar"])
@@ -254,10 +276,12 @@ final class JourneyTests: XCTestCase {
         app.buttons["Devam et"].tap()
         expect(text("ADIM 9 / 21"), "setup resumes where it was left")
 
-        // Closing the app half way keeps the place: it opens on the same island, ready to go on.
+        // Closing the app half way keeps the place: the app opens on the list of games, and
+        // the card opens the same island, ready to go on.
         app.terminate()
         app.launch()
-        expect(text("Bu akşamın adası"))
+        expect(app.navigationBars["Oyunlar"])
+        openIsland()
         expect(text("Temel · Dengeli"))
         expect(app.buttons["Devam et"])
         snap("acilis-yarim-kurulum")
@@ -509,6 +533,7 @@ final class JourneyTests: XCTestCase {
 
     /// Both looks draw an island of each size.
     func test3BothLooks() {
+        openIsland()
         for pack in ["Temel oyun", "5–6 genişleme"] {
             expect(text("Bu akşamın adası"))
             buildIsland(pack)
@@ -643,7 +668,7 @@ final class JourneyTests: XCTestCase {
         try XCTSkipUnless(systemIsDark, "The simulator did not switch to dark. Set it dark, restart it and run again: xcrun simctl ui <device> appearance dark")
 
         launch()
-        expect(text("Bu akşamın adası"))
+        openIsland()
         Thread.sleep(forTimeInterval: 1)
         XCTAssertLessThan(backgroundBrightness(), 0.25, "the system is dark and the app is not: it should follow the system")
         app.buttons["3D set"].tap()
@@ -696,7 +721,8 @@ final class JourneyTests: XCTestCase {
         app.terminate()
         launch(language: "en")
 
-        expect(text("Tonight's island"))
+        expect(app.navigationBars["Games"])
+        openIsland("Tonight's island")
         expect(text("5–6 players · Balanced"))
         expect(app.buttons["Shuffle"])
         expect(app.buttons["Classic"])
@@ -768,13 +794,13 @@ final class JourneyTests: XCTestCase {
         snap("guncelleme-teklifi")
         offer.buttons["Sonra"].tap()
         expectGone(offer)
-        expect(text("Bu akşamın adası"))
+        expect(app.navigationBars["Oyunlar"])
 
         // Back from the home screen soon after: the store was just asked, nothing is offered.
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 1.5)
         app.activate()
-        expect(text("Bu akşamın adası"))
+        expect(app.navigationBars["Oyunlar"])
         XCTAssertFalse(offer.waitForExistence(timeout: 3), "asked again too soon")
 
         // Back after the wait is over (here: three seconds): the offer is made again.
@@ -804,7 +830,71 @@ final class JourneyTests: XCTestCase {
         // The version this build already has, or an older one, is not offered.
         app.terminate()
         launch(storeVersion: "1.0")
-        expect(text("Bu akşamın adası"))
+        expect(app.navigationBars["Oyunlar"])
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "nothing to offer")
+    }
+
+    /// A memory says which game it is about: Catan, Flip 7, or any game named on the spot.
+    func test7WhichGame() {
+        func labelled(_ label: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        tab("Anılar").tap()
+        app.buttons["Yeni anı ekle"].tap()
+        expect(text("Yeni anı"))
+        expect(app.buttons["pick.catan"])
+        expect(app.buttons["pick.flip7"])
+
+        // A night of Catan can carry its island; another game cannot.
+        app.buttons["pick.catan"].tap()
+        XCTAssertTrue(app.buttons["pick.catan"].isSelected)
+        app.swipeUp()
+        expect(text("O akşamın tahtasını ekle"))
+        app.swipeDown()
+
+        // A game the app has no tool for is named here, and needs its name.
+        app.buttons["pick.new"].tap()
+        let name = app.textFields["Oyunun adı"]
+        expect(name)
+        let newPlayer = app.textFields["Yeni oyuncunun adı"]
+        if newPlayer.exists {
+            newPlayer.tap()
+            newPlayer.typeText("Kuzey\n")
+        }
+        let winner = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kazanan: '")).firstMatch
+        expect(winner)
+        winner.tap()
+        XCTAssertFalse(app.buttons["Kaydet"].isEnabled)
+        app.swipeUp()
+        expect(text("Kaydetmek için oyunun adını yaz."))
+        XCTAssertFalse(text("O akşamın tahtasını ekle").exists)
+        app.swipeDown()
+        name.tap()
+        name.typeText("Tabu")
+        snap("oyun-secimi")
+        XCTAssertTrue(app.buttons["Kaydet"].isEnabled)
+        app.buttons["Kaydet"].tap()
+
+        // The newest card carries the game's stamp.
+        expect(app.navigationBars["Anılar"])
+        expect(labelled("Tabu"))
+        snap("anilar-damga")
+
+        // The game is now one of those offered, and the next memory starts with it.
+        app.buttons["Yeni anı ekle"].tap()
+        let again = app.buttons.matching(NSPredicate(format: "identifier == 'pick.other' AND label == 'Tabu'")).firstMatch
+        expect(again)
+        XCTAssertTrue(again.isSelected)
+        app.buttons["Vazgeç"].tap()
+        expectGone(text("Yeni anı"))
+
+        // The standings can count one game alone.
+        tab("Oyuncular").tap()
+        expect(app.buttons["pick.all"])
+        let only = app.buttons.matching(NSPredicate(format: "identifier == 'pick.other' AND label == 'Tabu'")).firstMatch
+        expect(only)
+        only.tap()
+        XCTAssertTrue(only.isSelected)
+        snap("oyuncular-tek-oyun")
     }
 }

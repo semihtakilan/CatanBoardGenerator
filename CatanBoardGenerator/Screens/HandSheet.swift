@@ -95,6 +95,7 @@ struct HandSheet: View {
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44)
+                    .accessibilityIdentifier("hand.close")
             }
         }
         .padding(.horizontal, 20)
@@ -199,7 +200,29 @@ struct HandSheet: View {
     }
 }
 
-/// A card to tap: paper when it lies in the deck, the set's brick red when it is in the hand.
+/// A card's face: paper when it lies in the deck, the set's brick red when it is in the hand.
+struct CardFace: View {
+    let title: String
+    let on: Bool
+    var small = false
+
+    var body: some View {
+        Text(verbatim: title)
+            .font(.display(small ? 17 : 24))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(on ? Theme.onAccent : Theme.strong)
+            .frame(maxWidth: .infinity)
+            .frame(height: small ? 52 : 64)
+            .background(on ? Theme.accent : Theme.card, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(on ? Theme.accentDeep : Theme.edge, lineWidth: 1.5))
+            .background(on ? Theme.accentDeep : Theme.edge, in: RoundedRectangle(cornerRadius: 13, style: .continuous).offset(y: 3))
+            .padding(.bottom, 3)
+    }
+}
+
+/// A card to tap.
 private struct CardButton: View {
     let title: String
     let on: Bool
@@ -209,18 +232,7 @@ private struct CardButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(verbatim: title)
-                .font(.display(small ? 17 : 24))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundStyle(on ? Theme.onAccent : Theme.strong)
-                .frame(maxWidth: .infinity)
-                .frame(height: small ? 52 : 64)
-                .background(on ? Theme.accent : Theme.card, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(on ? Theme.accentDeep : Theme.edge, lineWidth: 1.5))
-                .background(on ? Theme.accentDeep : Theme.edge, in: RoundedRectangle(cornerRadius: 13, style: .continuous).offset(y: 3))
-                .padding(.bottom, 3)
+            CardFace(title: title, on: on, small: small)
                 .opacity(dimmed && !on ? 0.4 : (dimmed ? 0.6 : 1))
                 .contentShape(Rectangle())
         }

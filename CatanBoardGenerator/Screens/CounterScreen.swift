@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import BoardCore
 
-/// "Counter": keeps the score of a card game. Pick who plays, enter each round's cards,
-/// and the finished game becomes a memory.
+/// The counter: keeps the score of a card game. Pick who plays, enter each round's cards,
+/// and the finished game becomes a memory. It is opened from the games tab.
 struct CounterScreen: View {
     @EnvironmentObject private var counter: CounterStore
 
@@ -20,7 +20,7 @@ struct CounterScreen: View {
             }
         }
         .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle("Counter")
+        .navigationTitle(Text(verbatim: "Flip 7"))
     }
 }
 
@@ -50,7 +50,7 @@ private struct CounterSetup: View {
                         .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: "Flip 7")
+                        Text("Score counter")
                             .font(.display(22))
                         Text("Tap the cards each player turned up. The counter adds them up, round after round, until someone reaches \(Flip7.target).")
                             .font(.system(size: 14))
@@ -109,13 +109,13 @@ private struct CounterRound: View {
     @Query(sort: \Player.createdAt) private var players: [Player]
     @State private var entering: Seat?
     @State private var askEnd = false
+    @State private var askEmpty = false
 
     var body: some View {
         let photos = players.photos
         let totals = game.totals
         let places = Dictionary(game.scoreboard.places.map { ($0.name, $0.rank) }, uniquingKeysWith: { first, _ in first })
         let played = totals.contains { $0 != 0 }
-        let waiting = game.current.filter { $0 == nil }.count
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
@@ -155,12 +155,18 @@ private struct CounterRound: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 6) {
                 Button("End round") {
-                    withAnimation(.snappy(duration: 0.25)) { counter.closeRound() }
+                    // With no hand at all the round may be one where everybody bust, or a
+                    // slip of the thumb: that one is asked about first.
+                    if game.roundIsEmpty {
+                        askEmpty = true
+                    } else {
+                        withAnimation(.snappy(duration: 0.25)) { counter.closeRound() }
+                    }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(!game.roundIsComplete)
+                // Nobody has to enter a hand that scored nothing.
                 if !game.roundIsComplete {
-                    Text(waiting == game.players.count ? String(localized: "Tap a player to enter their cards.") : String(localized: "\(waiting) hands to go"))
+                    Text(game.roundIsEmpty ? String(localized: "Tap a player to enter their cards.") : String(localized: "Players without cards get 0 points."))
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                 }
@@ -194,6 +200,14 @@ private struct CounterRound: View {
         }
         .sheet(item: $entering) { seat in
             HandSheet(seat: seat.id, hand: game.current[seat.id])
+        }
+        .alert("Nobody scored this round?", isPresented: $askEmpty) {
+            Button("End round") {
+                withAnimation(.snappy(duration: 0.25)) { counter.closeRound() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("No cards were entered. Everyone gets 0 points for round \(game.roundNumber).")
         }
         .alert("End the game?", isPresented: $askEnd) {
             Button("End the game", role: .destructive) { counter.clear() }
@@ -385,7 +399,7 @@ private struct CounterResult: View {
     private func save() {
         guard let winner = game.winner else { return }
         let memory = GameMemory(date: Calendar.current.startOfDay(for: Date()), winner: winner, players: game.players)
-        memory.game = Flip7.id
+        memory.kind = .flip7
         memory.scores = game.scoreboard
         context.insert(memory)
         try? context.save()

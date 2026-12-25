@@ -2,7 +2,15 @@ import SwiftUI
 import BoardCore
 
 enum AppTab: Hashable {
-    case board, counter, memories, players
+    case games, memories, players
+}
+
+/// What the games tab holds: a tool made for one game. Picking one opens it.
+enum GameTool: Hashable {
+    /// The island: a map for the hex-tile island game, and its setup.
+    case island
+    /// The score counter for Flip 7.
+    case flip7
 }
 
 /// How the board is drawn. Each look has its own artwork: see `PieceArt`.
@@ -24,8 +32,11 @@ enum Route: Hashable {
 /// nothing: the board opens on the same island, setup progress included.
 /// Earlier islands are not kept: a shuffle replaces the island for good.
 final class AppState: ObservableObject {
-    @Published var tab: AppTab = .board
+    @Published var tab: AppTab = .games
     @Published var memoriesPath = NavigationPath()
+    /// The tool open on the games tab: none on its list, one inside a tool. It is not
+    /// kept: the app always opens on the list of games.
+    @Published var tools: [GameTool] = []
 
     @Published var pack: Pack { didSet { save() } }
     @Published var look: Look { didSet { save() } }

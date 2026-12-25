@@ -72,8 +72,10 @@ struct PlayersScreen: View {
     private var list: some View {
         let all = party.visible(memories)
         // The choice is only offered once more than one game has been played.
-        let mixed = all.contains { $0.game == nil } && all.contains { $0.game != nil }
-        let filter = mixed ? counted : .all
+        let kinds = GameKind.inOrder(Set(all.map(\.kind)))
+        let mixed = kinds.count > 1
+        // A game whose last memory was deleted is no longer there to count.
+        let filter = mixed && GameFilter.choices(kinds).contains(counted) ? counted : .all
         let records = Standings.records(of: players, in: all.filter(filter.counts))
         let ranked = Standings.ranked(records)
         let leaders = Standings.leaders(records)
@@ -95,7 +97,8 @@ struct PlayersScreen: View {
                 .padding(.bottom, 6)
 
                 if mixed {
-                    ChoicePills(options: GameFilter.allCases.map { (value: $0, title: $0.title) }, selection: $counted, compact: true)
+                    GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, symbol: $0.symbol, slug: $0.slug) },
+                              selection: Binding(get: { filter }, set: { counted = $0 }))
                         .padding(.bottom, 6)
                 }
 
@@ -116,22 +119,37 @@ struct PlayersScreen: View {
 }
 
 /// Which games the standings count.
-enum GameFilter: Hashable, CaseIterable {
-    case all, island, flip7
+enum GameFilter: Hashable {
+    case all
+    case only(GameKind)
+
+    static func choices(_ kinds: [GameKind]) -> [GameFilter] { [.all] + kinds.map(GameFilter.only) }
 
     var title: String {
         switch self {
         case .all: return String(localized: "All games")
-        case .island: return String(localized: "Island")
-        case .flip7: return "Flip 7"
+        case .only(let kind): return kind.name
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .all: return "square.grid.2x2.fill"
+        case .only(let kind): return kind.symbol
+        }
+    }
+
+    var slug: String {
+        switch self {
+        case .all: return "all"
+        case .only(let kind): return kind.slug
         }
     }
 
     func counts(_ memory: GameMemory) -> Bool {
         switch self {
         case .all: return true
-        case .island: return memory.game == nil
-        case .flip7: return memory.game == Flip7.id
+        case .only(let kind): return memory.kind == kind
         }
     }
 }

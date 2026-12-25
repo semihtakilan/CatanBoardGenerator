@@ -1,5 +1,7 @@
-Sayaç: kart oyununun puanını tutan yeni bir sekme.
-• Her oyuncunun açtığı kartlara dokun; turun puanı kendiliğinden toplanır.
-• Toplamlar ve sıralama oyun bitene kadar ekranda durur.
-• Biten oyun kazananı ve puanlarıyla bir anı olur.
+Yeni Oyunlar sekmesi: her oyunun kendi aracı, birer kart. Oyunu seç, içine gir.
+• Ada kurulumu: bildiğin harita ve adım adım dizme, artık kendi kartında.
+• Kart oyunları için puan sayacı: her oyuncunun açtığı kartlara dokun; turun puanı kendiliğinden toplanır.
+• Toplamlar ve sıralama oyun bitene kadar ekranda durur; biten oyun puanlarıyla bir anı olur.
+• Anılar oyunun damgasını taşır; yeni anı eklerken hangi oyun olduğu seçilir.
 • Sıralamaya oyun oyun bakılabilir.
+• Uygulama yeni sürümü yalnızca açılışta değil, geri döndüğünde de haber verir.

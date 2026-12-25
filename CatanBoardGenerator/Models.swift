@@ -124,9 +124,9 @@ final class GameMemory {
     /// The party server's own bookkeeping for this record.
     var cloudMeta: Data?
 
-    // What a counted game adds. Optional too: nil is a night on the island.
+    // What other games add. Optional too: nil is a night of Catan.
 
-    /// Which game it was, when it was not the island: `Flip7.id`.
+    /// Which game it was, as `GameKind` keeps it. Read and set it through `kind`.
     var game: String?
     /// The game's `Scoreboard`, encoded.
     var scoreData: Data?
@@ -162,14 +162,6 @@ final class GameMemory {
     var scores: Scoreboard? {
         get { scoreData.flatMap { try? JSONDecoder().decode(Scoreboard.self, from: $0) } }
         set { scoreData = newValue.flatMap { try? JSONEncoder().encode($0) } }
-    }
-
-    /// The game's name, for a memory that is not a night on the island.
-    var gameName: String? {
-        switch game {
-        case Flip7.id: return "Flip 7"
-        default: return nil
-        }
     }
 
     /// The title, or "Deniz won" when none was given.

@@ -62,8 +62,16 @@ final class StoreScreenshots: XCTestCase {
         expect(app.navigationBars[t("Memories", "Anılar")])
     }
 
+    /// To tonight's island, from wherever the app is: it is a card on the games tab.
+    private func openIsland() {
+        tab(t("Games", "Oyunlar")).tap()
+        let card = app.buttons["game.island"]
+        if card.waitForExistence(timeout: 2) { card.tap() }
+        expect(app.staticTexts[t("Tonight's island", "Bu akşamın adası")])
+    }
+
     private func shuffle() {
-        tab(t("Board", "Tahta")).tap()
+        openIsland()
         app.buttons[t("Shuffle", "Karıştır")].tap()
         Thread.sleep(forTimeInterval: 0.6)
     }
@@ -77,7 +85,7 @@ final class StoreScreenshots: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", turkish ? "tr_TR" : "en_US"]
         app.launchEnvironment["UPDATE_CHECK"] = "off"
         app.launch()
-        expect(app.staticTexts[t("Tonight's island", "Bu akşamın adası")])
+        openIsland()
 
         // A group of four.
         tab(t("Players", "Oyuncular")).tap()
@@ -86,7 +94,7 @@ final class StoreScreenshots: XCTestCase {
         }
 
         // Five game nights, each on its own island.
-        tab(t("Board", "Tahta")).tap()
+        openIsland()
         app.buttons[t("Classic", "Klasik")].tap()
         let nights: [(winner: String, title: String)] = [
             ("Selin", ""),
@@ -131,7 +139,7 @@ final class StoreScreenshots: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
 
         // The larger island, with the printed set.
-        tab(t("Board", "Tahta")).tap()
+        openIsland()
         app.buttons[t("Island settings", "Ada ayarları")].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t("5–6 extension", "5–6 genişleme"))).firstMatch.tap()
         app.buttons[t("Build with these settings", "Bu ayarlarla yeni ada kur")].tap()
