@@ -51,6 +51,9 @@ enum PartyItem {
         var authorName: String?
         var modifiedAt: Date?
         var meta: Data?
+        /// A counted game: which one, and its scoreboard.
+        var game: String?
+        var scores: Data?
     }
 
     struct Player {

@@ -78,14 +78,25 @@ final class Player {
                 memory.players = players.map { $0 == old ? newName : $0 }
                 touched = true
             }
+            if var scores = memory.scores, scores.players.contains(old) {
+                scores.rename(old, to: newName)
+                memory.scores = scores
+                touched = true
+            }
             if touched { changed.append(memory) }
         }
         name = newName
+        // A game being counted has them at its table too.
+        NotificationCenter.default.post(name: Player.renamed, object: nil, userInfo: ["old": old, "new": newName])
         return changed
     }
+
+    /// Posted after a rename, with the "old" and the "new" name.
+    static let renamed = Notification.Name("player.renamed")
 }
 
-/// One game night: who played, who won, a photo, the story and the island it was played on.
+/// One game night: who played, who won, a photo, the story, and the island it was played
+/// on or the scores it was counted with.
 @Model
 final class GameMemory {
     /// The day of the game (start of day).
@@ -113,6 +124,13 @@ final class GameMemory {
     /// The party server's own bookkeeping for this record.
     var cloudMeta: Data?
 
+    // What a counted game adds. Optional too: nil is a night on the island.
+
+    /// Which game it was, when it was not the island: `Flip7.id`.
+    var game: String?
+    /// The game's `Scoreboard`, encoded.
+    var scoreData: Data?
+
     init(date: Date, winner: String, players: [String]? = nil, title: String = "", note: String = "", photo: Data? = nil, board: IslandConfig? = nil) {
         self.date = date
         self.winner = winner
@@ -138,6 +156,20 @@ final class GameMemory {
     var board: IslandConfig? {
         get { boardData.flatMap { try? JSONDecoder().decode(IslandConfig.self, from: $0) } }
         set { boardData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    /// The points of a game that was counted in the app.
+    var scores: Scoreboard? {
+        get { scoreData.flatMap { try? JSONDecoder().decode(Scoreboard.self, from: $0) } }
+        set { scoreData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    /// The game's name, for a memory that is not a night on the island.
+    var gameName: String? {
+        switch game {
+        case Flip7.id: return "Flip 7"
+        default: return nil
+        }
     }
 
     /// The title, or "Deniz won" when none was given.

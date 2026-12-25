@@ -39,10 +39,6 @@ struct MemoryFormView: View {
     @State private var photoFailed = false
     @State private var showCamera = false
     @State private var askDiscard = false
-    @State private var adding = false
-    @State private var newName = ""
-    @FocusState private var nameFocused: Bool
-
     init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, onSaved: @escaping () -> Void = {}) {
         self.editing = editing
         self.onSaved = onSaved
@@ -81,8 +77,11 @@ struct MemoryFormView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     photoSection
-                    playersSection
-                    winnerSection
+                    // A counted game keeps its table and its winner: the scores name them.
+                    if editing?.scoreData == nil {
+                        playersSection
+                        winnerSection
+                    }
                     field(String(localized: "Title")) {
                         TextField("", text: $draft.title, prompt: Text("Give this game a name (optional)").foregroundColor(Theme.muted))
                             .padding(.horizontal, 14)
@@ -184,7 +183,6 @@ struct MemoryFormView: View {
                 draft.share = true
                 original = draft
             }
-            if players.isEmpty && draft.winner == nil { adding = true }
             // A new memory starts with the table of the game before: the same group mostly
             // plays again. Before any such game, with everyone on the roster.
             if editing == nil && draft == original && draft.players.isEmpty {
@@ -193,6 +191,10 @@ struct MemoryFormView: View {
                 draft.players = last.isEmpty ? roster : last
                 original = draft
             }
+        }
+        // Whoever leaves the table cannot have won.
+        .onChange(of: draft.players) { _, seated in
+            if let winner = draft.winner, !seated.contains(winner) { draft.winner = nil }
         }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
@@ -313,91 +315,8 @@ struct MemoryFormView: View {
 
     /// "Who played?": the roster, each name tapped in or out of the game.
     private var playersSection: some View {
-        let photos = players.photos
-        return field(String(localized: "Who played?")) {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                ForEach(names, id: \.self) { name in
-                    let on = draft.players.contains(name)
-                    Button {
-                        if on {
-                            draft.players.remove(name)
-                            if draft.winner == name { draft.winner = nil }
-                        } else {
-                            draft.players.insert(name)
-                        }
-                    } label: {
-                        HStack(spacing: 10) {
-                            Avatar(name: name, photo: photos[name], size: 34, highlighted: on)
-                            Text(name)
-                                .font(.system(size: 15, weight: .semibold))
-                                .lineLimit(1)
-                            Spacer(minLength: 0)
-                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 19))
-                                .foregroundStyle(on ? Theme.accent : Theme.edge)
-                        }
-                        .padding(.leading, 8)
-                        .padding(.trailing, 10)
-                        .frame(height: 52)
-                        .background(on ? Theme.selected : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(on ? Theme.accent : Theme.line, lineWidth: on ? 2 : 1))
-                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Playing: \(name)")
-                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-                }
-                if !adding && players.count < Player.rosterLimit {
-                    Button {
-                        adding = true
-                        nameFocused = true
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 14, weight: .bold))
-                                .frame(width: 34, height: 34)
-                                .background(Theme.well, in: Circle())
-                            Text("Add player")
-                                .font(.system(size: 15, weight: .semibold))
-                            Spacer(minLength: 0)
-                        }
-                        .foregroundStyle(Theme.soft)
-                        .padding(.leading, 8)
-                        .padding(.trailing, 12)
-                        .frame(height: 52)
-                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.edge, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
-                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            if adding {
-                HStack(spacing: 8) {
-                    TextField("", text: $newName, prompt: Text("Player's name").foregroundColor(Theme.muted))
-                        .focused($nameFocused)
-                        .textInputAutocapitalization(.words)
-                        .autocorrectionDisabled()
-                        .submitLabel(.done)
-                        .onSubmit(addPlayer)
-                        .onChange(of: newName) { _, value in
-                            if value.count > Player.nameLimit { newName = String(value.prefix(Player.nameLimit)) }
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(height: 48)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
-                        .accessibilityLabel("New player's name")
-                    Button("Add", action: addPlayer)
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Theme.onAccent)
-                        .padding(.horizontal, 18)
-                        .frame(height: 48)
-                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .opacity(Player.tidy(newName).isEmpty ? 0.45 : 1)
-                        .disabled(Player.tidy(newName).isEmpty)
-                }
-            }
+        field(String(localized: "Who played?")) {
+            RosterPicker(names: names, selection: $draft.players, startsAdding: players.isEmpty && original.winner == nil)
         }
     }
 
@@ -436,24 +355,6 @@ struct MemoryFormView: View {
     }
 
     // MARK: Actions
-
-    /// Adds the typed name to the roster and seats them at the table. A name already on
-    /// the roster (whatever its capitals) is just seated.
-    private func addPlayer() {
-        let name = Player.tidy(newName)
-        guard !name.isEmpty else { return }
-        if let existing = players.first(where: { Player.same($0.name, name) }) {
-            draft.players.insert(existing.name)
-        } else {
-            let player = Player(name: name)
-            context.insert(player)
-            party.saved(player, isNew: true)
-            draft.players.insert(name)
-        }
-        newName = ""
-        adding = false
-        nameFocused = false
-    }
 
     private func save() {
         guard let winner = draft.winner else { return }

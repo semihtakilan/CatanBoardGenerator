@@ -1,4 +1,5 @@
-Parties: play with the same group? Start a party, invite your friends with a link, and the memories you record are shared with all of you.
-• Everyone in the party can comment on a shared memory.
-• Each member has a profile; the standings count the party's games for everyone.
-• Memories from before the party, and games you switch sharing off for, stay on your phone.
+Counter: a new tab that keeps the score of your card game.
+• Tap the cards each player turned up; the round is added up for you.
+• Totals and places stay on screen until the game is over.
+• The finished game becomes a memory with its winner and its scores.
+• The standings can be seen game by game.

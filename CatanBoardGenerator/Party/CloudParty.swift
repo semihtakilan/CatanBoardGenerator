@@ -264,6 +264,7 @@ final class CloudParty: NSObject, PartyTransport, CKSyncEngineDelegate {
         static let authorID = "authorID", authorName = "authorName"
         static let name = "name", ownerID = "ownerID"
         static let memory = "memory", text = "text"
+        static let game = "game", scores = "scores"
     }
 
     private static func type(of kind: PartyKey.Kind) -> CKRecord.RecordType {
@@ -302,6 +303,8 @@ final class CloudParty: NSObject, PartyTransport, CKSyncEngineDelegate {
             record[Field.note] = memory.note
             record[Field.photo] = asset(memory.photo, for: id)
             record[Field.board] = memory.board
+            record[Field.game] = memory.game
+            record[Field.scores] = memory.scores
             record[Field.createdAt] = memory.createdAt
             record[Field.authorID] = memory.authorID
             record[Field.authorName] = memory.authorName
@@ -336,7 +339,8 @@ final class CloudParty: NSObject, PartyTransport, CKSyncEngineDelegate {
                                  title: record[Field.title] as? String ?? "", note: record[Field.note] as? String ?? "",
                                  photo: data(record[Field.photo]), board: record[Field.board] as? Data, createdAt: created,
                                  authorID: record[Field.authorID] as? String, authorName: record[Field.authorName] as? String,
-                                 modifiedAt: record[Field.modifiedAt] as? Date, meta: meta))
+                                 modifiedAt: record[Field.modifiedAt] as? Date, meta: meta,
+                                 game: record[Field.game] as? String, scores: record[Field.scores] as? Data))
         case .player:
             guard let name = record[Field.name] as? String else { return nil }
             return .player(.init(id: key.id, name: name, photo: data(record[Field.photo]), createdAt: created,

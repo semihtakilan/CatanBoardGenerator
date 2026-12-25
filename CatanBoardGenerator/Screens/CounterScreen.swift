@@ -1,0 +1,398 @@
+import SwiftUI
+import SwiftData
+import BoardCore
+
+/// "Counter": keeps the score of a card game. Pick who plays, enter each round's cards,
+/// and the finished game becomes a memory.
+struct CounterScreen: View {
+    @EnvironmentObject private var counter: CounterStore
+
+    var body: some View {
+        Group {
+            if let game = counter.game {
+                if game.isOver {
+                    CounterResult(game: game)
+                } else {
+                    CounterRound(game: game)
+                }
+            } else {
+                CounterSetup()
+            }
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationTitle("Counter")
+    }
+}
+
+// MARK: Before the game
+
+private struct CounterSetup: View {
+    @EnvironmentObject private var counter: CounterStore
+    @EnvironmentObject private var party: PartyStore
+    @Query(sort: \Player.createdAt) private var players: [Player]
+    @Query(sort: [SortDescriptor(\GameMemory.date, order: .reverse), SortDescriptor(\GameMemory.createdAt, order: .reverse)])
+    private var memories: [GameMemory]
+
+    @State private var picked: Set<String> = []
+    @State private var prepared = false
+
+    /// Those picked, in the roster's order: the order they are listed in all game.
+    private var table: [String] { players.map(\.name).filter(picked.contains) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 14) {
+                    Image(systemName: "square.stack.fill")
+                        .font(.system(size: 22))
+                        .foregroundStyle(Theme.onAccent)
+                        .frame(width: 52, height: 52)
+                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(verbatim: "Flip 7")
+                            .font(.display(22))
+                        Text("Tap the cards each player turned up. The counter adds them up, round after round, until someone reaches \(Flip7.target).")
+                            .font(.system(size: 14))
+                            .foregroundStyle(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Who is playing?").sectionLabel()
+                    RosterPicker(names: players.map(\.name), selection: $picked, startsAdding: players.isEmpty)
+                }
+
+                VStack(spacing: 8) {
+                    Button("Start counting") { counter.start(players: table) }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(table.count < 2)
+                    if table.count < 2 {
+                        Text("Pick at least two players.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 28)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear {
+            // The table of the game before: the same group mostly plays again.
+            guard !prepared else { return }
+            prepared = true
+            let roster = Set(players.map(\.name))
+            let last = party.visible(memories).first { $0.players != nil }.map { Set($0.table).intersection(roster) } ?? []
+            picked = last.count >= 2 ? last : roster
+        }
+    }
+}
+
+// MARK: During the game
+
+/// A seat at the table, for the sheet that takes its cards.
+private struct Seat: Identifiable {
+    let id: Int
+}
+
+private struct CounterRound: View {
+    let game: Flip7.Game
+
+    @EnvironmentObject private var counter: CounterStore
+    @Query(sort: \Player.createdAt) private var players: [Player]
+    @State private var entering: Seat?
+    @State private var askEnd = false
+
+    var body: some View {
+        let photos = players.photos
+        let totals = game.totals
+        let places = Dictionary(game.scoreboard.places.map { ($0.name, $0.rank) }, uniquingKeysWith: { first, _ in first })
+        let played = totals.contains { $0 != 0 }
+        let waiting = game.current.filter { $0 == nil }.count
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Round \(game.roundNumber)")
+                        .font(.display(26))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    Text(verbatim: "Flip 7 · \(Flip7.target)")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .accessibilityHidden(true)
+                }
+                .padding(.bottom, 4)
+
+                ForEach(Array(game.players.enumerated()), id: \.offset) { seat, name in
+                    Button {
+                        entering = Seat(id: seat)
+                    } label: {
+                        // Before the first points nobody is ahead of anybody.
+                        SeatRow(name: name, photo: photos[name], total: totals[seat], hand: game.current[seat],
+                                rank: played ? places[name] : nil, leads: played && places[name] == 1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("seat.\(seat)")
+                }
+
+                if !game.rounds.isEmpty {
+                    Text("Rounds so far").sectionLabel().padding(.top, 10)
+                    ScoreTable(scores: game.scoreboard)
+                }
+            }
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 20)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 6) {
+                Button("End round") {
+                    withAnimation(.snappy(duration: 0.25)) { counter.closeRound() }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!game.roundIsComplete)
+                if !game.roundIsComplete {
+                    Text(waiting == game.players.count ? String(localized: "Tap a player to enter their cards.") : String(localized: "\(waiting) hands to go"))
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.muted)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 10)
+            .frame(maxWidth: .infinity)
+            .background(Theme.bg)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if !game.rounds.isEmpty {
+                        Button {
+                            counter.reopenRound()
+                        } label: {
+                            Label("Take back the last round", systemImage: "arrow.uturn.backward")
+                        }
+                    }
+                    Button(role: .destructive) {
+                        askEnd = true
+                    } label: {
+                        Label("End the game", systemImage: "xmark")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel("Game options")
+            }
+        }
+        .sheet(item: $entering) { seat in
+            HandSheet(seat: seat.id, hand: game.current[seat.id])
+        }
+        .alert("End the game?", isPresented: $askEnd) {
+            Button("End the game", role: .destructive) { counter.clear() }
+            Button("Keep playing", role: .cancel) {}
+        } message: {
+            Text("The points so far are not saved.")
+        }
+    }
+}
+
+/// One player during the game: place, face, total, and what this round brought.
+private struct SeatRow: View {
+    let name: String
+    let photo: Data?
+    let total: Int
+    /// This round's cards, once entered.
+    let hand: Flip7.Hand?
+    /// Their place so far: nil until somebody has points.
+    let rank: Int?
+    let leads: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let rank {
+                Text(verbatim: "\(rank)")
+                    .font(.display(16))
+                    .foregroundStyle(leads ? Theme.crown : Theme.muted)
+                    .frame(width: 18)
+            }
+            Avatar(name: name, photo: photo, size: 44, highlighted: leads)
+                .overlay(Circle().strokeBorder(leads ? Theme.crown : .clear, lineWidth: 2))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(name)
+                    .font(.system(size: 16, weight: .semibold))
+                    .lineLimit(1)
+                // How far along to the end of the game.
+                GeometryReader { bar in
+                    Capsule().fill(Theme.well)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(leads ? Theme.crown : Theme.forest)
+                                .frame(width: bar.size.width * min(1, CGFloat(total) / CGFloat(Flip7.target)))
+                        }
+                }
+                .frame(height: 5)
+                .accessibilityHidden(true)
+            }
+            Spacer(minLength: 2)
+            chip
+            Text(verbatim: "\(total)")
+                .font(.display(24))
+                .monospacedDigit()
+                .frame(minWidth: 46, alignment: .trailing)
+        }
+        .padding(.leading, 10)
+        .padding(.trailing, 14)
+        .frame(minHeight: 70)
+        .card()
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: name + ", ") + Text("\(total) points") + Text(verbatim: ", " + spoken))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// This round: "+23", "Bust", or a plus to tap.
+    @ViewBuilder private var chip: some View {
+        if let hand {
+            Text(hand.bust ? String(localized: "Bust") : "+\(hand.points)")
+                .font(.system(size: 14, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(hand.bust ? Theme.warn : Theme.good)
+                .padding(.horizontal, 10)
+                .frame(height: 30)
+                .background((hand.bust ? Theme.warn : Theme.good).opacity(0.14), in: Capsule())
+        } else {
+            Image(systemName: "plus")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 44, height: 30)
+                .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+        }
+    }
+
+    private var spoken: String {
+        guard let hand else { return String(localized: "cards not entered") }
+        return hand.bust ? String(localized: "Bust") : String(localized: "\(hand.points) points this round")
+    }
+}
+
+// MARK: After the game
+
+private struct CounterResult: View {
+    let game: Flip7.Game
+
+    @EnvironmentObject private var counter: CounterStore
+    @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var party: PartyStore
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Player.createdAt) private var players: [Player]
+    @State private var share = true
+    @State private var askDiscard = false
+
+    var body: some View {
+        let photos = players.photos
+        let scores = game.scoreboard
+        let winner = game.winner ?? ""
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(spacing: 6) {
+                    Avatar(name: winner, photo: photos[winner], size: 96, highlighted: true)
+                        .overlay(Circle().strokeBorder(Theme.crown, lineWidth: 3))
+                        .overlay(alignment: .top) { Crown(size: 34).offset(y: -26) }
+                        .padding(.top, 22)
+                        .padding(.bottom, 4)
+                    Text("\(winner) won")
+                        .font(.display(30))
+                        .multilineTextAlignment(.center)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("\(scores.places.first?.total ?? 0) points in \(game.rounds.count) rounds")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Theme.muted)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 6)
+
+                ScoreRanking(scores: scores, photos: photos)
+
+                Text("Round by round").sectionLabel().padding(.top, 4)
+                ScoreTable(scores: scores)
+
+                if party.inParty {
+                    Toggle(isOn: $share) {
+                        HStack(spacing: 12) {
+                            Image(systemName: share ? "person.2.fill" : "lock.fill")
+                                .font(.system(size: 16))
+                                .foregroundStyle(share ? Theme.accent : Theme.muted)
+                                .frame(width: 44, height: 44)
+                                .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Share with the party")
+                                    .font(.system(size: 15, weight: .semibold))
+                                Text(share ? "Everyone in the party sees it and can comment." : "Stays only on this phone.")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.muted)
+                            }
+                        }
+                    }
+                    .tint(Theme.switchOn)
+                    .padding(.leading, 10)
+                    .padding(.trailing, 14)
+                    .frame(minHeight: 64)
+                    .card()
+                }
+
+                VStack(spacing: 10) {
+                    Button(action: save) {
+                        Label("Save to memories", systemImage: "crown.fill")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    Text("A photo and the story can be added to the memory afterwards.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.muted)
+                        .multilineTextAlignment(.center)
+                    Button("Take back the last round") { counter.reopenRound() }
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.soft)
+                        .frame(minHeight: 44)
+                    Button("Close without saving", role: .destructive) { askDiscard = true }
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.warn)
+                        .frame(minHeight: 44)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
+            }
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .alert("Close without saving?", isPresented: $askDiscard) {
+            Button("Close", role: .destructive) { counter.clear() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This game's points will be gone.")
+        }
+    }
+
+    /// The game becomes a memory, and that memory opens: a photo and a few words can
+    /// be added to it there.
+    private func save() {
+        guard let winner = game.winner else { return }
+        let memory = GameMemory(date: Calendar.current.startOfDay(for: Date()), winner: winner, players: game.players)
+        memory.game = Flip7.id
+        memory.scores = game.scoreboard
+        context.insert(memory)
+        try? context.save()
+        party.saved(memory, share: party.inParty && share)
+        counter.clear()
+        app.memoriesPath = NavigationPath()
+        app.tab = .memories
+        app.memoriesPath.append(memory)
+    }
+}

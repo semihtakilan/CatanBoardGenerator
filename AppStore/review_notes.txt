@@ -1,40 +1,42 @@
 APP PURPOSE
-Board Night is a companion for nights played with a hex-tile island board game the user already owns. It generates a layout for the island, shows how to set the pieces up step by step, and keeps a record of the games played: who was at the table, who won, a photo and a note. It is a utility: nothing is played inside the app.
+Board Night is a companion for game nights with board and card games the user already owns. It generates a layout for a hex-tile island board game, shows how to set it up step by step, keeps the score of a card game, and records the games played: who was at the table, who won, a photo and a note. Nothing is played inside the app.
 
 HOW TO REACH EVERYTHING (no account, no sign-in, no purchases)
-1. The app opens on tonight's island. "Shuffle" builds another one. The slider button at the top right opens the island's settings.
-2. "Set up step by step" walks through tiles, number tokens and ports. "Done" leads to "Add a memory".
+1. The app opens on tonight's island. "Shuffle" builds another. The slider button at the top right opens its settings.
+2. "Set up step by step" walks through tiles, tokens and ports. "Done" leads to "Add a memory".
 3. The Memories tab lists the recorded games. "+" adds one: who played, who won; photo, title and note are optional.
 4. The Players tab lists the group with their wins. "+" adds a player.
-5. The switch above the board changes between two looks of the board.
+5. The switch above the board changes its look.
 
-PARTIES (new in 1.1, optional)
-A group that plays together can share its game nights through the members' own iCloud (CloudKit sharing). There is no sign-up and no server of the developer's.
-1. Players tab > "Start a party": pick which player you are, then "Start the party". Needs a device signed in to iCloud.
-2. "Invite friends" shares a link. A second device, signed in to another Apple Account and with the app installed, opens the link, joins and says which player they are.
-3. Memories recorded in a party have a "Share with the party" switch (on by default). A shared memory appears on every member's phone and has comments at the bottom.
-4. Only whoever added a shared memory can edit or delete it; a comment can be deleted by whoever wrote it.
-Everything except step 2 can be seen with one device: a party of one works.
+COUNTER (new in 1.2)
+The Counter tab is a score sheet for a card game played with real cards. Pick two or more players (names can be added there), "Start counting", tap a player, tap the cards they turned up: the app adds up the round. "End round" closes it. At 200 points the result shows; "Save to memories" records it. The app deals or draws no cards.
+
+PARTIES (optional)
+A group can share its game nights through the members' own iCloud (CloudKit sharing). No sign-up, no developer server.
+1. Players tab > "Start a party": pick which player you are, then "Start the party". Needs iCloud signed in.
+2. "Invite friends" shares a link. A second device with another Apple Account and the app opens the link, joins and picks its player.
+3. Memories recorded in a party have a "Share with the party" switch (on by default). A shared memory appears on every member's phone, with comments at the bottom.
+4. Only whoever added a shared memory can edit or delete it; a comment can be deleted by its writer.
+All but step 2 can be seen with one device: a party of one works.
 
 USER-GENERATED CONTENT (guideline 1.2)
-A party is an invitation-only group: no public feed, no search, no contact with people one did not invite. The developer has no access to a party's content.
-- Report: "Report comment" in the "..." menu of another member's comment, and "Report memory" in the "..." menu at the top right of another member's memory. The report (text, author's name in the party, date) opens as an e-mail to the developer, semihtakilan.dev@gmail.com. Reports are answered within 24 hours.
-- Block: "Hide this member" in the same menus removes that member's comments and memories from the phone at once. "Show hidden members" in the party's "..." menu on the Players tab undoes it.
-- Remove: authors can delete their comments and memories for everyone. Any member can leave; the founder can close the party, which deletes it from iCloud.
+A party is an invitation-only group: no public feed, no search, no contact with people one did not invite.
+- Report: "Report comment" in the "..." menu of another member's comment, and "Report memory" in the "..." menu at the top right of another member's memory. The report (text, author's name, date) opens as an e-mail to the developer, semihtakilan.dev@gmail.com, and is answered within 24 hours.
+- Block: "Hide this member" in the same menus removes that member's comments and memories at once. "Show hidden members" in the party's "..." menu (Players tab) undoes it.
+- Remove: authors can delete their comments and memories for everyone. Any member can leave; the founder can close the party, deleting it from iCloud.
 - The screens for starting and joining a party say that nothing offensive is to be shared.
-- Contact: semihtakilan.dev@gmail.com, also on the support page and in the privacy policy.
 
 PERMISSIONS
-- Camera: asked only when the user taps "Take a photo" in a memory or player form.
-- Photos: the system photo picker is used, so no photo library permission is requested.
+- Camera: asked only on "Take a photo" in a memory or player form.
+- Photos: the system picker is used; no photo library permission is requested.
 
 DATA AND NETWORK
-- The app collects no data. Without a party everything is stored on the device. A party's players, memories and comments are stored in the founder's private iCloud database and shared with the invited members through CloudKit; the developer cannot read them. No backend of the developer's, no analytics, no advertising.
-- Apart from iCloud for parties, the only network request is made at launch to Apple's lookup service (itunes.apple.com/lookup) to see whether a newer version is on the App Store; if so, an alert offers "Update" or "Later".
+- The app collects no data. Without a party everything stays on the device. A party's players, memories and comments are in the founder's private iCloud database, shared with the invited members through CloudKit; the developer cannot read them. No analytics, no advertising.
+- Apart from iCloud for parties, the only network request is at launch, to Apple's lookup service (itunes.apple.com/lookup), to see whether a newer version is on the App Store; if so, an alert offers "Update" or "Later".
 
 CONTENT
-- The app is not affiliated with or endorsed by any board game publisher and does not use any publisher's name or logo.
-- All artwork is the developer's own: the 3D pieces are rendered from the developer's own models, the resource pictures come from the developer's own cards, and the flat tiles were drawn for this app.
+- The app is not affiliated with or endorsed by any game publisher. The counter's score sheet carries the name of the card game whose scoring it follows ("Flip 7"), only to say which game it counts; no logo, artwork or card design of a publisher is used.
+- All artwork is the developer's own: the 3D pieces are rendered from the developer's models, the resource pictures come from the developer's cards, the flat tiles were drawn for this app.
 
-REGIONAL DIFFERENCES
-The app works the same in every region. It is in English and Turkish and follows the device language.
+REGIONS
+The same in every region. English and Turkish, following the device language.

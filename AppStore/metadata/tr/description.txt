@@ -1,6 +1,6 @@
 Bu uygulamayı arkadaşım Yunus için geliştirdim!
 
-Board Night, altıgen karolu ada kutu oyununu saniyeler içinde masaya hazırlar ve her oyun gecesini sonradan hatırlamanı sağlar.
+Board Night, altıgen karolu ada kutu oyununu saniyeler içinde masaya hazırlar, kart oyunlarında puanları sayar ve her oyun gecesini sonradan hatırlamanı sağlar.
 
 ADA KUR
 • Tek dokunuşla yeni bir ada: 3–4 kişilik temel oyun (19 parça) ya da 5–6 kişilik genişleme (30 parça) için.
@@ -12,6 +12,12 @@ ADIM ADIM DİZ
 • Kurulum her seferinde tek parça gösterir: önce karolar ve yerleri, sonra sayı pulları sırasıyla, sonra limanlar.
 • Uygulamayı yarıda kapatırsan kaldığın yerden açılır.
 • Tahta için iki görünüm: 3D baskı set ve klasik düz tahta. Yakından bakmak için iki parmakla ya da çift dokunarak yakınlaştır.
+
+PUANLARI SAY
+• Kart oyunları için sayaç: her oyuncunun açtığı kartlara dokun, turun puanını uygulama toplasın.
+• Toplamlar ve sıralama oyun bitene kadar tur tur ekranda durur.
+• Uygulamayı oyunun ortasında kapatırsan sayaç aynı turdan açılır.
+• Biten oyun kazananı ve puanlarıyla anılarına eklenir.
 
 OYUNU HATIRLA
 • Her oyunu kazananı, masadakiler, bir fotoğraf, bir not ve oynandığı adayla birlikte kaydet.
@@ -30,4 +36,4 @@ SENİN
 • Üyelik yok, reklam yok, takip yok. Parti kurmadıkça girdiğin her şey telefonunda kalır. Parti iCloud'da saklanır, yalnızca üyeleri görür.
 • Açık ve koyu görünüm, Türkçe ve İngilizce.
 
-Board Night, altıgen karolu ada kutu oyunları için bağımsız bir yardımcı uygulamadır. Hiçbir kutu oyunu yayıncısıyla bağlantısı, sponsorluğu ya da onayı yoktur. Bir oyun değildir: oynamak için kendi kutu oyununa ihtiyacın var.
+Board Night, altıgen karolu ada kutu oyunları ve kart oyunları için bağımsız bir yardımcı uygulamadır. Hiçbir oyun yayıncısıyla bağlantısı, sponsorluğu ya da onayı yoktur. Bir oyun değildir: oynamak için kendi kutu oyununa ya da kartlarına ihtiyacın var.

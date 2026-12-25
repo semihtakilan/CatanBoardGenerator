@@ -122,6 +122,9 @@ enum PartySelfTest {
         let island = IslandConfig(pack: .base, mode: .balanced, avoidClusters: true, shufflePorts: false, seed: 7)
         let memory = GameMemory(date: Date(), winner: "South", players: names, title: "Self-test night", note: "Written by the self-test.",
                                 photo: photo(), board: island)
+        let scores = Scoreboard(players: names, rounds: [[12, 30, 0], [41, 25, 17]])
+        memory.game = Flip7.id
+        memory.scores = scores
         context.insert(memory)
         try? context.save()
         party.saved(memory, share: true)
@@ -133,7 +136,9 @@ enum PartySelfTest {
         check("Memory photo arrived as an asset", (record?["photo"] as? CKAsset)?.fileURL != nil)
         check("Memory names its author", record?["authorID"] as? String == info.me)
         check("Memory carries its board", (record?["board"] as? Data).flatMap { try? JSONDecoder().decode(IslandConfig.self, from: $0) } == island)
-        let expected = ["authorID", "authorName", "board", "createdAt", "date", "modifiedAt", "note", "photo", "players", "title", "winner"]
+        check("Memory carries its game and scores", record?["game"] as? String == Flip7.id
+              && (record?["scores"] as? Data).flatMap { try? JSONDecoder().decode(Scoreboard.self, from: $0) } == scores)
+        let expected = ["authorID", "authorName", "board", "createdAt", "date", "game", "modifiedAt", "note", "photo", "players", "scores", "title", "winner"]
         check("Memory has every field", Set(record?.allKeys() ?? []) == Set(expected), (record?.allKeys() ?? []).sorted().joined(separator: ","))
         let comments = ((try? context.fetch(FetchDescriptor<MemoryComment>())) ?? []).filter { $0.memoryID == memory.stableID }
         check("Comment is stored on the phone", comments.count == 1)
