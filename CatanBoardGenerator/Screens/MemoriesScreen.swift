@@ -424,10 +424,10 @@ struct MemoryDetailScreen: View {
                 if let scores = memory.scores {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Scores").sectionLabel()
-                        ScoreRanking(scores: scores, photos: players.photos)
+                        ScoreRanking(scores: scores, photos: players.photos, winner: memory.winner)
                         if !scores.rounds.isEmpty {
-                            Text("Round by round").sectionLabel().padding(.top, 8)
-                            ScoreTable(scores: scores)
+                            Text(scores.rows == nil ? "Round by round" : "Line by line").sectionLabel().padding(.top, 8)
+                            ScoreTable(scores: scores, labels: scores.rowTitles)
                         }
                     }
                     .padding(.top, 4)

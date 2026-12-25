@@ -8,6 +8,7 @@ struct BoardNightApp: App {
     @StateObject private var app = AppState()
     @StateObject private var updates = UpdateCheck()
     @StateObject private var counter = CounterStore()
+    @StateObject private var harmonies = HarmoniesStore()
     @StateObject private var party: PartyStore
     private let container: ModelContainer
 
@@ -70,6 +71,7 @@ struct BoardNightApp: App {
                 .environmentObject(app)
                 .environmentObject(updates)
                 .environmentObject(counter)
+                .environmentObject(harmonies)
                 .environmentObject(party)
                 .tint(Theme.accent)
         }
@@ -99,6 +101,7 @@ struct RootView: View {
                         switch tool {
                         case .island: BoardScreen(route: .liveBoard)
                         case .flip7: CounterScreen()
+                        case .harmonies: HarmoniesScreen()
                         }
                     }
             }

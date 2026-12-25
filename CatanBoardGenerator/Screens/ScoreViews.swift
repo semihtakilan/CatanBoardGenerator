@@ -38,13 +38,25 @@ struct ScoreRanking: View {
     let photos: [String: Data]
     /// While the game is on nobody has won yet: the leaders are marked, no crown is given.
     var final = true
+    /// Who won, where points alone do not say: among players level at the top only the
+    /// winner is crowned, and listed first.
+    var winner: String? = nil
+
+    /// The places, with the winner ahead of those level with them.
+    private var places: [Scoreboard.Place] {
+        let all = scores.places
+        guard let winner, let at = all.firstIndex(where: { $0.name == winner }), all[at].rank == 1, at > 0 else { return all }
+        var ordered = all
+        ordered.insert(ordered.remove(at: at), at: 0)
+        return ordered
+    }
 
     var body: some View {
-        let places = scores.places
+        let places = places
         let played = places.contains { $0.total != 0 }
         VStack(spacing: 0) {
             ForEach(Array(places.enumerated()), id: \.element.name) { index, place in
-                let first = place.rank == 1 && played
+                let first = place.rank == 1 && played && (winner == nil || place.name == winner)
                 HStack(spacing: 12) {
                     Text(verbatim: "\(place.rank)")
                         .font(.display(16))
@@ -77,11 +89,16 @@ struct ScoreRanking: View {
     }
 }
 
-/// The points round by round, a column per player, and the totals under them.
+/// The points round by round, a column per player, and the totals under them. A game
+/// scored by kind of points names its lines instead of numbering them.
 struct ScoreTable: View {
     let scores: Scoreboard
+    /// The lines' names, for a game that is not played in rounds.
+    var labels: [String]? = nil
 
     private let column: CGFloat = 58
+    /// The first column: a round's number, or a line's name.
+    private var lead: CGFloat { labels == nil ? 22 : 74 }
 
     /// A small table spreads over the card; a large one keeps its columns and scrolls sideways.
     private var fits: Bool { scores.players.count <= 4 }
@@ -97,12 +114,17 @@ struct ScoreTable: View {
         .card()
     }
 
+    private func title(_ row: Int) -> String {
+        if let labels, labels.indices.contains(row) { return labels[row] }
+        return "\(row + 1)"
+    }
+
     private var grid: some View {
         let totals = scores.totals
         return Grid(alignment: .trailing, horizontalSpacing: 6, verticalSpacing: 9) {
             GridRow {
                 Text(verbatim: "")
-                    .frame(width: 22)
+                    .frame(width: lead)
                 ForEach(Array(scores.players.enumerated()), id: \.offset) { _, name in
                     Text(name)
                         .font(.system(size: 12, weight: .bold))
@@ -114,10 +136,12 @@ struct ScoreTable: View {
             }
             ForEach(Array(scores.rounds.enumerated()), id: \.offset) { number, round in
                 GridRow {
-                    Text(verbatim: "\(number + 1)")
+                    Text(verbatim: title(number))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.muted)
-                        .frame(width: 22, alignment: .leading)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(width: lead, alignment: .leading)
                     ForEach(Array(round.enumerated()), id: \.offset) { _, points in
                         Text(verbatim: "\(points)")
                             .font(.system(size: 15))
@@ -127,14 +151,14 @@ struct ScoreTable: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Round \(number + 1)") + Text(verbatim: ": " + zip(scores.players, round).map { "\($0) \($1)" }.joined(separator: ", ")))
+                .accessibilityLabel((labels == nil ? Text("Round \(number + 1)") : Text(verbatim: title(number))) + Text(verbatim: ": " + zip(scores.players, round).map { "\($0) \($1)" }.joined(separator: ", ")))
             }
             Rectangle().fill(Theme.line).frame(height: 1)
             GridRow {
                 Image(systemName: "sum")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(Theme.muted)
-                    .frame(width: 22, alignment: .leading)
+                    .frame(width: lead, alignment: .leading)
                     .accessibilityHidden(true)
                 ForEach(Array(totals.enumerated()), id: \.offset) { _, total in
                     Text(verbatim: "\(total)")
