@@ -11,7 +11,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "export": "node scripts/export.mjs",
-    "slice": "python3 scripts/slice-panorama.py"
+    "panorama": "python3 art/panorama.py"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",

@@ -13,8 +13,8 @@ next-env.d.ts
 # often forbid redistributing them), so keep them out of the template as well.
 public/fonts/imported/*
 !public/fonts/imported/.gitkeep
-# Baloo 2 is under the SIL Open Font License (public/fonts/Baloo2-OFL.txt), so it is kept.
-!public/fonts/imported/baloo2.woff2
+# Inknut Antiqua is under the SIL Open Font License (public/fonts/InknutAntiqua-OFL.txt).
+!public/fonts/imported/tablefolkcarved.woff2
 
 # Tester Army output
 .e2e/

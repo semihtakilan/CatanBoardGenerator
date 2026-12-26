@@ -96,7 +96,7 @@ maddesi görsellerin geliştiriciye ait olduğunu söyler.
 |---|---|
 | `metadata/en-US/`, `metadata/tr/` | Mağaza metinleri: ad, alt başlık, tanıtım metni, açıklama, anahtar kelimeler, sürüm notu, adresler. Dosya adları fastlane düzeninde. |
 | `marketing/en-US/`, `marketing/tr/` | Mağazaya yüklenen tanıtım görselleri (1320 × 2868), altışar tane. Manzara bir görselden ötekine devam eder. |
-| `screenshots/en-US/`, `screenshots/tr/` | Uygulamanın ham ekran görüntüleri (1320 × 2868), yedişer tane. Tanıtım görsellerindeki telefonların içine bunlar girer. |
+| `screenshots/en-US/`, `screenshots/tr/` | Uygulamanın ham ekran görüntüleri (1320 × 2868), beşer tane. Tanıtım görsellerindeki telefonların içine bunlar girer. `photos/`: örnek anıların resimleri. |
 | `editor/` | Tanıtım görsellerinin kaynağı ve düzenleyicisi. Nasıl çalıştığı `editor/README.md` içinde. |
 | `review_notes.txt` | İnceleme ekibine notlar (İngilizce). |
 
@@ -162,15 +162,15 @@ UDID=$(xcrun simctl create "magaza" com.apple.CoreSimulator.SimDeviceType.iPhone
 xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID -b
 xcrun simctl status_bar $UDID override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 for L in en tr; do
-  xcrun simctl uninstall $UDID com.semihtakilan.boardnight
-  TEST_RUNNER_STORE_SHOTS=$L TEST_RUNNER_SHOTS_DIR=$PWD/AppStore/screenshots/$([ $L = en ] && echo en-US || echo tr) \
+  TEST_RUNNER_SAMPLE_PHOTOS=$PWD/AppStore/screenshots/photos TEST_RUNNER_STORE_SHOTS=$L \
+  TEST_RUNNER_SHOTS_DIR=$PWD/AppStore/screenshots/$([ $L = en ] && echo en-US || echo tr) \
     xcodebuild test -project CatanBoardGenerator.xcodeproj -scheme CatanBoardGenerator \
     -destination "id=$UDID" -only-testing:CatanBoardGeneratorUITests/StoreScreenshots
 done
 xcrun simctl delete $UDID
 ```
 
-Test, boş bir kurulumu dört oyuncu ve beş oyunla doldurur, sonra ekranları çeker.
+Test uygulamayı boşaltır, dört oyuncu ve sekiz oyun gecesiyle doldurur, sonra ekranları çeker.
 Olağan test koşusunda atlanır.
 
 Bunlar ham görüntülerdir. Mağazaya yüklenen tanıtım görsellerini yenilemek için ardından

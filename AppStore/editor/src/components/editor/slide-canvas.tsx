@@ -376,7 +376,7 @@ function Caption({
         style={{
           fontSize: unit * 0.092 * headlineScale * scene.headlineScale,
           fontWeight: scene.headlineWeight,
-          lineHeight: 0.96,
+          lineHeight: 1.1,
           letterSpacing: (scene.headlineCase === "upper" ? unit * 0.0015 : -unit * 0.001) * headlineScale,
           textTransform: scene.headlineCase === "upper" ? "uppercase" : undefined,
           color: fg,

@@ -3,9 +3,10 @@
 App Store'daki altı tanıtım görselinin kaynağı. Görseller `../marketing/` klasörüne
 çıkar: `en-US/` ve `tr/`, altışar tane, 1320 × 2868 (6,9 inç iPhone).
 
-Arka plan tek bir geniş resimdir (`art/panorama.png`): gece denizi ve altıgen adalar.
-Altı parçaya bölünür, bu yüzden mağazada yan yana duran görsellerde manzara birinden
-ötekine kesilmeden devam eder. Telefonların içindeki ekranlar uygulamanın gerçek
+Arka plan tek bir geniş resimdir: uygulamanın kendi sahneleri (`Design/World`) tek bir
+ülkede birleşir, gökyüzü soldan sağa akşamdan geceye döner, önünden baştan sona tek bir
+masa geçer. Altı parçaya bölünür, bu yüzden mağazada yan yana duran görsellerde manzara
+birinden ötekine kesilmeden devam eder. `art/panorama.py` çizer. Telefonların içindeki ekranlar uygulamanın gerçek
 görüntüleridir (`../screenshots/`), buradaki `public/screenshots/apple/iphone/en` ve
 `tr` o klasörlere bağlantıdır.
 
@@ -35,9 +36,9 @@ pnpm export                                            # ../marketing/ altına y
 |---|---|
 | Başlıklar, etiketler, telefonların yeri | Düzenleyici, ya da `app-store-screenshots.json` |
 | Telefonların içindeki ekranlar | `../screenshots/` (yeniden çekmek için `../README.md`, 6. bölüm) |
-| Arka plan | `art/panorama.png`, sonra `pnpm slice` (Pillow ister) |
+| Arka plan, baykuş | `art/panorama.py`, sonra `pnpm panorama` (Pillow ve numpy ister) |
 | Renkler | `src/lib/constants.ts` içindeki `tablefolk` teması |
-| Yazı tipi | `public/fonts/imported/baloo2.woff2` (Baloo 2, SIL Open Font License) |
+| Yazı tipi | `public/fonts/imported/tablefolkcarved.woff2`: Inknut Antiqua ExtraBold, kenarları `art/carve_font.py` ile oyulmuş (SIL Open Font License) |
 
 ## Notlar
 
@@ -46,7 +47,8 @@ pnpm export                                            # ../marketing/ altına y
   kullanır. Aynı çerçeveyi isteyen
   `~/.claude/skills/app-store-screenshots/template/public/frames/iphone-portrait.png`
   dosyasını `public/frames/` altına kopyalar.
-- Manzara bir görsel modeliyle üretildi; hiçbir kutu oyununun parçası ya da çizimi yok.
+- Görsellerde başka bir oyunun adı geçmez: ekranlar buna göre seçildi, örnek anıların
+  oyun adlarını grup koymuş gibi yazıyoruz (`StoreScreenshots.swift`).
 - Düzenleyici, [app-store-screenshots](https://www.parthjadhav.com/products/app-store-screenshots)
   şablonundan kuruldu. Şablona eklenenler: `tablefolk` teması, yazı tipinin bütün
-  kalınlıklarını açan tek satır, `scripts/` klasörü.
+  kalınlıklarını açan tek satır, başlıkların satır aralığı, `scripts/` klasörü.
