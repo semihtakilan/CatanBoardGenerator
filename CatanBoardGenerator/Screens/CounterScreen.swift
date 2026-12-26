@@ -158,7 +158,8 @@ private struct CounterRound: View {
         .overlay(alignment: .bottom) {
             VStack(spacing: 14) {
                 // Nobody has to enter a hand that scored nothing.
-                if !game.roundIsComplete {
+                // How to enter one is said in the first round; by the second they know.
+                if !game.roundIsComplete && !(game.roundIsEmpty && !game.rounds.isEmpty) {
                     Text(game.roundIsEmpty ? String(localized: "Tap a player to enter their cards.") : String(localized: "Players without cards get 0 points."))
                         .type(14, .semibold)
                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
