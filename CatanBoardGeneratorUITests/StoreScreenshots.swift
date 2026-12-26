@@ -1,159 +1,108 @@
 import XCTest
 
-/// Takes the App Store's screenshots: fills a fresh install with a group of players and
-/// a few game nights, then pictures the screens the listing shows.
+/// Takes the App Store's screenshots: a table of four with a few game nights behind them,
+/// then the screens the listing shows.
 ///
-/// It is skipped in an ordinary test run. To take the pictures, start from a fresh
-/// install on a 6.9-inch iPhone simulator and say which language and where to put them:
+/// It is skipped in an ordinary test run. To take the pictures, say which language, where
+/// to put them and where the photos of the game nights are:
 ///
 ///     TEST_RUNNER_STORE_SHOTS=en TEST_RUNNER_SHOTS_DIR=/path/to/AppStore/screenshots/en-US \
+///       TEST_RUNNER_SAMPLE_PHOTOS=/path/to/AppStore/screenshots/photos \
 ///       xcodebuild test … -only-testing:CatanBoardGeneratorUITests/StoreScreenshots
 ///
 /// `STORE_SHOTS` is `en` or `tr`. AppStore/README.md has the whole recipe.
+///
+/// No other game's name may be read in the store's pictures: the nights carry names the
+/// group gave them, and the screens are the ones without a game's name in the title.
 final class StoreScreenshots: XCTestCase {
     private var app: XCUIApplication!
-    private var turkish = false
-    private var shot = 0
+    private var language = ""
 
     /// The English text, or its Turkish, as the app shows it.
-    private func t(_ english: String, _ turkishText: String) -> String { turkish ? turkishText : english }
+    private func t(_ english: String, _ turkish: String) -> String { language == "tr" ? turkish : english }
 
     private func snap(_ name: String) {
         Thread.sleep(forTimeInterval: 1)
-        shot += 1
         guard let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] else { return }
         try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        let url = URL(fileURLWithPath: dir).appendingPathComponent(String(format: "%02d-%@.png", shot, name))
-        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)
-    }
-
-    private func tab(_ label: String) -> XCUIElement {
-        let inBar = app.tabBars.buttons[label]
-        return inBar.exists ? inBar : app.buttons[label].firstMatch
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
     }
 
     private func expect(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: 8), "missing: \(element)", file: file, line: line)
     }
 
-    private func addPlayer(_ name: String, first: Bool) {
-        app.buttons[first ? t("Add the first player", "İlk oyuncuyu ekle") : t("Add a new player", "Yeni oyuncu ekle")].tap()
-        let field = app.textFields[t("Player's name", "Oyuncunun adı")]
-        expect(field)
-        field.tap()
-        field.typeText(name)
-        app.buttons[t("Save player", "Oyuncuyu kaydet")].tap()
-        expect(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ". \(name): ")).firstMatch)
-    }
-
-    /// Records a game on tonight's island: everyone on the roster played, `winner` won.
-    private func addMemory(winner: String, title: String, first: Bool) {
-        tab(t("Memories", "Anılar")).tap()
-        app.buttons[first ? t("Add the first memory", "İlk anıyı ekle") : t("Add a new memory", "Yeni anı ekle")].tap()
-        let crown = app.buttons[t("Winner: \(winner)", "Kazanan: \(winner)")]
-        expect(crown)
-        crown.tap()
-        if !title.isEmpty {
-            let field = app.textFields[t("Give this game a name (optional)", "Bu oyuna bir isim ver (isteğe bağlı)")]
-            field.tap()
-            field.typeText(title)
-        }
-        app.buttons[t("Save", "Kaydet")].tap()
-        expect(app.navigationBars[t("Memories", "Anılar")])
-    }
-
-    /// To tonight's island, from wherever the app is: it is a card on the games tab.
-    private func openIsland() {
-        tab(t("Games", "Oyunlar")).tap()
-        let card = app.buttons["game.island"]
-        if card.waitForExistence(timeout: 2) { card.tap() }
-        let last = app.buttons["island.last"], build = app.buttons["island.build"]
-        if build.waitForExistence(timeout: 2) { (last.exists ? last : build).tap() }
-        expect(app.staticTexts[t("Tonight's island", "Bu akşamın adası")])
-    }
-
-    private func shuffle() {
-        openIsland()
-        app.buttons[t("Shuffle", "Karıştır")].tap()
-        Thread.sleep(forTimeInterval: 0.6)
-    }
-
-    func testStoreScreenshots() throws {
-        let language = ProcessInfo.processInfo.environment["STORE_SHOTS"] ?? ""
-        try XCTSkipUnless(["en", "tr"].contains(language), "Only for taking the App Store's screenshots: set STORE_SHOTS to en or tr.")
-        turkish = language == "tr"
-        continueAfterFailure = false
+    /// The app opens on the list of games, whatever was on screen when it was closed.
+    private func launch(fresh: Bool = false) {
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", turkish ? "tr_TR" : "en_US"]
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", t("en_US", "tr_TR")]
         app.launchEnvironment["UPDATE_CHECK"] = "off"
         // The drawn world stands still, so the screen comes to rest.
         app.launchEnvironment["STILL_WORLD"] = "1"
+        if fresh {
+            app.launchEnvironment["FRESH_START"] = "1"
+            app.launchEnvironment["SAMPLE_MEMORIES"] = "8"
+            app.launchEnvironment["SAMPLE_PHOTOS"] = ProcessInfo.processInfo.environment["SAMPLE_PHOTOS"] ?? ""
+            app.launchEnvironment["SAMPLE_NAMES"] = "Deniz|Selin|Kerem|Elif"
+            app.launchEnvironment["SAMPLE_GAMES"] = t("Island night|Card night", "Ada gecesi|Kart gecesi")
+            app.launchEnvironment["SAMPLE_NOTES"] = t("Won by a single point|Seven in a row", "Tek puanla kazandı|Yedi kart üst üste")
+        }
         app.launch()
-        openIsland()
+    }
 
-        // A group of four.
-        tab(t("Players", "Oyuncular")).tap()
-        for (index, name) in ["Deniz", "Selin", "Kerem", "Elif"].enumerated() {
-            addPlayer(name, first: index == 0)
+    /// Opens one of the games on the list and starts it with everyone at the table.
+    private func start(_ card: String, _ begin: String) {
+        launch()
+        let game = app.buttons[card]
+        expect(game)
+        if !game.isHittable { app.swipeUp() }
+        game.tap()
+        expect(app.buttons[begin])
+        for name in ["Deniz", "Selin", "Kerem", "Elif"] {
+            let seat = app.buttons[t("Playing: \(name)", "Oynayan: \(name)")]
+            expect(seat)
+            if !seat.isSelected { seat.tap() }
         }
+        app.buttons[begin].tap()
+        expect(app.buttons["seat.0"])
+        app.buttons["seat.0"].tap()
+    }
 
-        // Five game nights, each on its own island.
-        openIsland()
-        app.buttons[t("Island settings", "Ada ayarları")].tap()
-        app.buttons[t("Classic", "Klasik")].tap()
-        app.buttons[t("Done", "Bitti")].tap()
-        Thread.sleep(forTimeInterval: 0.8)
-        let nights: [(winner: String, title: String)] = [
-            ("Selin", ""),
-            ("Deniz", t("A comeback from last place", "Sondan gelip kazandı")),
-            ("Kerem", ""),
-            ("Deniz", ""),
-            ("Deniz", t("Won by a single point", "Tek puanla kazandı")),
-        ]
-        for (index, night) in nights.enumerated() {
-            shuffle()
-            addMemory(winner: night.winner, title: night.title, first: index == 0)
-        }
+    func testStoreScreenshots() throws {
+        language = ProcessInfo.processInfo.environment["STORE_SHOTS"] ?? ""
+        try XCTSkipUnless(["en", "tr"].contains(language), "Only for taking the App Store's screenshots: set STORE_SHOTS to en or tr.")
+        continueAfterFailure = false
 
-        // Tonight's island, in the classic look.
-        shuffle()
-        snap("board")
-
-        // Its balance.
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t("Balance score", "Denge puanı"))).firstMatch.tap()
-        expect(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", t("Spiral layout", "Spiral dizilim"))).firstMatch)
-        snap("balance")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-        Thread.sleep(forTimeInterval: 0.8)
-
-        // The setup, a few tiles in, with the printed set.
-        app.buttons[t("Island settings", "Ada ayarları")].tap()
-        app.buttons[t("3D set", "3D set")].tap()
-        app.buttons[t("Done", "Bitti")].tap()
-        Thread.sleep(forTimeInterval: 0.8)
-        app.buttons[t("Set up step by step", "Adım adım kur")].tap()
-        for _ in 0..<6 { app.buttons[t("Next", "Sonraki")].tap() }
-        snap("setup")
-        app.buttons[t("Leave the setup", "Kurulumdan çık")].tap()
-
-        tab(t("Memories", "Anılar")).tap()
-        expect(app.navigationBars[t("Memories", "Anılar")])
-        snap("memories")
-
-        tab(t("Players", "Oyuncular")).tap()
+        launch(fresh: true)
+        app.tabBars.buttons[t("Memories", "Anılar")].tap()
+        expect(app.buttons["memory"].firstMatch)
+        snap("04-memories")
+        app.tabBars.buttons[t("Players", "Oyuncular")].tap()
         expect(app.navigationBars[t("Players", "Oyuncular")])
-        snap("players")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "1. Deniz: ")).firstMatch.tap()
-        expect(app.staticTexts[t("Leads the standings", "Sıralamanın lideri")])
-        snap("player")
-        app.navigationBars.buttons.firstMatch.tap()
+        snap("05-players")
 
-        // The larger island, with the printed set.
-        openIsland()
-        app.buttons[t("Island settings", "Ada ayarları")].tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t("5–6 extension", "5–6 genişleme"))).firstMatch.tap()
-        app.buttons[t("Build with these settings", "Bu ayarlarla yeni ada kur")].tap()
-        Thread.sleep(forTimeInterval: 1)
-        snap("board-3d")
+        // Tonight's island.
+        launch()
+        expect(app.buttons["game.island"])
+        app.buttons["game.island"].tap()
+        expect(app.buttons["island.build"])
+        app.buttons["island.build"].tap()
+        expect(app.staticTexts[t("Tonight's island", "Bu akşamın adası")])
+        snap("01-board")
+
+        // A hand of cards: seven different numbers, doubled.
+        start("game.flip7", t("Start counting", "Saymaya başla"))
+        expect(app.buttons["card.1"])
+        for number in [1, 3, 5, 8, 9, 11, 12] { app.buttons["card.\(number)"].tap() }
+        app.buttons["extra.double"].tap()
+        snap("02-hand")
+
+        // A score sheet, half filled.
+        start("game.harmonies", t("Start scoring", "Puanlamaya başla"))
+        expect(app.buttons["trees.plus"])
+        for (piece, times) in [("bushes", 1), ("trees", 2), ("tallTrees", 2), ("mountain2", 2)] {
+            for _ in 0..<times { app.buttons["\(piece).plus"].tap() }
+        }
+        snap("03-sheet")
     }
 }
