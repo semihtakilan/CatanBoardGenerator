@@ -281,3 +281,21 @@ anlatır.
 ekranlar `Screens/CounterScreen.swift` ve `Screens/HandSheet.swift`; anıdaki puan
 görünümleri `Screens/ScoreViews.swift`. Anının `game` ve `scoreData` alanları isteğe
 bağlıdır: eski anılar ada oyunu sayılır.
+
+## 9. Sürüm 1.3: Okey, 101 ve Cascadia
+
+- **Okey ve 101** Oyunlar yolunda tek durakta, üstteki seçimle değişir; ikisinin yarım oyunu ayrı
+  saklanır (`okey.v1`, `okey101.v1`). Kurallar `BoardCore/Okey.swift` ve `Okey101.swift` içinde.
+  Yazılı kaynaklar (pagat.com, okey.gg) sıradan elde aynı, özel bitişlerin neyi katladığında
+  farklı. Seçilen: okeyle, çiftle, elden bitiş eli ikiye, ikisi birden dörde katlar; elde
+  kalan okey hep 101'dir. Katlama kurulumda kapatılır, bir oyuncunun el puanı elle yazılabilir.
+  Okey'de çift + okeyin 8 düşürmesi kaynaklarda yok, bizim seçimimizdir.
+- **Cascadia** oyun sonu puan kâğıdıdır (`cascadia.v1`). Resmî kitapçık okunamadı (dosya büyük);
+  A–D ve aile kartlarının puanları birbirini tutan iki ikincil kaynaktan, orta kart tek
+  kaynaktan. Tek kişilik oyun ve Landmarks eklentisi yok.
+- **Paylaşılan galibiyet.** Eşler ve sonuna kadar eşit kalanlar birlikte kazanır. Adlar anının
+  `scores` alanındaki `winners` listesindedir: yeni CloudKit alanı yoktur. 1.2 kullanan bir parti
+  üyesi yalnızca ilk kazananı görür, 101'de sıralamayı da yüksekten düşüğe dizer.
+- **Görseller** `Design/draw_games.py` ile çizilir.
+- **Adlar.** Cascadia adı mağaza metinlerinde ve görsellerinde geçmez. Okey ve 101 geleneksel
+  oyunlardır, adları geçer.

@@ -13,8 +13,14 @@ TURN THE CARDS, SKIP THE MATH
 • A counter for card games: tap the cards each player turned up and the round adds itself up.
 • Totals and places stay in sight until the game is over.
 
+OKEY AND 101, HAND BY HAND
+• Say who finished the hand and how, and the points are written. Alone or in pairs.
+• In 101 it knows what to write for those who never opened, opened with pairs or still hold an okey.
+• Doubling follows your table's rules, and any score can be written by hand.
+
 YOU GROW THE FOREST, WE COUNT IT
 • An end-of-game score sheet for token games of trees, mountains and animals: count what each board holds and the sheet does the sums.
+• Another sheet for tile games of forests, rivers and wildlife: pick tonight's scoring cards, and it compares the largest habitats for you.
 • All level? It helps you settle who won.
 • Close the app and the points you entered are still there.
 

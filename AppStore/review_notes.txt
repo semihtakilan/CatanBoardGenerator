@@ -1,15 +1,17 @@
 APP PURPOSE
-Tablefolk (called "Board Night: Island Setup" until this version) is a companion for game nights with board and card games the user already owns. It lays out the map of a hex-tile island game and shows how to set it up, keeps the score of two other games, and records each game: who played, who won, a photo and a note. Nothing is played inside the app.
+Tablefolk (called "Board Night: Island Setup" before 1.2) is a companion for game nights with board and card games the user already owns. It lays out the map of a hex-tile island game and shows how to set it up, keeps the score of five other games, and records each game: who played, who won, a photo and a note. Nothing is played inside the app.
 
 HOW TO REACH EVERYTHING (no account, no sign-in, no purchases)
-1. The Games tab shows a road with one stop per tool. "Catan": choose the box and the layout, then "Build the island". "Shuffle" builds another; the slider button opens its settings, with the board's two looks.
+1. The Games tab shows a road with one stop per tool. "Catan": choose the box and the layout, then "Build the island". "Shuffle" builds another; the slider button opens its settings.
 2. "Set up step by step" walks through tiles, tokens and ports.
 3. The Memories tab lists the recorded games. "+" adds one (who played, who won; photo, title, note optional).
 4. The Players tab lists the group with their wins. "+" adds a player.
 
-SCORING (new in 1.2)
-"Flip 7" on the Games tab is a score sheet for a card game played with real cards. Pick two or more players, "Start counting", tap a player, tap the cards they turned up: the app adds up the round. "End round" closes it. At 200 points the result shows; "Save to memories" records it. The app deals or draws no cards.
-"Harmonies" is an end-of-game score sheet for a board game: pick two to four players, "Start scoring", tap a player and count what their board holds. "Show the result", then "Save to memories".
+SCORING
+"Flip 7" on the Games tab counts a card game played with real cards: pick two or more players, "Start counting", tap a player, tap the cards they turned up. "End round" closes it. At 200 points the result shows; "Save to memories" records it.
+"Harmonies" and, new in 1.3, "Cascadia" are end-of-game score sheets for board games: pick two to four players, "Start scoring", tap a player and count what their board holds. "Show the result", then "Save to memories".
+New in 1.3: "Okey and 101" counts two traditional games played with real tiles. Pick four players, "Start counting"; "End hand" asks who finished and how. No betting, no money, no prizes.
+The app deals no cards or tiles.
 
 PARTIES (optional)
 A group shares its game nights through iCloud (CloudKit sharing). No sign-up, no developer server.
@@ -35,8 +37,8 @@ DATA AND NETWORK
 - Apart from iCloud for parties, the only network request goes to Apple's lookup (itunes.apple.com/lookup), to see whether a newer version is out; if so, an alert offers "Update" or "Later".
 
 CONTENT
-- The app is not affiliated with or endorsed by any game publisher. Inside the app the names "Catan", "Flip 7" and "Harmonies" only say which game a tool or a memory is for, and the Games tab says so; no logo, artwork or card design of a publisher is used.
-- All artwork is the developer's own: the 3D pieces are rendered from the developer's models, the resource pictures come from the developer's cards, the flat tiles, scenes, emblems, cards and pieces were made for this app.
+- The app is not affiliated with or endorsed by any game publisher. Inside the app the names "Catan", "Flip 7", "Harmonies" and "Cascadia" only say which game a tool or a memory is for, and the Games tab says so; no logo, artwork or card design of a publisher is used.
+- All artwork is the developer's own or was made for this app.
 
 REGIONS
 The same in every region. English and Turkish, by device language.
