@@ -256,8 +256,12 @@ struct GameChips<Value: Hashable>: View {
         ViewThatFits(in: .horizontal) {
             row(close: false)
             row(close: true)
-            ScrollView(.horizontal, showsIndicators: false) {
-                row(close: false).padding(.horizontal, 20)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    row(close: false).padding(.horizontal, 20)
+                }
+                // The one picked is in sight from the start.
+                .onAppear { proxy.scrollTo(selection, anchor: .center) }
             }
             // This row runs to the screen's edges, past the form's margins.
             .padding(.horizontal, -20)
