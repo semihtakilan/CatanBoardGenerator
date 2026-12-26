@@ -405,6 +405,9 @@ struct WorldPage<Content: View>: View {
     let title: Text
     /// There are buttons in the bar: the stars that would lie on them stay away.
     var barred = true
+    /// There is a way back in the bar, where the title would run through its words: it fades
+    /// before it gets there.
+    var backed = false
     /// Gets the width, and the height between the title and the page's foot.
     @ViewBuilder let content: (CGSize) -> Content
     /// The title has gone under the bar, which then shows it.
@@ -427,6 +430,9 @@ struct WorldPage<Content: View>: View {
                         .padding(.horizontal, 16)
                         .offset(y: -5)
                         .frame(height: line, alignment: .topLeading)
+                        .visualEffect { [backed] words, place in
+                            words.opacity(backed ? 1 - (bar - place.frame(in: .global).minY) / 16 : 1)
+                        }
                         // The land's highest tops stand behind it.
                         .zIndex(1)
                     content(CGSize(width: screen.size.width, height: max(0, screen.size.height - line)))
@@ -437,7 +443,7 @@ struct WorldPage<Content: View>: View {
                         .frame(width: screen.size.width, height: 160)
                         .offset(y: -bar)
                 }
-                .background { HoldStill(line: line - 12, passed: $passed) }
+                .background { HoldStill(line: backed ? 20 : line - 12, passed: $passed) }
             }
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -636,7 +642,7 @@ struct LandPage<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        WorldPage(title: Text(verbatim: land.game.name)) { room in
+        WorldPage(title: Text(verbatim: land.game.name), backed: true) { room in
             VStack(spacing: 0) {
                 content
                 Spacer(minLength: 0)
