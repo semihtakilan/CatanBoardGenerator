@@ -295,6 +295,12 @@ enum GameFilter: Hashable {
         }
     }
 
+    /// The one game looked at.
+    var game: GameKind? {
+        if case .only(let kind) = self { return kind }
+        return nil
+    }
+
     func counts(_ memory: GameMemory) -> Bool {
         switch self {
         case .all: return true

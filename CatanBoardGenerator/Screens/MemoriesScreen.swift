@@ -157,7 +157,11 @@ struct MemoriesScreen: View {
             }
         }
         .sheet(isPresented: $showForm) {
-            MemoryFormView(offeredBoard: app.island)
+            // Looking at one game's memories, a new one is most likely about that game. Should it
+            // be about another, all are shown again: what was just saved must be there to see.
+            MemoryFormView(offeredBoard: app.island, game: filter.game) { memory in
+                if !looked.counts(memory) { looked = .all }
+            }
         }
     }
 

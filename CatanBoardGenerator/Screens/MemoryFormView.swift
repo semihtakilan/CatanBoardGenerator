@@ -12,7 +12,7 @@ struct MemoryFormView: View {
     private let board: IslandConfig?
     /// The game a new memory is about, when whoever opens the form knows it.
     private let preset: GameKind?
-    private let onSaved: () -> Void
+    private let onSaved: (GameMemory) -> Void
 
     /// What the row of games offers: a game, or a new one to be named.
     private enum Pick: Hashable {
@@ -51,7 +51,7 @@ struct MemoryFormView: View {
     @State private var photoFailed = false
     @State private var showCamera = false
     @State private var askDiscard = false
-    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, game: GameKind? = nil, onSaved: @escaping () -> Void = {}) {
+    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, game: GameKind? = nil, onSaved: @escaping (GameMemory) -> Void = { _ in }) {
         self.editing = editing
         self.preset = game
         self.onSaved = onSaved
@@ -450,7 +450,7 @@ struct MemoryFormView: View {
         try? context.save()
         party.saved(memory, share: draft.share)
         dismiss()
-        onSaved()
+        onSaved(memory)
     }
 }
 
