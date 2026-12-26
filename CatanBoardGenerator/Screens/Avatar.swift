@@ -31,6 +31,7 @@ struct Avatar: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Theme.cardLine, lineWidth: size < 30 ? 1.2 : 1.8))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label ?? name)
         .accessibilityAddTraits(.isImage)
@@ -53,7 +54,7 @@ struct FaceCell: View {
                     if crowned { Crown(size: size * 0.36).offset(y: -size * 0.27) }
                 }
             Text(name)
-                .font(.system(size: 13, weight: .semibold))
+                .type(13, .semibold)
                 .foregroundStyle(Theme.text)
                 .lineLimit(1)
         }

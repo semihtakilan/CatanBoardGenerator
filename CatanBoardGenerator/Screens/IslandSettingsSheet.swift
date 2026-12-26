@@ -2,9 +2,10 @@ import SwiftUI
 import BoardCore
 
 /// Tonight's island's settings, changed without leaving the board: the box, balanced or
-/// random, and the rules. It opens on the island's own settings. Nothing changes until
+/// random, and the rules. It opens on the island's own settings. Those change nothing until
 /// "Build with these settings"; closing the sheet keeps the island and the settings as
-/// they were.
+/// they were, and once something is changed the button that closes it says so. Only the look
+/// of the pieces, which leaves the island alone, changes at once.
 struct IslandSettingsSheet: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.dismiss) private var dismiss
@@ -14,14 +15,25 @@ struct IslandSettingsSheet: View {
     @State private var avoidClusters: Bool
     @State private var shufflePorts: Bool
     @State private var height: CGFloat = 560
+    @State private var askRebuild = false
+    private let current: IslandConfig
+    private let clustersAtFirst: Bool
 
     /// `avoidClustersSetting`: where the settings left the rule. A random island has no
     /// rules, so for one the switch starts from there.
     init(current: IslandConfig, avoidClustersSetting: Bool) {
+        self.current = current
+        clustersAtFirst = current.mode == .balanced ? current.avoidClusters : avoidClustersSetting
         _pack = State(initialValue: current.pack)
         _mode = State(initialValue: current.mode)
-        _avoidClusters = State(initialValue: current.mode == .balanced ? current.avoidClusters : avoidClustersSetting)
+        _avoidClusters = State(initialValue: clustersAtFirst)
         _shufflePorts = State(initialValue: current.shufflePorts)
+    }
+
+    /// Something is chosen that this island is not: it takes a new one to have it.
+    private var changed: Bool {
+        pack != current.pack || mode != current.mode || shufflePorts != current.shufflePorts
+            || (mode == .balanced && avoidClusters != clustersAtFirst)
     }
 
     var body: some View {
@@ -29,12 +41,18 @@ struct IslandSettingsSheet: View {
         // in reach at the bottom.
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Island settings")
-                    .font(.display(22))
-                    .foregroundStyle(Theme.text)
+                HStack {
+                    Text("Island settings")
+                        .display(22)
+                        .foregroundStyle(Theme.text)
+                    Spacer()
+                    Button(changed ? "Cancel" : "Done") { dismiss() }
+                        .buttonStyle(SmallButtonStyle(wide: false))
+                        .accessibilityIdentifier("settings.close")
+                }
+                LookChoice()
                 PackChoice(pack: $pack)
                 DistributionChoice(mode: $mode, avoidClusters: $avoidClusters, shufflePorts: $shufflePorts)
-                AboutLine()
             }
             .padding(.horizontal, 20)
             .padding(.top, 26)
@@ -47,10 +65,9 @@ struct IslandSettingsSheet: View {
         .onPreferenceChange(SheetHeight.self) { height = $0 }
         .safeAreaInset(edge: .bottom) {
             Button {
-                app.rebuildIsland(pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
-                dismiss()
+                if app.setupStep > 0 { askRebuild = true } else { rebuild() }
             } label: {
-                Label("Build with these settings", systemImage: "dice.fill")
+                PrintLabel("Build with these settings", icon: .dice)
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.horizontal, 20)
@@ -62,28 +79,12 @@ struct IslandSettingsSheet: View {
         .presentationDetents([.height(height + 76)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.bg)
-    }
-}
-
-/// The app's version and its privacy policy, on the one settings surface the app has.
-struct AboutLine: View {
-    /// Where the privacy policy is published (the `docs` folder of the repository).
-    static let privacyPolicy = URL(string: "https://semihtakilan.github.io/CatanBoardGenerator/privacy.html")!
-
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        .startOver(isPresented: $askRebuild, action: rebuild)
     }
 
-    var body: some View {
-        HStack(spacing: 6) {
-            Text("Version \(version)")
-            Text(verbatim: "·")
-            Link("Privacy policy", destination: AboutLine.privacyPolicy)
-                .foregroundStyle(Theme.accent)
-        }
-        .font(.system(size: 13))
-        .foregroundStyle(Theme.muted)
-        .frame(maxWidth: .infinity)
+    private func rebuild() {
+        app.rebuildIsland(pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
+        dismiss()
     }
 }
 
@@ -107,13 +108,28 @@ struct ChoiceGroup<Content: View>: View {
     }
 }
 
+/// "Look": the owners' printed set, or flat cardboard.
+private struct LookChoice: View {
+    @EnvironmentObject private var app: AppState
+
+    var body: some View {
+        ChoiceGroup(String(localized: "Look")) {
+            ChoicePills(options: [(Look.set3d, String(localized: "3D set")), (Look.classic, String(localized: "Classic"))], selection: $app.look)
+            Text("Changes right away, the island stays the same.")
+                .type(13)
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 2)
+        }
+    }
+}
+
 /// "Game": the box the island is built from.
 struct PackChoice: View {
     @Binding var pack: Pack
 
     var body: some View {
         ChoiceGroup(String(localized: "Game")) {
-            HStack(spacing: 10) {
+            Pair {
                 PackCard(pack: .base, title: String(localized: "Base game"), detail: String(localized: "3–4 players\n19 tiles"),
                          selected: pack == .base) { pack = .base }
                 PackCard(pack: .ext, title: String(localized: "5–6 extension"), detail: String(localized: "5–6 players\n30 tiles"),
@@ -134,13 +150,13 @@ struct DistributionChoice: View {
             ChoicePills(options: [(Mode.balanced, String(localized: "Balanced")), (Mode.random, String(localized: "Random"))], selection: $mode)
 
             Text(mode == .balanced ? "Resources and luck are spread evenly over the island." : "No rules, pure luck. For those who like chaos.")
-                .font(.system(size: 13))
+                .type(13)
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 2)
 
             VStack(spacing: 0) {
                 RuleRow(title: String(localized: "Keep same resources apart"), isOn: $avoidClusters, locked: mode == .random)
-                Divider().overlay(Theme.line)
+                Rectangle().fill(Theme.line).frame(height: 1).padding(.horizontal, 14)
                 RuleRow(title: String(localized: "Shuffle the ports too"), isOn: $shufflePorts, locked: false)
             }
             .card()
@@ -162,28 +178,28 @@ private struct PackCard: View {
                     PackGlyph(pack: pack, color: selected ? Theme.strong : Theme.edge)
                         .frame(width: 54, height: 48)
                     Spacer(minLength: 0)
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 20))
-                        .foregroundStyle(selected ? Theme.accent : Theme.edge)
-                        .accessibilityHidden(true)
+                    if selected {
+                        PrintDisc(icon: .check, size: 26, flat: true)
+                    } else {
+                        PrintPlate(face: Theme.well, radius: 13, line: 1.6, ink: Theme.cardLine, seed: 5).frame(width: 26, height: 26)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.display(17))
+                        .display(17)
                     Text(detail)
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                 }
             }
             .multilineTextAlignment(.leading)
             .foregroundStyle(Theme.text)
             .padding(14)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(selected ? Theme.selected : Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(selected ? Theme.accent : Theme.line, lineWidth: selected ? 2 : 1))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .card(face: selected ? Theme.selected : Theme.card, ink: selected ? Theme.accent : Theme.cardLine, line: selected ? 2.4 : 1.6)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -220,12 +236,13 @@ private struct RuleRow: View {
 
     var body: some View {
         Toggle(title, isOn: locked ? .constant(false) : $isOn)
-            .font(.system(size: 15, weight: .medium))
+            .type(15, .medium)
             .foregroundStyle(Theme.text)
-            .tint(Theme.switchOn)
+            .toggleStyle(PrintToggleStyle())
             .disabled(locked)
             .opacity(locked ? 0.45 : 1)
             .padding(.horizontal, 14)
+            .padding(.vertical, 4)
             .frame(minHeight: 50)
     }
 }

@@ -50,6 +50,10 @@ enum Theme {
     static let well = Color(light: 0xEADFCB, dark: 0x362A21)
     /// The edge of a button, a dashed outline, a mark that is switched off.
     static let edge = Color(light: 0xCDBB9E, dark: 0x5C4A3B)
+    /// The printed outline of a card, and of a block of wood.
+    static let cardLine = Color(light: 0x3A2015, dark: 0x7E664E)
+    static let blockLine = Color(light: 0x3A2015, dark: 0x120B07)
+    static let cardShadow = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.45) : UIColor(red: 0.23, green: 0.125, blue: 0.08, alpha: 0.24) })
 
     // Ink
     static let text = Color(uiColor: UI.text)
@@ -74,7 +78,7 @@ enum Theme {
     static let red = Color(hex: 0xDE4343)
 
     // Roles
-    static let accent = Color(light: 0xB15533, dark: 0xD26B42)
+    static let accent = Color(light: 0xAA502F, dark: 0xD26B42)
     static let onAccent = Color(hex: 0xFFF6E8)
     /// The side of a pressed-in accent button.
     static let accentDeep = Color(light: 0x7E3A20, dark: 0x87401F)
@@ -97,12 +101,15 @@ enum Theme {
         static let card = UIColor.paper(light: 0xFFFBF3, dark: 0x29201A)
         static let line = UIColor.paper(light: 0xE2D5BF, dark: 0x46382D)
         static let text = UIColor.paper(light: 0x2B1D14, dark: 0xF3EADB)
-        static let muted = UIColor.paper(light: 0x8A7766, dark: 0xA89786)
+        /// Readable on every paper of the app: at least 4.5 to 1.
+        static let muted = UIColor.paper(light: 0x725F50, dark: 0xA89786)
     }
 }
 
 extension Font {
     /// The serif used for titles, like the lettering on a game box.
+    /// At this size whatever the phone's text size: for words that are part of a picture.
+    /// Everything else uses `type` and `display` on the view.
     static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
         .system(size: size, weight: weight, design: .serif)
     }
@@ -122,24 +129,24 @@ struct TerrainInfo {
     /// The terrain's colour in the printed set.
     let face: Color
     let ink: Color
-    let symbol: String
+    let symbol: PrintIcon.Name
 }
 
 extension Terrain {
     var info: TerrainInfo {
         switch self {
         case .forest:
-            return TerrainInfo(name: String(localized: "Forest"), resource: String(localized: "Lumber"), face: Theme.forest, ink: Color(hex: 0xF3F5EA), symbol: "tree.fill")
+            return TerrainInfo(name: String(localized: "Forest"), resource: String(localized: "Lumber"), face: Theme.forest, ink: Color(hex: 0xF3F5EA), symbol: .pine)
         case .hills:
-            return TerrainInfo(name: String(localized: "Hills"), resource: String(localized: "Brick"), face: Theme.brick, ink: Color(hex: 0xFFEFE6), symbol: "rectangle.split.2x2.fill")
+            return TerrainInfo(name: String(localized: "Hills"), resource: String(localized: "Brick"), face: Theme.brick, ink: Color(hex: 0xFFEFE6), symbol: .bricks)
         case .pasture:
-            return TerrainInfo(name: String(localized: "Pasture"), resource: String(localized: "Wool"), face: Theme.grass, ink: Color(hex: 0xF0FAEC), symbol: "cloud.fill")
+            return TerrainInfo(name: String(localized: "Pasture"), resource: String(localized: "Wool"), face: Theme.grass, ink: Color(hex: 0xF0FAEC), symbol: .sheep)
         case .fields:
-            return TerrainInfo(name: String(localized: "Fields"), resource: String(localized: "Grain"), face: Theme.wheat, ink: Color(hex: 0x4A3606), symbol: "laurel.leading")
+            return TerrainInfo(name: String(localized: "Fields"), resource: String(localized: "Grain"), face: Theme.wheat, ink: Color(hex: 0x4A3606), symbol: .wheat)
         case .mountains:
-            return TerrainInfo(name: String(localized: "Mountains"), resource: String(localized: "Ore"), face: Theme.stone, ink: Color(hex: 0xF2F5F9), symbol: "mountain.2.fill")
+            return TerrainInfo(name: String(localized: "Mountains"), resource: String(localized: "Ore"), face: Theme.stone, ink: Color(hex: 0xF2F5F9), symbol: .peaks)
         case .desert:
-            return TerrainInfo(name: String(localized: "Desert"), resource: String(localized: "No number token"), face: Theme.cream, ink: Color(hex: 0x5A4A26), symbol: "sun.max.fill")
+            return TerrainInfo(name: String(localized: "Desert"), resource: String(localized: "No number token"), face: Theme.cream, ink: Color(hex: 0x5A4A26), symbol: .desert)
         }
     }
 }
@@ -167,53 +174,13 @@ extension Date {
 
 // MARK: Shared styles
 
-struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var enabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 16, weight: .bold))
-            .foregroundStyle(Theme.onAccent)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .background(Theme.accentDeep, in: RoundedRectangle(cornerRadius: 16, style: .continuous).offset(y: configuration.isPressed ? 0 : 3))
-            .offset(y: configuration.isPressed ? 3 : 0)
-            .opacity(enabled ? 1 : 0.4)
-    }
-}
-
-struct SecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Theme.strong)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1.5))
-            .background(Theme.edge, in: RoundedRectangle(cornerRadius: 16, style: .continuous).offset(y: configuration.isPressed ? 0 : 3))
-            .offset(y: configuration.isPressed ? 3 : 0)
-    }
-}
-
 extension View {
     /// The small heading above a group ("Game", "Distribution").
     func sectionLabel() -> some View {
-        self.font(.system(size: 12, weight: .bold))
+        self.type(12, .bold)
             .kerning(1.2)
             .textCase(.uppercase)
             .foregroundStyle(Theme.muted)
-    }
-
-    /// The standard paper card.
-    func card(radius: CGFloat = 16) -> some View {
-        self.background(Theme.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
-            .shadow(color: Theme.shadow.opacity(0.07), radius: 8, y: 3)
     }
 }
 
@@ -223,38 +190,91 @@ struct Crown: View {
     var color: Color = Theme.crown
 
     var body: some View {
-        Image(systemName: "crown.fill")
-            .font(.system(size: size * 0.8))
+        PrintIcon(.crown, size: size * 1.1)
             .foregroundStyle(color)
-            .accessibilityHidden(true)
     }
 }
 
-/// Two choices side by side: a warmer stand-in for the system's segmented control.
-struct ChoicePills<Value: Hashable>: View {
-    let options: [(value: Value, title: String)]
-    @Binding var selection: Value
-    var compact = false
+// MARK: - Text size
+
+extension View {
+    /// Words at this size, larger or smaller with the phone's text size.
+    func type(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
+        modifier(ScaledType(size: size, weight: weight, design: .default))
+    }
+
+    /// The same for titles, names and numbers, in the app's serif.
+    func display(_ size: CGFloat, _ weight: Font.Weight = .bold) -> some View {
+        modifier(ScaledType(size: size, weight: weight, design: .serif))
+    }
+}
+
+private struct ScaledType: ViewModifier {
+    let size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: scaled, weight: weight, design: design))
+    }
+
+    /// Large words grow less than small ones, as the system's own do.
+    private var scaled: CGFloat {
+        let style: UIFont.TextStyle = size >= 28 ? .largeTitle : size >= 20 ? .title2 : size >= 14 ? .body : .footnote
+        return UIFontMetrics(forTextStyle: style)
+            .scaledValue(for: size, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize)))
+    }
+}
+
+extension View {
+    /// The words on a button, and others with little room: on one line, or on two once they are very large.
+    func buttonWords(_ alignment: TextAlignment = .center) -> some View { modifier(ButtonWords(alignment: alignment)) }
+
+    /// A limit for words that share their place with a picture.
+    func onPicture() -> some View { dynamicTypeSize(...DynamicTypeSize.xxLarge) }
+
+    /// The same for the title of a sheet, between the buttons at its top.
+    func sheetTitle() -> some View {
+        display(18)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 74)
+            .foregroundStyle(Theme.text)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct ButtonWords: ViewModifier {
+    let alignment: TextAlignment
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            .minimumScaleFactor(typeSize > .xLarge ? 0.6 : 0.8)
+            .multilineTextAlignment(alignment)
+    }
+}
+
+/// Side by side, or one under the other once the words are too large for that.
+struct Pair<Content: View>: View {
+    var spacing: CGFloat = 10
+    var alignment: HorizontalAlignment = .center
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(options, id: \.value) { option in
-                let on = option.value == selection
-                Button {
-                    withAnimation(.snappy(duration: 0.2)) { selection = option.value }
-                } label: {
-                    Text(option.title)
-                        .font(.system(size: compact ? 14 : 15, weight: .semibold))
-                        .foregroundStyle(on ? Theme.onStrong : Theme.soft)
-                        .frame(maxWidth: .infinity, minHeight: compact ? 34 : 40)
-                        .background(on ? Theme.strong : .clear, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .padding(4)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: alignment, spacing: spacing)) : AnyLayout(HStackLayout(spacing: spacing))
+        layout { content }
+            // Equally high side by side.
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension Array where Element == GridItem {
+    /// Faces with their names under them: four in a row, or two once the names are very large.
+    static func faces(_ typeSize: DynamicTypeSize) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 4)
     }
 }

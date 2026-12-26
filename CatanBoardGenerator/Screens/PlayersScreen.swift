@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import BoardCore
 
-/// "Players": everyone in the group, ranked by their wins. A player opens to their own
-/// page with their photo, their figures and the games they played.
+/// "Players": everyone in the group, ranked by their wins: the first three on the village
+/// green's stumps, the others in the grass below. A player opens to their own page with
+/// their photo, their figures and the games they played.
 struct PlayersScreen: View {
     @EnvironmentObject private var party: PartyStore
     @Query(sort: \Player.createdAt) private var players: [Player]
@@ -13,22 +14,58 @@ struct PlayersScreen: View {
     @State private var counted = GameFilter.all
 
     var body: some View {
-        Group {
-            if players.isEmpty {
-                empty
-            } else {
-                list
-            }
+        let all = party.visible(memories)
+        // The choice is only offered once more than one game has been played.
+        let kinds = GameKind.inOrder(Set(all.map(\.kind)))
+        let mixed = !players.isEmpty && kinds.count > 1
+        // A game whose last memory was deleted is no longer there to count.
+        let filter = mixed && GameFilter.choices(kinds).contains(counted) ? counted : .all
+        let records = Standings.records(of: players, in: all.filter(filter.counts))
+        let leaders = Standings.leaders(records)
+        let photos = players.photos
+        let places: [Place] = Standings.places(records).compactMap { record, rank in
+            guard let player = players.first(where: { $0.name == record.name }) else { return nil }
+            return Place(rank: rank, record: record, player: player, photo: photos[record.name], leads: leaders.contains(record.name),
+                         me: party.isMe(player), member: party.inParty && player.isShared && player.ownerID != nil)
         }
-        .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle("Players")
+        return WorldPage(title: Text("Players")) { room in
+            let width = room.width
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Games played and games won.")
+                            .type(15)
+                            .foregroundStyle(Theme.soft)
+                        Spacer(minLength: 8)
+                        if !players.isEmpty {
+                            Text("\(players.count) players")
+                                .type(13)
+                                .foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .onPicture()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    if mixed {
+                        GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, sign: $0.sign, slug: $0.slug) },
+                                  selection: Binding(get: { filter }, set: { counted = $0 }))
+                    }
+                }
+                .padding(.horizontal, 20)
+                // The hills stand up behind it.
+                .zIndex(1)
+                green(places, width: width)
+            }
+            .frame(minHeight: room.height, alignment: .top)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if players.count < Player.rosterLimit {
                     Button {
                         showForm = true
                     } label: {
-                        Image(systemName: "plus").fontWeight(.semibold)
+                        PrintIcon(.plus, size: 20)
+                            .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Add a new player")
                 }
@@ -39,82 +76,194 @@ struct PlayersScreen: View {
         }
     }
 
+    /// The village green: the first three on the stumps, everyone else in the grass below.
+    private func green(_ places: [Place], width: CGFloat) -> some View {
+        // Only those who have played stand on a stump.
+        let standing = places.filter { $0.rank != nil }.prefix(3)
+        let ranks = standing.map(\.rank)
+        let secondUp = ranks.count > 1 && ranks[1] == ranks[0]
+        let thirdUp = ranks.count > 2 && ranks[2] == ranks[1]
+        let stumps = Podium.stumps(secondUp: secondUp, thirdUp: thirdUp)
+        return VStack(spacing: 10) {
+            ZStack(alignment: .topLeading) {
+                ForEach(0..<3, id: \.self) { index in
+                    if standing.indices.contains(index) {
+                        StumpPlace(place: standing[index], stump: stumps[index], width: width)
+                    } else {
+                        // Nobody on it yet: the place it is for, cut into the wood.
+                        Text(verbatim: "\(index + 1)")
+                            .font(.display(width * (index == 0 ? 0.13 : 0.105)))
+                            .foregroundStyle(Theme.chocolate.opacity(0.42))
+                            .scaleEffect(y: 0.72)
+                            .position(x: stumps[index].top.x * width, y: stumps[index].top.y * width)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            .frame(width: width, height: Podium.foot * width, alignment: .topLeading)
+
+            VStack(spacing: 10) {
+                ForEach(places.dropFirst(standing.count)) { place in
+                    NavigationLink(value: place.player) { PlayerRow(place: place) }
+                        .buttonStyle(.plain)
+                }
+                if places.isEmpty { empty }
+                PartyCard()
+            }
+            .padding(.horizontal, 20)
+            // With nobody on the stumps, their bark is free.
+            .padding(.top, standing.isEmpty ? -0.2 * width : 0)
+        }
+        .padding(.bottom, 24)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(alignment: .top) {
+            GeometryReader { land in
+                WorldScenes(width: width, end: land.size.height, start: 0, podium: true)
+                    .frame(height: land.size.height, alignment: .topLeading)
+                    .clipped()
+                PodiumLevels(width: width, secondUp: secondUp, thirdUp: thirdUp)
+                PodiumGlow(width: width)
+            }
+        }
+    }
+
     private var empty: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "person.2.fill")
-                .font(.system(size: 36))
-                .foregroundStyle(Theme.crown)
-                .frame(width: 92, height: 92)
-                .background(Theme.wheat.opacity(0.3), in: Circle())
-                .accessibilityHidden(true)
+        VStack(spacing: 8) {
             Text("No players yet")
-                .font(.display(26))
+                .display(24)
                 .foregroundStyle(Theme.text)
             Text("Add the people at your table and give them photos. Who won how many games shows here.")
-                .font(.system(size: 15))
+                .type(15)
                 .foregroundStyle(Theme.soft)
                 .multilineTextAlignment(.center)
             Button("Add the first player") { showForm = true }
                 .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: 220)
-                .padding(.top, 8)
+                .padding(.vertical, 8)
         }
-        .padding(.horizontal, 40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // The party is offered here too: a group can start with it.
-        .safeAreaInset(edge: .bottom) {
-            PartyCard()
-                .padding(.horizontal, 20)
-                .padding(.bottom, 16)
-        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .card(radius: 18)
+    }
+}
+
+/// A player's place in the standings, with what is shown there.
+private struct Place: Identifiable {
+    /// Shared by equals; none before the first game.
+    let rank: Int?
+    let record: PlayerRecord
+    let player: Player
+    let photo: Data?
+    let leads: Bool
+    /// This phone's own profile in the party.
+    let me: Bool
+    /// Somebody's profile in the party.
+    let member: Bool
+
+    var id: String { record.name }
+
+    var spoken: Text {
+        Text(verbatim: (rank.map { "\($0). " } ?? "") + "\(record.name): \(record.gamesText), \(record.winsText)" + (me ? ", " + String(localized: "You") : member ? ", " + String(localized: "In the party") : ""))
+    }
+}
+
+/// "You": the mark on this phone's own profile.
+private struct MeTag: View {
+    var body: some View {
+        Text("You")
+            .type(11, .bold)
+            .foregroundStyle(Theme.onStrong)
+            .padding(.horizontal, 7)
+            .frame(minHeight: 18)
+            .background(HandCut(radius: 6, seed: 9, wobble: 0.4).fill(Theme.strong))
+    }
+}
+
+/// One of the three stumps: the player stands on it, their name and figures are nailed to
+/// its bark.
+private struct StumpPlace: View {
+    let place: Place
+    let stump: Podium.Stump
+    let width: CGFloat
+
+    /// Everyone in the first place, not only the one in the middle.
+    private var first: Bool { place.rank == 1 }
+    private var face: CGFloat { width * (first ? 0.215 : 0.175) }
+    private var label: CGFloat { stump.label * width }
+    /// Where the player's head is, and where their label is nailed.
+    private var top: CGFloat { (stump.top.y + 0.02) * width - face }
+    private var nail: CGFloat { (stump.bark + 0.022) * width }
+
+    var body: some View {
+        NavigationLink(value: place.player) { standing }
+            .buttonStyle(PressStyle())
+            // Moved as a whole: a button whose label moves inside it is not found by a tap.
+            .offset(x: stump.top.x * width - label / 2, y: top)
     }
 
-    private var list: some View {
-        let all = party.visible(memories)
-        // The choice is only offered once more than one game has been played.
-        let kinds = GameKind.inOrder(Set(all.map(\.kind)))
-        let mixed = kinds.count > 1
-        // A game whose last memory was deleted is no longer there to count.
-        let filter = mixed && GameFilter.choices(kinds).contains(counted) ? counted : .all
-        let records = Standings.records(of: players, in: all.filter(filter.counts))
-        let ranked = Standings.ranked(records)
-        let leaders = Standings.leaders(records)
-        let photos = players.photos
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                PartyCard()
-                    .padding(.bottom, 8)
-
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Games played and games won.")
-                        .font(.system(size: 14))
-                        .foregroundStyle(Theme.muted)
-                    Spacer(minLength: 8)
-                    Text("\(players.count) players")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.muted)
+    private var standing: some View {
+        ZStack(alignment: .top) {
+            // Their shadow on the wood.
+            Ellipse()
+                .fill(Theme.ink.opacity(0.3))
+                .frame(width: face * 0.86, height: face * 0.2)
+                .offset(y: face * 0.92)
+            Avatar(name: place.record.name, photo: place.photo, size: face, highlighted: place.leads)
+                .overlay(Circle().strokeBorder(place.leads ? Theme.crown : Theme.blockLine, lineWidth: place.leads ? 3 : 2))
+                // The thickness of the token.
+                .background(Circle().fill(Theme.blockLine).offset(y: 3))
+                .overlay(alignment: .top) {
+                    if place.leads { Crown(size: face * 0.36).offset(y: -face * 0.27) }
                 }
-                .padding(.bottom, 6)
-
-                if mixed {
-                    GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, symbol: $0.symbol, slug: $0.slug) },
-                              selection: Binding(get: { filter }, set: { counted = $0 }))
-                        .padding(.bottom, 6)
+                .overlay(alignment: .bottom) {
+                    if place.me { MeTag().offset(y: 5) }
                 }
-
-                ForEach(Array(ranked.enumerated()), id: \.element.name) { index, record in
-                    if let player = players.first(where: { $0.name == record.name }) {
-                        NavigationLink(value: player) {
-                            PlayerRow(rank: index + 1, record: record, photo: photos[record.name], leads: leaders.contains(record.name),
-                                      me: party.isMe(player), member: party.inParty && player.isShared && player.ownerID != nil)
-                        }
-                        .buttonStyle(.plain)
+            VStack(spacing: 1) {
+                HStack(spacing: 4) {
+                    Text(place.record.name)
+                        .display(first ? 18 : 16)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if place.member && !place.me {
+                        PrintIcon(.people, size: 13).foregroundStyle(Theme.accent)
                     }
                 }
+                HStack(spacing: 4) {
+                    Crown(size: 13, color: place.record.wins > 0 ? Theme.crown : Theme.edge)
+                    Text(verbatim: "\(place.record.wins)")
+                        .display(16)
+                        .foregroundStyle(place.record.wins > 0 ? Theme.text : Theme.muted)
+                }
+                Text(place.record.games == 0 ? String(localized: "No games yet") : "\(place.record.gamesText) · \(place.record.rateText)")
+                    .type(11, .medium)
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .foregroundStyle(Theme.text)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .frame(width: label)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .card(radius: 12)
+            .overlay(alignment: .topLeading) {
+                if let rank = place.rank {
+                    Text(verbatim: "\(rank)")
+                        .font(.display(13))
+                        .foregroundStyle(Theme.onAccent)
+                        .frame(width: 22, height: 22)
+                        .background(PrintPlate(face: Theme.accent, side: Theme.accentDeep, depth: 2, radius: 11, line: 1.6, seed: 5))
+                        .offset(x: -7, y: -8)
+                }
+            }
+            .offset(y: nail - top)
         }
+        .frame(width: label, height: nail - top + 70, alignment: .top)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(place.spoken)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -127,15 +276,15 @@ enum GameFilter: Hashable {
 
     var title: String {
         switch self {
-        case .all: return String(localized: "All games")
+        case .all: return String(localized: "All", comment: "The games filter: every game")
         case .only(let kind): return kind.name
         }
     }
 
-    var symbol: String {
+    var sign: GameSign {
         switch self {
-        case .all: return "square.grid.2x2.fill"
-        case .only(let kind): return kind.symbol
+        case .all: return .symbol(.grid)
+        case .only(let kind): return kind.sign
         }
     }
 
@@ -144,6 +293,12 @@ enum GameFilter: Hashable {
         case .all: return "all"
         case .only(let kind): return kind.slug
         }
+    }
+
+    /// The one game looked at.
+    var game: GameKind? {
+        if case .only(let kind) = self { return kind }
+        return nil
     }
 
     func counts(_ memory: GameMemory) -> Bool {
@@ -168,69 +323,58 @@ extension PlayerRecord {
 }
 
 private struct PlayerRow: View {
-    let rank: Int
-    let record: PlayerRecord
-    let photo: Data?
-    let leads: Bool
-    /// This phone's own profile in the party.
-    var me = false
-    /// Somebody's profile in the party.
-    var member = false
+    let place: Place
 
     var body: some View {
+        let record = place.record
         HStack(spacing: 12) {
-            Text(verbatim: "\(rank)")
-                .font(.display(16))
-                .foregroundStyle(leads ? Theme.crown : Theme.muted)
-                .frame(width: 20)
-            Avatar(name: record.name, photo: photo, size: 50, highlighted: leads)
-                .overlay(Circle().strokeBorder(leads ? Theme.crown : .clear, lineWidth: 2.5))
+            Text(verbatim: place.rank.map(String.init) ?? "–")
+                .display(16)
+                .foregroundStyle(place.leads ? Theme.crown : Theme.muted)
+                .frame(minWidth: 20)
+            Avatar(name: record.name, photo: place.photo, size: 50, highlighted: place.leads)
+                .overlay(Circle().strokeBorder(place.leads ? Theme.crown : .clear, lineWidth: 2.5))
                 .overlay(alignment: .top) {
-                    if leads { Crown(size: 17).offset(y: -12) }
+                    if place.leads { Crown(size: 17).offset(y: -12) }
                 }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(record.name)
-                        .font(.display(18))
+                        .display(18)
                         .lineLimit(1)
-                    if me {
-                        Text("You")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Theme.onStrong)
-                            .padding(.horizontal, 7)
-                            .frame(height: 18)
-                            .background(Theme.strong, in: Capsule())
-                    } else if member {
-                        Image(systemName: "person.2.fill")
-                            .font(.system(size: 11))
+                        .minimumScaleFactor(0.6)
+                    if place.me {
+                        MeTag()
+                    } else if place.member {
+                        PrintIcon(.people, size: 15)
                             .foregroundStyle(Theme.accent)
                             .accessibilityHidden(true)
                     }
                 }
                 Text(record.games == 0 ? String(localized: "No games yet") : String(localized: "\(record.gamesText) · \(record.rateText) win rate"))
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
+                    .buttonWords(.leading)
             }
             Spacer(minLength: 4)
             HStack(spacing: 4) {
                 Crown(size: 15, color: record.wins > 0 ? Theme.crown : Theme.edge)
                 Text(verbatim: "\(record.wins)")
-                    .font(.display(19))
+                    .display(19)
                     .foregroundStyle(record.wins > 0 ? Theme.text : Theme.muted)
             }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
+            PrintIcon(.forward, size: 15)
                 .foregroundStyle(Theme.muted)
         }
         .foregroundStyle(Theme.text)
         .padding(.leading, 12)
         .padding(.trailing, 14)
+        .padding(.vertical, 8)
         .frame(minHeight: 74)
         .card(radius: 18)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(rank). \(record.name): \(record.gamesText), \(record.winsText)" + (me ? ", " + String(localized: "You") : member ? ", " + String(localized: "In the party") : "")))
+        .accessibilityLabel(place.spoken)
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -293,7 +437,7 @@ struct PlayerScreen: View {
         let memories = party.visible(self.memories)
         let records = Standings.records(of: players, in: memories)
         let record = records.first { $0.name == player.name } ?? PlayerRecord(name: player.name)
-        let rank = (Standings.ranked(records).firstIndex { $0.name == player.name } ?? 0) + 1
+        let rank = Standings.places(records).first { $0.record.name == player.name }?.rank ?? 1
         let leads = Standings.leaders(records).contains(player.name)
         let games = memories.filter { $0.table.contains(player.name) }
         let lastWin = games.first { $0.winner == player.name }
@@ -308,13 +452,13 @@ struct PlayerScreen: View {
                         }
                         .padding(.top, 26)
                     Text(player.name)
-                        .font(.display(30))
+                        .display(30)
                     Text(standing(record, rank: rank, leads: leads))
-                        .font(.system(size: 14, weight: .medium))
+                        .type(14, .medium)
                         .foregroundStyle(Theme.muted)
                     if party.inParty && player.isShared && player.ownerID != nil {
-                        Label(party.isMe(player) ? "Your profile in the party" : "In the party", systemImage: "person.2.fill")
-                            .font(.system(size: 13, weight: .semibold))
+                        PrintLabel(party.isMe(player) ? "Your profile in the party" : "In the party", icon: .people, size: 17)
+                            .type(13, .semibold)
                             .foregroundStyle(Theme.accent)
                             .padding(.top, 2)
                     }
@@ -322,24 +466,24 @@ struct PlayerScreen: View {
                 .frame(maxWidth: .infinity)
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    Figure(value: "\(record.games)", label: String(localized: "Games"))
-                    Figure(value: "\(record.wins)", label: String(localized: "Wins"))
-                    Figure(value: record.rateText, label: String(localized: "Win rate"))
-                    Figure(value: "\(record.bestStreak)", label: String(localized: "Longest streak"))
+                    Figure(icon: .dice, value: "\(record.games)", label: String(localized: "Games"))
+                    Figure(icon: .crown, value: "\(record.wins)", label: String(localized: "Wins"))
+                    Figure(icon: .target, value: record.rateText, label: String(localized: "Win rate"))
+                    Figure(icon: .flame, value: "\(record.bestStreak)", label: String(localized: "Longest streak"))
                 }
 
                 if record.streak >= 2 || lastWin != nil {
                     VStack(alignment: .leading, spacing: 6) {
                         if record.streak >= 2 {
-                            Label("Won the last \(record.streak) games in a row", systemImage: "flame.fill")
+                            PrintLabel("Won the last \(record.streak) games in a row", icon: .flame, size: 17)
                                 .foregroundStyle(Theme.accent)
                         }
                         if let lastWin {
-                            Label("Last win: \(lastWin.date.longDay)", systemImage: "crown.fill")
+                            PrintLabel("Last win: \(lastWin.date.longDay)", icon: .crown, size: 17)
                                 .foregroundStyle(Theme.soft)
                         }
                     }
-                    .font(.system(size: 14, weight: .medium))
+                    .type(14, .medium)
                     .padding(.horizontal, 2)
                 }
 
@@ -358,9 +502,7 @@ struct PlayerScreen: View {
                 // A profile stays while its owner is in the party.
                 if party.canDelete(player) {
                     Button("Delete player", role: .destructive) { askDelete = true }
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Theme.warn)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .buttonStyle(WarnButtonStyle())
                         .padding(.top, 8)
                 }
             }
@@ -391,16 +533,22 @@ struct PlayerScreen: View {
 
 /// One figure on a player's page: "3" over "Wins".
 private struct Figure: View {
+    let icon: PrintIcon.Name
     let value: String
     let label: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.display(28))
-                .foregroundStyle(Theme.text)
+            HStack {
+                Text(value)
+                    .display(28)
+                    .foregroundStyle(Theme.text)
+                Spacer(minLength: 4)
+                PrintIcon(icon, size: 24)
+                    .foregroundStyle(icon == .crown ? Theme.crown : Theme.accent)
+            }
             Text(label)
-                .font(.system(size: 13))
+                .type(13)
                 .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -421,24 +569,24 @@ private struct GameRow: View {
         HStack(spacing: 12) {
             MemoryVisual(memory: memory, miniPadding: 5)
                 .frame(width: 52, height: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .inkFrame(radius: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text(memory.displayTitle)
-                    .font(.system(size: 15, weight: .semibold))
-                    .lineLimit(1)
+                    .type(15, .semibold)
+                    .buttonWords(.leading)
                 Text(memory.date.longDay)
-                    .font(.system(size: 12))
+                    .type(12)
                     .foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 4)
             if won { Crown(size: 18) }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
+            PrintIcon(.forward, size: 15)
                 .foregroundStyle(Theme.muted)
         }
         .foregroundStyle(Theme.text)
         .padding(.leading, 8)
         .padding(.trailing, 14)
+        .padding(.vertical, 8)
         .frame(minHeight: 68)
         .card()
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))

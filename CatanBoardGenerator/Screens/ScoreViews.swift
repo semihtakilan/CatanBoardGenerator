@@ -7,7 +7,7 @@ struct ScoreVisual: View {
 
     var body: some View {
         GeometryReader { box in
-            // A thumbnail has room for the number alone, above the game's stamp.
+            // A thumbnail keeps its foot free for the game's stamp.
             let small = box.size.height < 130
             VStack(spacing: small ? 0 : 4) {
                 Text(verbatim: "\(scores.places.first?.total ?? 0)")
@@ -15,16 +15,15 @@ struct ScoreVisual: View {
                     .foregroundStyle(Theme.strong)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
-                if !small {
-                    Text("points")
-                        .textCase(.uppercase)
-                        .font(.system(size: box.size.height > 160 ? 14 : 11, weight: .bold))
-                        .kerning(1.2)
-                        .foregroundStyle(Theme.muted)
-                        .lineLimit(1)
-                }
+                Text("points")
+                    .textCase(.uppercase)
+                    .font(.system(size: box.size.height > 160 ? 14 : (small ? 10 : 11), weight: .bold))
+                    .kerning(1.2)
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
             }
             .padding(.horizontal, 6)
+            .padding(.bottom, small ? 12 : 0)
             .frame(width: box.size.width, height: box.size.height)
         }
         .background(Theme.well)
@@ -59,29 +58,31 @@ struct ScoreRanking: View {
                 let first = place.rank == 1 && played && (winner == nil || place.name == winner)
                 HStack(spacing: 12) {
                     Text(verbatim: "\(place.rank)")
-                        .font(.display(16))
+                        .display(16)
                         .foregroundStyle(first ? Theme.crown : Theme.muted)
-                        .frame(width: 20)
+                        .frame(minWidth: 20)
                     Avatar(name: place.name, photo: photos[place.name], size: 40, highlighted: first)
                         .overlay(Circle().strokeBorder(first ? Theme.crown : .clear, lineWidth: 2))
                         .overlay(alignment: .top) {
                             if first && final { Crown(size: 15).offset(y: -11) }
                         }
                     Text(place.name)
-                        .font(.system(size: 16, weight: .semibold))
+                        .type(16, .semibold)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     Spacer(minLength: 4)
                     Text(verbatim: "\(place.total)")
-                        .font(.display(22))
+                        .display(22)
                         .monospacedDigit()
                 }
                 .foregroundStyle(Theme.text)
                 .padding(.horizontal, 14)
+                .padding(.vertical, 8)
                 .frame(minHeight: 60)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Place \(place.rank): \(place.name)") + Text(verbatim: ", ") + Text("\(place.total) points"))
                 if index < places.count - 1 {
-                    Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 46)
+                    Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 46).padding(.trailing, 14)
                 }
             }
         }
@@ -96,12 +97,14 @@ struct ScoreTable: View {
     /// The lines' names, for a game that is not played in rounds.
     var labels: [String]? = nil
 
-    private let column: CGFloat = 58
+    @ScaledMetric(relativeTo: .footnote) private var column: CGFloat = 58
+    @ScaledMetric(relativeTo: .footnote) private var scale: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The first column: a round's number, or a line's name.
-    private var lead: CGFloat { labels == nil ? 22 : 74 }
+    private var lead: CGFloat { (labels == nil ? 22 : 74) * scale }
 
     /// A small table spreads over the card; a large one keeps its columns and scrolls sideways.
-    private var fits: Bool { scores.players.count <= 4 }
+    private var fits: Bool { scores.players.count <= (typeSize.isAccessibilitySize ? 2 : 4) }
 
     var body: some View {
         Group {
@@ -127,24 +130,24 @@ struct ScoreTable: View {
                     .frame(width: lead)
                 ForEach(Array(scores.players.enumerated()), id: \.offset) { _, name in
                     Text(name)
-                        .font(.system(size: 12, weight: .bold))
+                        .type(12, .bold)
                         .foregroundStyle(Theme.muted)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .wholeName(name)
+                        .multilineTextAlignment(.trailing)
                         .frame(minWidth: column, maxWidth: fits ? .infinity : column, alignment: .trailing)
                 }
             }
             ForEach(Array(scores.rounds.enumerated()), id: \.offset) { number, round in
                 GridRow {
                     Text(verbatim: title(number))
-                        .font(.system(size: 12, weight: .semibold))
+                        .type(12, .semibold)
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .frame(width: lead, alignment: .leading)
                     ForEach(Array(round.enumerated()), id: \.offset) { _, points in
                         Text(verbatim: "\(points)")
-                            .font(.system(size: 15))
+                            .type(15)
                             .monospacedDigit()
                             .foregroundStyle(points == 0 ? Theme.muted : Theme.text)
                             .frame(minWidth: column, maxWidth: fits ? .infinity : column, alignment: .trailing)
@@ -155,14 +158,13 @@ struct ScoreTable: View {
             }
             Rectangle().fill(Theme.line).frame(height: 1)
             GridRow {
-                Image(systemName: "sum")
-                    .font(.system(size: 11, weight: .bold))
+                PrintIcon(.sum, size: 13)
                     .foregroundStyle(Theme.muted)
                     .frame(width: lead, alignment: .leading)
                     .accessibilityHidden(true)
                 ForEach(Array(totals.enumerated()), id: \.offset) { _, total in
                     Text(verbatim: "\(total)")
-                        .font(.system(size: 15, weight: .bold))
+                        .type(15, .bold)
                         .monospacedDigit()
                         .foregroundStyle(Theme.text)
                         .frame(minWidth: column, maxWidth: fits ? .infinity : column, alignment: .trailing)

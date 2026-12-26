@@ -6,12 +6,13 @@ import BoardCore
 /// Add a memory, or edit one. It starts with the game; only the winner is required, and
 /// who else was at the table comes filled in from the game before.
 struct MemoryFormView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let editing: GameMemory?
     /// The island this memory can carry: its own when editing, otherwise tonight's.
     private let board: IslandConfig?
     /// The game a new memory is about, when whoever opens the form knows it.
     private let preset: GameKind?
-    private let onSaved: () -> Void
+    private let onSaved: (GameMemory) -> Void
 
     /// What the row of games offers: a game, or a new one to be named.
     private enum Pick: Hashable {
@@ -50,7 +51,10 @@ struct MemoryFormView: View {
     @State private var photoFailed = false
     @State private var showCamera = false
     @State private var askDiscard = false
-    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, game: GameKind? = nil, onSaved: @escaping () -> Void = {}) {
+
+    /// `justPlayed`: the offered island is the one that was set up on the table. Only then
+    /// does a new memory start with it; otherwise it is there to be switched on.
+    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, game: GameKind? = nil, justPlayed: Bool = false, onSaved: @escaping (GameMemory) -> Void = { _ in }) {
         self.editing = editing
         self.preset = game
         self.onSaved = onSaved
@@ -65,7 +69,7 @@ struct MemoryFormView: View {
             players: Set(editing?.table ?? []),
             date: editing?.date ?? Calendar.current.startOfDay(for: Date()),
             photo: editing?.photo,
-            attach: editing.map { $0.board != nil } ?? (board != nil),
+            attach: editing.map { $0.board != nil } ?? (justPlayed && board != nil),
             share: editing?.isShared ?? false
         )
         _original = State(initialValue: start)
@@ -91,12 +95,12 @@ struct MemoryFormView: View {
 
     /// The games to pick from: those with a tool of their own, those the group has
     /// memories of, and one more to name on the spot.
-    private var picks: [(value: Pick, title: String, symbol: String, slug: String)] {
+    private var picks: [(value: Pick, title: String, sign: GameSign, slug: String)] {
         var kinds: Set<GameKind> = [.catan, .flip7, .harmonies]
         for memory in party.visible(memories) { kinds.insert(memory.kind) }
         if case .kind(let chosen) = draft.pick { kinds.insert(chosen) }
-        return GameKind.inOrder(kinds).map { (value: Pick.kind($0), title: $0.name, symbol: $0.symbol, slug: $0.slug) }
-            + [(value: Pick.new, title: String(localized: "Another game"), symbol: "plus", slug: "new")]
+        return GameKind.inOrder(kinds).map { (value: Pick.kind($0), title: $0.name, sign: $0.sign, slug: $0.slug) }
+            + [(value: Pick.new, title: String(localized: "Another game"), sign: .symbol(.plus), slug: "new")]
     }
 
     /// The roster, plus anyone in this memory who is no longer on it.
@@ -116,12 +120,13 @@ struct MemoryFormView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     // A counted game keeps its game, its table and its winner: the scores name them.
-                    if !counted { gameSection }
-                    photoSection
+                    // What must be there comes first, what may be there after it.
                     if !counted {
+                        gameSection
                         playersSection
                         winnerSection
                     }
+                    photoSection
                     field(String(localized: "Title")) {
                         TextField("", text: $draft.title, prompt: Text("Give this game a name (optional)").foregroundColor(Theme.muted))
                             .padding(.horizontal, 14)
@@ -136,9 +141,12 @@ struct MemoryFormView: View {
                             .card()
                     }
                     DatePicker("Date", selection: $draft.date, in: ...Date(), displayedComponents: .date)
-                        .font(.system(size: 15, weight: .semibold))
+                        .type(15, .semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .padding(.leading, 14)
                         .padding(.trailing, 8)
+                        .padding(.vertical, 4)
                         .frame(minHeight: 56)
                         .card()
 
@@ -151,16 +159,17 @@ struct MemoryFormView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Attach that night's board")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .type(15, .semibold)
                                     Text(board.label)
-                                        .font(.system(size: 12))
+                                        .type(12)
                                         .foregroundStyle(Theme.muted)
                                 }
                             }
                         }
-                        .tint(Theme.switchOn)
+                        .toggleStyle(PrintToggleStyle())
                         .padding(.leading, 10)
                         .padding(.trailing, 14)
+                        .padding(.vertical, 8)
                         .frame(minHeight: 64)
                         .card()
                     }
@@ -168,36 +177,36 @@ struct MemoryFormView: View {
                     if party.inParty {
                         Toggle(isOn: $draft.share) {
                             HStack(spacing: 12) {
-                                Image(systemName: draft.share ? "person.2.fill" : "lock.fill")
-                                    .font(.system(size: 16))
+                                PrintIcon(draft.share ? .people : .lock, size: 22)
                                     .foregroundStyle(draft.share ? Theme.accent : Theme.muted)
                                     .frame(width: 44, height: 44)
                                     .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Share with the party")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .type(15, .semibold)
                                     Text(draft.share ? "Everyone in the party sees it and can comment." : "Stays only on this phone.")
-                                        .font(.system(size: 12))
+                                        .type(12)
                                         .foregroundStyle(Theme.muted)
                                 }
                             }
                         }
-                        .tint(Theme.switchOn)
+                        .toggleStyle(PrintToggleStyle())
                         .padding(.leading, 10)
                         .padding(.trailing, 14)
+                        .padding(.vertical, 8)
                         .frame(minHeight: 64)
                         .card()
                     }
 
-                    VStack(spacing: 8) {
+                    VStack(spacing: 13) {
                         Button(action: save) {
-                            Label("Save memory", systemImage: "crown.fill")
+                            PrintLabel("Save memory", icon: .crown)
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!canSave)
                         if !canSave {
                             Text(unnamed ? "Write the game's name to save." : "Pick the winner to save.")
-                                .font(.system(size: 13))
+                                .type(13)
                                 .foregroundStyle(Theme.muted)
                         }
                     }
@@ -269,25 +278,24 @@ struct MemoryFormView: View {
     private var header: some View {
         ZStack {
             Text(editing == nil ? "New memory" : "Edit memory")
-                .font(.display(18))
-                .foregroundStyle(Theme.text)
-                .accessibilityAddTraits(.isHeader)
+                .sheetTitle()
             HStack {
                 Button("Cancel") {
                     if dirty { askDiscard = true } else { dismiss() }
                 }
-                .font(.system(size: 17))
+                .type(17)
                 .foregroundStyle(Theme.muted)
                 .frame(minHeight: 44)
                 Spacer()
                 Button("Save", action: save)
-                    .font(.system(size: 17, weight: .bold))
+                    .type(17, .bold)
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44)
                     .opacity(canSave ? 1 : 0.45)
                     .disabled(!canSave)
             }
         }
+            .onPicture()
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 2)
@@ -324,42 +332,41 @@ struct MemoryFormView: View {
                     .frame(height: 196)
                     .frame(maxWidth: .infinity)
                     .overlay(Image(uiImage: image).resizable().scaledToFill())
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .inkFrame()
                     .accessibilityLabel("The chosen game photo")
                 Button("Remove photo") { draft.photo = nil }
                     .buttonStyle(SmallButtonStyle())
             } else {
-                VStack(spacing: 8) {
+                HStack(spacing: 12) {
                     if photoLoading {
                         ProgressView()
                         Text("Loading photo…")
-                            .font(.system(size: 13))
+                            .type(13)
                     } else {
-                        Image(systemName: "photo")
-                            .font(.system(size: 26))
+                        PrintIcon(.photo, size: 30)
                         Text("Game photo")
-                            .font(.system(size: 13))
+                            .type(13)
                     }
                 }
                 .foregroundStyle(Theme.muted)
-                .frame(height: 196)
+                .frame(minHeight: 72)
                 .frame(maxWidth: .infinity)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.edge, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .emptyPlace()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(photoLoading ? "Loading photo" : "No photo added")
 
-                HStack(spacing: 10) {
+                Pair {
                     if UIImagePickerController.isSourceTypeAvailable(.camera) {
                         Button {
                             showCamera = true
                         } label: {
-                            Label("Take a photo", systemImage: "camera")
+                            PrintLabel("Take a photo", icon: .camera)
                         }
                         .buttonStyle(SmallButtonStyle())
                     }
                     PhotosPicker(selection: $pickerItem, matching: .images) {
-                        Label("Choose from library", systemImage: "photo.on.rectangle")
+                        PrintLabel("Choose from library", icon: .photo)
                     }
                     .buttonStyle(SmallButtonStyle())
                 }
@@ -368,7 +375,7 @@ struct MemoryFormView: View {
 
                 if photoFailed {
                     Text("The photo could not be loaded. Try another one.")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.warn)
                 }
             }
@@ -388,12 +395,12 @@ struct MemoryFormView: View {
         return field(String(localized: "Who won?")) {
             if table.isEmpty {
                 Text("Pick who played first.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .card()
             } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
+                LazyVGrid(columns: .faces(typeSize), spacing: 12) {
                     ForEach(table, id: \.self) { name in
                         let on = draft.winner == name
                         Button {
@@ -446,19 +453,7 @@ struct MemoryFormView: View {
         try? context.save()
         party.saved(memory, share: draft.share)
         dismiss()
-        onSaved()
-    }
-}
-
-struct SmallButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Theme.strong)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1.5))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+        onSaved(memory)
     }
 }
 

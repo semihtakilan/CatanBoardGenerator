@@ -67,6 +67,8 @@ final class StoreScreenshots: XCTestCase {
         tab(t("Games", "Oyunlar")).tap()
         let card = app.buttons["game.island"]
         if card.waitForExistence(timeout: 2) { card.tap() }
+        let last = app.buttons["island.last"], build = app.buttons["island.build"]
+        if build.waitForExistence(timeout: 2) { (last.exists ? last : build).tap() }
         expect(app.staticTexts[t("Tonight's island", "Bu akşamın adası")])
     }
 
@@ -84,6 +86,8 @@ final class StoreScreenshots: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", turkish ? "tr_TR" : "en_US"]
         app.launchEnvironment["UPDATE_CHECK"] = "off"
+        // The drawn world stands still, so the screen comes to rest.
+        app.launchEnvironment["STILL_WORLD"] = "1"
         app.launch()
         openIsland()
 
@@ -95,7 +99,10 @@ final class StoreScreenshots: XCTestCase {
 
         // Five game nights, each on its own island.
         openIsland()
+        app.buttons[t("Island settings", "Ada ayarları")].tap()
         app.buttons[t("Classic", "Klasik")].tap()
+        app.buttons[t("Done", "Bitti")].tap()
+        Thread.sleep(forTimeInterval: 0.8)
         let nights: [(winner: String, title: String)] = [
             ("Selin", ""),
             ("Deniz", t("A comeback from last place", "Sondan gelip kazandı")),
@@ -120,7 +127,10 @@ final class StoreScreenshots: XCTestCase {
         Thread.sleep(forTimeInterval: 0.8)
 
         // The setup, a few tiles in, with the printed set.
+        app.buttons[t("Island settings", "Ada ayarları")].tap()
         app.buttons[t("3D set", "3D set")].tap()
+        app.buttons[t("Done", "Bitti")].tap()
+        Thread.sleep(forTimeInterval: 0.8)
         app.buttons[t("Set up step by step", "Adım adım kur")].tap()
         for _ in 0..<6 { app.buttons[t("Next", "Sonraki")].tap() }
         snap("setup")

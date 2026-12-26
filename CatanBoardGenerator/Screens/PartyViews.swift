@@ -34,22 +34,17 @@ struct PartyCard: View {
             showSetup = true
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "person.3.fill")
-                    .font(.system(size: 17))
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 46, height: 46)
-                    .background(Theme.well, in: Circle())
+                PrintDisc(icon: .group, size: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Start a party")
-                        .font(.display(17))
+                        .display(17)
                     Text("Share memories with your group and comment on them.")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold))
+                PrintIcon(.forward, size: 15)
                     .foregroundStyle(Theme.muted)
             }
             .foregroundStyle(Theme.text)
@@ -72,9 +67,9 @@ struct PartyCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Party")
-                        .font(.display(19))
+                        .display(19)
                     Text("\(members.count) members · \(party.status)")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                 }
                 Spacer(minLength: 8)
@@ -83,17 +78,16 @@ struct PartyCard: View {
                         Button {
                             party.showAll()
                         } label: {
-                            Label("Show hidden members", systemImage: "eye")
+                            MenuLabel("Show hidden members", icon: .eye)
                         }
                     }
                     Button(role: .destructive) {
                         askLeave = true
                     } label: {
-                        Label(info.isOwner ? "Close the party" : "Leave the party", systemImage: "rectangle.portrait.and.arrow.right")
+                        MenuLabel(info.isOwner ? "Close the party" : "Leave the party", icon: .leave)
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 16, weight: .bold))
+                    PrintIcon(.dots, size: 22)
                         .foregroundStyle(Theme.soft)
                         .frame(width: 44, height: 36)
                         .contentShape(Rectangle())
@@ -116,14 +110,14 @@ struct PartyCard: View {
                 Button {
                     party.joining = .choosing
                 } label: {
-                    Label("Choose your profile", systemImage: "person.crop.circle.badge.questionmark")
+                    PrintLabel("Choose your profile", icon: .me)
                 }
                 .buttonStyle(SmallButtonStyle())
             }
 
             if let link = info.inviteURL {
                 ShareLink(item: invitation(link)) {
-                    Label("Invite friends", systemImage: "square.and.arrow.up")
+                    PrintLabel("Invite friends", icon: .share)
                 }
                 .buttonStyle(SmallButtonStyle())
             }
@@ -171,6 +165,7 @@ struct ProfileDraft {
 
 /// Faces to pick from and a field for a name that is not among them.
 struct ProfilePicker: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let candidates: [Player]
     /// Names that are already somebody's profile.
     let taken: [String]
@@ -187,7 +182,7 @@ struct ProfilePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !candidates.isEmpty {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
+                LazyVGrid(columns: .faces(typeSize), spacing: 12) {
                     ForEach(candidates) { player in
                         let on = draft.picked?.persistentModelID == player.persistentModelID
                         Button {
@@ -216,7 +211,7 @@ struct ProfilePicker: View {
                 .card()
 
                 Text("Not on the list?")
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 4)
             }
@@ -237,7 +232,7 @@ struct ProfilePicker: View {
 
             if ProfilePicker.clash(draft, taken: taken) {
                 Text("Someone in the party already goes by this name.")
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.warn)
             }
         }
@@ -262,18 +257,17 @@ struct PartySetupSheet: View {
         VStack(spacing: 0) {
             ZStack {
                 Text("Start a party")
-                    .font(.display(18))
-                    .foregroundStyle(Theme.text)
-                    .accessibilityAddTraits(.isHeader)
+                    .sheetTitle()
                 HStack {
                     Button("Cancel") { dismiss() }
-                        .font(.system(size: 17))
+                        .type(17)
                         .foregroundStyle(Theme.muted)
                         .frame(minHeight: 44)
                         .disabled(working)
                     Spacer()
                 }
             }
+                .onPicture()
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 2)
@@ -281,11 +275,11 @@ struct PartySetupSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 12) {
-                        PartyPoint(symbol: "link", text: String(localized: "You send your friends a link. They join with it."))
-                        PartyPoint(symbol: "crown.fill", text: String(localized: "Memories recorded from now on are shared with the party. Earlier ones stay only on this phone."))
-                        PartyPoint(symbol: "bubble.left.fill", text: String(localized: "Everyone in the party can comment on a shared memory."))
-                        PartyPoint(symbol: "person.2.fill", text: String(localized: "The players on this phone, with their photos, become the party's roster."))
-                        PartyPoint(symbol: "hand.raised.fill", text: PartyPoint.conduct)
+                        PartyPoint(symbol: .share, text: String(localized: "You send your friends a link. They join with it."))
+                        PartyPoint(symbol: .crown, text: String(localized: "Memories recorded from now on are shared with the party. Earlier ones stay only on this phone."))
+                        PartyPoint(symbol: .talk, text: String(localized: "Everyone in the party can comment on a shared memory."))
+                        PartyPoint(symbol: .people, text: String(localized: "The players on this phone, with their photos, become the party's roster."))
+                        PartyPoint(symbol: .flag, text: PartyPoint.conduct)
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -297,8 +291,11 @@ struct PartySetupSheet: View {
                     }
 
                     if let availability, availability != .ready {
-                        Label(PartySetupSheet.reason(availability), systemImage: "exclamationmark.icloud")
-                            .font(.system(size: 14, weight: .medium))
+                        HStack(spacing: 8) {
+                            PrintIcon(.cloudAlert, size: 22)
+                            Text(PartySetupSheet.reason(availability))
+                        }
+                            .type(14, .medium)
                             .foregroundStyle(Theme.warn)
                     }
 
@@ -307,13 +304,13 @@ struct PartySetupSheet: View {
                             if working {
                                 ProgressView().tint(Theme.onAccent)
                             } else {
-                                Label("Start the party", systemImage: "person.3.fill")
+                                PrintLabel("Start the party", icon: .group)
                             }
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!canStart)
                         Text("The party is kept in iCloud, in your own account. Nobody outside the party can read it.")
-                            .font(.system(size: 13))
+                            .type(13)
                             .foregroundStyle(Theme.muted)
                             .multilineTextAlignment(.center)
                     }
@@ -352,7 +349,7 @@ struct PartySetupSheet: View {
 }
 
 private struct PartyPoint: View {
-    let symbol: String
+    let symbol: PrintIcon.Name
     let text: String
 
     /// What everyone agrees to by being in a party, and what they can do about a
@@ -363,14 +360,13 @@ private struct PartyPoint: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 14))
+            PrintIcon(symbol, size: 18)
                 .foregroundStyle(Theme.accent)
                 .frame(width: 22)
                 .padding(.top, 2)
                 .accessibilityHidden(true)
             Text(text)
-                .font(.system(size: 15))
+                .type(15)
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -392,7 +388,7 @@ struct PartyJoinSheet: View {
                 VStack(spacing: 14) {
                     ProgressView()
                     Text("Joining the party…")
-                        .font(.display(20))
+                        .display(20)
                         .foregroundStyle(Theme.text)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -412,17 +408,16 @@ struct PartyJoinSheet: View {
         return VStack(spacing: 0) {
             ZStack {
                 Text("You are in the party")
-                    .font(.display(18))
-                    .foregroundStyle(Theme.text)
-                    .accessibilityAddTraits(.isHeader)
+                    .sheetTitle()
                 HStack {
                     Button("Later") { party.joining = nil }
-                        .font(.system(size: 17))
+                        .type(17)
                         .foregroundStyle(Theme.muted)
                         .frame(minHeight: 44)
                     Spacer()
                 }
             }
+                .onPicture()
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 2)
@@ -430,8 +425,8 @@ struct PartyJoinSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 12) {
-                        PartyPoint(symbol: "crown.fill", text: String(localized: "Memories recorded from now on are shared with the party. Your earlier ones stay only on this phone."))
-                        PartyPoint(symbol: "hand.raised.fill", text: PartyPoint.conduct)
+                        PartyPoint(symbol: .crown, text: String(localized: "Memories recorded from now on are shared with the party. Your earlier ones stay only on this phone."))
+                        PartyPoint(symbol: .flag, text: PartyPoint.conduct)
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -446,12 +441,12 @@ struct PartyJoinSheet: View {
                         Button {
                             if let profile = draft.profile { party.claim(profile) }
                         } label: {
-                            Label("This is me", systemImage: "person.fill.checkmark")
+                            PrintLabel("This is me", icon: .me)
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!ready)
                         Text("Your comments carry this name and photo.")
-                            .font(.system(size: 13))
+                            .type(13)
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -475,20 +470,18 @@ struct ShareMark: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: shared ? "person.2.fill" : "lock.fill")
-                .font(.system(size: 10, weight: .semibold))
+            PrintIcon(shared ? .people : .lock, size: 13)
             if comments > 0 {
-                Image(systemName: "bubble.left.fill")
-                    .font(.system(size: 10))
+                PrintIcon(.talk, size: 12)
                     .padding(.leading, 2)
                 Text(verbatim: "\(comments)")
-                    .font(.system(size: 12, weight: .bold))
+                    .type(12, .bold)
             }
         }
         .foregroundStyle(Theme.soft)
         .padding(.horizontal, 8)
         .frame(height: 24)
-        .background(Theme.card.opacity(0.92), in: Capsule())
+        .background(PrintPlate(face: Theme.card, radius: 8, line: 1.3, ink: Theme.cardLine, seed: 95))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: MemoryMark(shared: shared, comments: comments).spoken))
     }
@@ -517,7 +510,7 @@ struct CommentsSection: View {
             Text("Comments").sectionLabel()
             if comments.isEmpty {
                 Text("No comments yet. Write the first one.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .card()
@@ -543,15 +536,15 @@ struct CommentsSection: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(name)
-                        .font(.system(size: 14, weight: .bold))
+                        .type(14, .bold)
                         .lineLimit(1)
                     Text(comment.createdAt.formatted(.relative(presentation: .named)))
-                        .font(.system(size: 12))
+                        .type(12)
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
                 }
                 Text(comment.text)
-                    .font(.system(size: 15))
+                    .type(15)
                     .lineSpacing(2)
                     .foregroundStyle(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -565,26 +558,25 @@ struct CommentsSection: View {
                         Button(role: .destructive) {
                             party.delete(comment)
                         } label: {
-                            Label("Delete comment", systemImage: "trash")
+                            MenuLabel("Delete comment", icon: .bin)
                         }
                     } else {
                         Button {
                             moderation = .report(PartyReport(kind: .comment, member: comment.authorID, name: name,
                                                              date: comment.createdAt, text: comment.text))
                         } label: {
-                            Label("Report comment", systemImage: "exclamationmark.bubble")
+                            MenuLabel("Report comment", icon: .talkAlert)
                         }
                         if let author = comment.authorID {
                             Button {
                                 moderation = .hide(member: author, name: name)
                             } label: {
-                                Label("Hide this member", systemImage: "eye.slash")
+                                MenuLabel("Hide this member", icon: .hidden)
                             }
                         }
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 14, weight: .bold))
+                    PrintIcon(.dots, size: 18)
                         .foregroundStyle(Theme.muted)
                         .frame(width: 36, height: 30)
                         .contentShape(Rectangle())
@@ -654,7 +646,7 @@ struct CommentBar: View {
                 Button {
                     party.joining = .choosing
                 } label: {
-                    Label("Choose your profile to comment", systemImage: "person.crop.circle.badge.questionmark")
+                    PrintLabel("Choose your profile to comment", icon: .me)
                 }
                 .buttonStyle(SmallButtonStyle())
             } else {
@@ -667,8 +659,7 @@ struct CommentBar: View {
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 11)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
+                        .background(PrintPlate(face: Theme.card, radius: 14, line: 1.6, ink: Theme.cardLine, seed: 97))
                         .accessibilityLabel("Write a comment")
                     Button {
                         party.comment(text, on: memory)
@@ -676,12 +667,9 @@ struct CommentBar: View {
                         focused = false
                         onSent()
                     } label: {
-                        Image(systemName: "arrow.up")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(Theme.onAccent)
-                            .frame(width: 42, height: 42)
-                            .background(Theme.accent, in: Circle())
+                        PrintDisc(icon: .up, size: 42)
                     }
+                    .buttonStyle(PressStyle())
                     .opacity(ready ? 1 : 0.4)
                     .disabled(!ready)
                     .accessibilityLabel("Send comment")

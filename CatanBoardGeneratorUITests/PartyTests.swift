@@ -19,6 +19,8 @@ final class PartyTests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         app.launchEnvironment["UPDATE_CHECK"] = "off"
+        // The drawn world stands still, so the screen comes to rest.
+        app.launchEnvironment["STILL_WORLD"] = "1"
         if let party { app.launchEnvironment["PARTY_TEST"] = party }
         if fresh { app.launchEnvironment["FRESH_START"] = "1" }
         app.launch()
@@ -67,6 +69,13 @@ final class PartyTests: XCTestCase {
 
     private func expect(_ element: XCUIElement, _ message: String = "", timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), message.isEmpty ? "missing: \(element)" : message, file: file, line: line)
+    }
+
+    /// How many memories hang between the trees.
+    private func expectMemories(_ count: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let cards = app.buttons.matching(identifier: "memory")
+        let right = expectation(for: NSPredicate(format: "count == %d", count), evaluatedWith: cards)
+        wait(for: [right], timeout: 5)
     }
 
     private func expectGone(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
@@ -173,25 +182,25 @@ final class PartyTests: XCTestCase {
         expect(text("Parti"))
         expect(text("2 üye · Güncel"), "the founder and the friend who joined")
         expect(app.buttons["Arkadaşlarını davet et"])
-        expect(element("1. Işıl: 0 oyun, 0 galibiyet, Sen"))
-        expect(element("2. Deniz: 0 oyun, 0 galibiyet, Partide"))
-        expect(element("3. Kerem: 0 oyun, 0 galibiyet"))
+        expect(element("Işıl: 0 oyun, 0 galibiyet, Sen"))
+        expect(element("Deniz: 0 oyun, 0 galibiyet, Partide"))
+        expect(element("Kerem: 0 oyun, 0 galibiyet"))
         snap("parti-karti")
 
         // A friend's profile is theirs: no editing, no deleting.
-        element("2. Deniz: 0 oyun, 0 galibiyet, Partide").tap()
+        element("Deniz: 0 oyun, 0 galibiyet, Partide").tap()
         expect(text("Partide"))
         XCTAssertFalse(app.buttons["Düzenle"].exists)
         XCTAssertFalse(app.buttons["Oyuncuyu sil"].exists)
         goBack()
         // One's own can be edited, not deleted.
-        element("1. Işıl: 0 oyun, 0 galibiyet, Sen").tap()
+        element("Işıl: 0 oyun, 0 galibiyet, Sen").tap()
         expect(text("Partideki profilin"))
         expect(app.buttons["Düzenle"])
         XCTAssertFalse(app.buttons["Oyuncuyu sil"].exists)
         goBack()
         // A guest is anyone's to change.
-        element("3. Kerem: 0 oyun, 0 galibiyet").tap()
+        element("Kerem: 0 oyun, 0 galibiyet").tap()
         expect(app.buttons["Düzenle"])
         expect(app.buttons["Oyuncuyu sil"])
         goBack()
@@ -211,10 +220,13 @@ final class PartyTests: XCTestCase {
         // A friend's comment is not this phone's to delete; it can be reported.
         expect(commentOptions.firstMatch)
         XCTAssertEqual(commentOptions.count, 1)
+        // On a small phone the comments begin behind the field to write one in.
+        app.swipeUp()
         commentOptions.firstMatch.tap()
         expect(app.buttons["Yorumu bildir"])
         expect(app.buttons["Bu üyeyi gizle"])
         XCTAssertFalse(app.buttons["Yorumu sil"].exists, "a friend's comment is not this phone's to delete")
+        snap("menu")
         closeMenu()
         XCTAssertFalse(app.buttons["Anı seçenekleri"].exists, "one's own memory is edited, not reported")
         snap("ani-yorumlar")
@@ -398,7 +410,7 @@ final class PartyTests: XCTestCase {
         expect(text("Eski oyun"))
         expectGone(text("Harbour race"))
         XCTAssertFalse(button(containing: "partiyle paylaşıldı").exists, "a hidden member's memory is not listed")
-        expect(text("1 oyun"))
+        expectMemories(1)
         snap("gizlendi-anilar")
         tab("Oyuncular").tap()
         expect(button(containing: "South: 1 oyun, 1 galibiyet"), "nor does it count in the figures")
@@ -415,7 +427,7 @@ final class PartyTests: XCTestCase {
         expect(button(containing: "South: 2 oyun, 2 galibiyet"))
         tab("Anılar").tap()
         expect(button(containing: "partiyle paylaşıldı, 2 yorum"))
-        expect(text("2 oyun"))
+        expectMemories(2)
 
         // Leaving: the party's memory stays as this phone's own.
         tab("Oyuncular").tap()

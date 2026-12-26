@@ -2,8 +2,8 @@ import SwiftUI
 import BoardCore
 
 /// The generated island: overview, the step-by-step setup, and the "ready" state that
-/// leads on to adding a memory. Tonight's island is the first thing the app shows; its
-/// settings open in a sheet. The balance score waits behind a small button, so the
+/// leads on to adding a memory. Tonight's island is built from what was chosen on the page
+/// before; its settings also open here, in a sheet. The balance score waits behind a small button, so the
 /// island has the screen to itself.
 struct BoardScreen: View {
     let route: Route
@@ -18,6 +18,7 @@ struct BoardScreen: View {
     @State private var showForm = false
     @State private var showScore = false
     @State private var showSettings = false
+    @State private var askShuffle = false
 
     private var isPast: Bool {
         if case .pastBoard = route { return true }
@@ -43,11 +44,22 @@ struct BoardScreen: View {
             if let config {
                 content(IslandStore.shared.island(for: config))
             } else {
-                // Not reached: the app builds an island on its first launch.
-                ContentUnavailableView("No island yet", systemImage: "hexagon")
+                // Not reached: this page opens once there is an island.
+                ContentUnavailableView {
+                    PrintIcon(.hexagon, size: 48)
+                    Text("No island yet")
+                }
             }
         }
+        // The island lies in the open sea, under a strip of sky.
+        .background {
+            IslandSea()
+                .padding(.top, 34)
+                .ignoresSafeArea(edges: .bottom)
+        }
         .background(Theme.bg.ignoresSafeArea())
+        // Both hands are on the pieces while the island is laid out.
+        .staysAwake(phase == .setup)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         // The tabs show with tonight's island at rest; the setup and a past island have the
@@ -57,18 +69,19 @@ struct BoardScreen: View {
             ToolbarItem(placement: .topBarLeading) {
                 // Out of the setup first, then back to where the island was opened from.
                 Button(action: back) {
-                    Image(systemName: "chevron.left").fontWeight(.semibold)
+                    PrintIcon(.back, size: 20)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(backLabel)
             }
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
                     Text(title)
-                        .font(.display(17, weight: .semibold))
+                        .display(17, .semibold)
                         .foregroundStyle(Theme.text)
                     if let config {
                         Text(config.label)
-                            .font(.system(size: 12))
+                            .type(12)
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -79,7 +92,8 @@ struct BoardScreen: View {
                     Button {
                         showSettings = true
                     } label: {
-                        Image(systemName: "slider.horizontal.3").fontWeight(.semibold)
+                        PrintIcon(.sliders, size: 24)
+                            .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Island settings")
                 }
@@ -91,7 +105,7 @@ struct BoardScreen: View {
             }
         }
         .sheet(isPresented: $showForm) {
-            MemoryFormView(offeredBoard: config, game: .catan) {
+            MemoryFormView(offeredBoard: config, game: .catan, justPlayed: true) { _ in
                 phase = .overview
                 app.showMemories()
             }
@@ -103,15 +117,31 @@ struct BoardScreen: View {
     /// The setup runs through every tile, the numbered spiral, then ports.
     private func stage(_ step: Int, _ island: Island) -> SetupStage {
         let tiles = island.tiles.count
-        return step < tiles ? .tile(step) : (step == tiles ? .tokens : .ports)
+        guard step < tiles else { return step == tiles ? .tokens : .ports }
+        return app.rowByRow ? .row(island.geometry.cells[step].row) : .tile(step)
+    }
+
+    /// Where each stop of the setup begins: every tile, or the first one of every row, then
+    /// the tokens and the ports. The place is always kept as a tile, so the way of going
+    /// through them can change half way.
+    private func stops(_ island: Island) -> [Int] {
+        let tiles = island.tiles.count, cells = island.geometry.cells
+        let starts = app.rowByRow ? (0..<tiles).filter { $0 == 0 || cells[$0].row != cells[$0 - 1].row } : Array(0..<tiles)
+        return starts + [tiles, tiles + 1]
     }
 
     private func content(_ island: Island) -> some View {
-        let total = island.tiles.count + 2
-        let current = min(max(step, 0), total - 1)
+        let current = min(max(step, 0), island.tiles.count + 1)
+        let stops = stops(island)
+        let stop = stops.lastIndex { $0 <= current } ?? 0
         return VStack(spacing: 12) {
-            ChoicePills(options: [(Look.set3d, String(localized: "3D set")), (Look.classic, String(localized: "Classic"))], selection: $app.look, compact: true)
-                .frame(maxWidth: 230)
+            if phase == .setup {
+                ChoicePills(options: [(false, String(localized: "Tile by tile")), (true, String(localized: "Row by row"))], selection: $app.rowByRow, compact: true)
+                    .frame(maxWidth: 230)
+                    // It says how the tiles are laid; the tokens and the ports come all at once.
+                    // Its place is kept, so that the island stays below the horizon.
+                    .shown(current < island.tiles.count)
+            }
 
             // The board runs from edge to edge of the screen, so the island is as large as it
             // can be; pinching or double-tapping it looks closer.
@@ -128,38 +158,48 @@ struct BoardScreen: View {
                     }
                 }
 
+                .overlay(alignment: .bottomLeading) {
+                    if phase == .overview && !isPast && app.before != nil {
+                        UndoButton { withAnimation(.snappy(duration: 0.2)) { app.bringBack() } }
+                            .padding(.leading, 16)
+                            .transition(.opacity)
+                    }
+                }
+
             switch phase {
             case .overview:
                 HStack(spacing: 10) {
                     if !isPast {
                         Button {
-                            app.shuffle()
+                            // A setup under way is not thrown away by a slip of the thumb.
+                            if current > 0 { askShuffle = true } else { app.shuffle() }
                         } label: {
-                            Label("Shuffle", systemImage: "shuffle")
+                            PrintLabel("Shuffle", icon: .shuffle)
                         }
                         .buttonStyle(SecondaryButtonStyle())
                     }
                     Button {
                         step = current
+                        app.forgetBefore()
                         phase = .setup
                     } label: {
-                        Label(current > 0 ? "Continue" : "Set up step by step", systemImage: "list.number")
+                        PrintLabel(current > 0 ? "Continue" : "Set up step by step", icon: .steps)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                 }
             case .setup:
-                StepPanel(island: island, step: current, look: app.look)
+                StepPanel(island: island, step: current, stop: stop, stops: stops.count, stage: stage(current, island), look: app.look)
                 HStack(spacing: 10) {
-                    Button(current == 0 ? "Cancel" : "Back") {
-                        if current == 0 { phase = .overview } else { step = current - 1 }
+                    Button(stop == 0 ? "Cancel" : "Back") {
+                        if stop == 0 { phase = .overview } else { step = stops[stop - 1] }
                     }
                     .buttonStyle(SecondaryButtonStyle())
-                    Button(current >= total - 1 ? "Done" : "Next") {
-                        if current >= total - 1 {
+                    Button(stop >= stops.count - 1 ? "Done" : "Next") {
+                        if stop >= stops.count - 1 {
                             step = 0
                             phase = .done
                         } else {
-                            step = current + 1
+                            step = stops[stop + 1]
                         }
                     }
                     .buttonStyle(PrimaryButtonStyle())
@@ -172,7 +212,7 @@ struct BoardScreen: View {
                     Button {
                         showForm = true
                     } label: {
-                        Label("Add a memory", systemImage: "crown.fill")
+                        PrintLabel("Add a memory", icon: .crown)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                 }
@@ -181,11 +221,36 @@ struct BoardScreen: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 14)
+        .background(alignment: .top) { sky }
+        // The island keeps most of the screen, however large the words.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .sensoryFeedback(.selection, trigger: current)
         .sensoryFeedback(.impact, trigger: island.config.seed)
         .sheet(isPresented: $showScore) {
             ScoreSheet(island: island)
         }
+        .startOver(isPresented: $askShuffle) { app.shuffle() }
+        // The way back to the island before is offered for a moment only. VoiceOver takes its
+        // time to get there, so then it stays.
+        .task(id: app.before?.island) {
+            guard !isPast, app.before != nil, !UIAccessibility.isVoiceOverRunning else { return }
+            try? await Task.sleep(for: .seconds(8))
+            if !Task.isCancelled { withAnimation { app.forgetBefore() } }
+        }
+        .onDisappear { if !isPast { app.forgetBefore() } }
+    }
+
+    /// The moon and a cloud over the horizon, either side of the island.
+    private var sky: some View {
+        HStack {
+            Image("WorldMoon").resizable().scaledToFit().frame(width: 30)
+            Spacer()
+            Image("WorldCloudSmall").resizable().scaledToFit().frame(width: 48)
+        }
+        .padding(.horizontal, 18)
+        .dusk(0.88)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 
     // MARK: Header
@@ -204,7 +269,8 @@ struct BoardScreen: View {
         switch phase {
         case .setup: return String(localized: "Leave the setup")
         case .done: return String(localized: "Back to the board")
-        case .overview: return isPast ? String(localized: "Back to the memory") : String(localized: "Back to the games")
+        case .overview: return isPast ? String(localized: "Back to the memory")
+            : (app.tools.first == .island ? String(localized: "Back to the choices") : String(localized: "Back to the games"))
         }
     }
 
@@ -239,17 +305,15 @@ private struct ScoreButton: View {
             HStack(spacing: 7) {
                 Text("Balance").sectionLabel()
                 Text(verbatim: "\(island.score)")
-                    .font(.display(19))
+                    .display(19)
                     .foregroundStyle(island.verdict.color)
-                Image(systemName: "chevron.up")
-                    .font(.system(size: 10, weight: .bold))
+                PrintIcon(.forward, size: 12)
+                    .rotationEffect(.degrees(-90))
                     .foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 13)
-            .frame(height: 38)
-            .background(Theme.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-            .shadow(color: Theme.shadow.opacity(0.10), radius: 6, y: 2)
+            .frame(minHeight: 38)
+            .background(PrintPlate(face: Theme.card, side: Theme.edge, depth: 3, radius: 12, line: 1.6, ink: Theme.cardLine, seed: 99))
             // A little more to hit than to see.
             .padding(.vertical, 3)
             .contentShape(Rectangle())
@@ -257,6 +321,42 @@ private struct ScoreButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Balance score \(island.score) out of 100, \(island.verdict.word)")
         .accessibilityHint("Shows the details")
+    }
+}
+
+/// Brings back the island a shuffle has just replaced.
+private struct UndoButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                PrintIcon(.undo, size: 16)
+                    .foregroundStyle(Theme.accent)
+                Text("Undo")
+                    .type(15, .bold)
+                    .foregroundStyle(Theme.strong)
+            }
+            .padding(.horizontal, 13)
+            .frame(minHeight: 38)
+            .background(PrintPlate(face: Theme.card, side: Theme.edge, depth: 3, radius: 12, line: 1.6, ink: Theme.cardLine, seed: 97))
+            .padding(.vertical, 3)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Brings back the island before")
+    }
+}
+
+extension View {
+    /// Asks before a new island takes the place of one that is being set up.
+    func startOver(isPresented: Binding<Bool>, action: @escaping () -> Void) -> some View {
+        alert("Start over with a new island?", isPresented: isPresented) {
+            Button("New island", role: .destructive, action: action)
+            Button("Keep this one", role: .cancel) {}
+        } message: {
+            Text("The setup is under way. A new island starts it over.")
+        }
     }
 }
 
@@ -300,18 +400,18 @@ private struct ScorePanel: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Balance").sectionLabel()
                 Text(verbatim: "\(island.score)")
-                    .font(.display(34))
+                    .display(34)
                     .foregroundStyle(color)
                 Text(verbatim: "/100")
-                    .font(.system(size: 15))
+                    .type(15)
                     .foregroundStyle(Theme.muted)
                 Spacer()
                 Text(verdict)
-                    .font(.system(size: 13, weight: .bold))
+                    .type(13, .bold)
                     .foregroundStyle(color)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
-                    .background(color.opacity(0.13), in: Capsule())
+                    .background(PrintPlate(face: Theme.well, radius: 9, line: 1.6, ink: color, seed: 65))
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Balance score \(island.score) out of 100, \(verdict)")
@@ -321,14 +421,10 @@ private struct ScorePanel: View {
                     let pips = m.pips[terrain] ?? 0
                     VStack(alignment: .leading, spacing: 5) {
                         (Text(terrain.info.resource).foregroundColor(Theme.soft) + Text(verbatim: " \(pips)").fontWeight(.bold))
-                            .font(.system(size: 13))
+                            .type(13)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
-                        GeometryReader { geo in
-                            Capsule().fill(Theme.well)
-                            Capsule().fill(terrain.info.face).frame(width: geo.size.width * CGFloat(pips) / CGFloat(top))
-                        }
-                        .frame(height: 8)
+                        PrintMeter(share: CGFloat(pips) / CGFloat(top), color: terrain.info.face)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .ignore)
@@ -338,7 +434,7 @@ private struct ScorePanel: View {
 
             Text([String(localized: "Spiral layout"), String(localized: "6 and 8 apart"),
                   m.clumped ? String(localized: "Some clustering") : String(localized: "Little clustering")].joined(separator: " · "))
-                .font(.system(size: 13))
+                .type(13)
                 .foregroundStyle(Theme.muted)
         }
         .foregroundStyle(Theme.text)
@@ -349,28 +445,29 @@ private struct ScorePanel: View {
 private struct StepPanel: View {
     let island: Island
     let step: Int
+    /// Which stop of the setup this is, and how many there are.
+    let stop: Int
+    let stops: Int
+    let stage: SetupStage
     let look: Look
 
     var body: some View {
         let count = island.tiles.count
-        let total = count + 2
-        let left = total - step - 1
+        let left = stops - stop - 1
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Step \(step + 1) / \(total)").sectionLabel()
+                Text("Step \(stop + 1) / \(stops)").sectionLabel()
                 Spacer()
                 Text(left > 0 ? "\(left) steps left" : "Last step")
-                    .font(.system(size: 12))
+                    .type(12)
                     .foregroundStyle(Theme.muted)
             }
-            GeometryReader { geo in
-                Capsule().fill(Theme.well)
-                Capsule().fill(Theme.accent).frame(width: geo.size.width * CGFloat(step + 1) / CGFloat(total))
-            }
-            .frame(height: 6)
+            PrintMeter(share: CGFloat(stop + 1) / CGFloat(stops))
             .accessibilityHidden(true)
 
-            if step < count {
+            if case .row(let row) = stage {
+                self.row(row)
+            } else if step < count {
                 let tile = island.tiles[step], cell = island.geometry.cells[step], info = tile.terrain.info
                 HStack(spacing: 14) {
                     TileThumb(tile: tile, look: look)
@@ -398,20 +495,54 @@ private struct StepPanel: View {
         .card(radius: 20)
     }
 
+    /// A whole row, in the order it lies on the table.
+    private func row(_ row: Int) -> some View {
+        let cells = island.geometry.cells
+        let tiles = cells.indices.filter { cells[$0].row == row }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("Row \(row + 1)")
+                    .display(22)
+                Text("Lay them from left to right.")
+                    .type(14)
+                    .foregroundStyle(Theme.soft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(tiles, id: \.self) { index in
+                    let tile = island.tiles[index]
+                    VStack(spacing: 3) {
+                        TileThumb(tile: tile, look: look)
+                            .aspectRatio(58.0 / 66.0, contentMode: .fit)
+                            .frame(maxWidth: 58)
+                            .accessibilityHidden(true)
+                        Text(tile.terrain.info.name)
+                            .type(12, .semibold)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
     /// The tokens in the order they are laid: A first, along the path on the map.
     private var tokens: some View {
         let deserts = island.tiles.filter { $0.terrain == .desert }.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Number tokens")
-                    .font(.display(22))
+                    .display(22)
                 Text("\(island.tokenCells.count) tokens")
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
             }
             Text(deserts > 1 ? "Start at A, follow the yellow path and lay them in letter order. Skip the deserts."
                  : "Start at A, follow the yellow path and lay them in letter order. Skip the desert.")
-                .font(.system(size: 14))
+                .type(14)
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -420,7 +551,7 @@ private struct StepPanel: View {
                         let tile = island.tiles[cell]
                         VStack(spacing: 3) {
                             Text(verbatim: tile.letter)
-                                .font(.system(size: 12, weight: .heavy))
+                                .type(12, .heavy)
                                 .foregroundStyle(Theme.accent)
                             NumberToken(number: tile.number, size: 32)
                         }
@@ -438,13 +569,13 @@ private struct StepPanel: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(name)
-                    .font(.display(24))
+                    .display(24)
                 Text(detail)
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
             }
             Text(place)
-                .font(.system(size: 14))
+                .type(14)
                 .foregroundStyle(Theme.soft)
         }
         .lineLimit(1)
@@ -453,20 +584,28 @@ private struct StepPanel: View {
     }
 }
 
+private extension View {
+    /// Out of sight and out of reach, but still taking up its room.
+    @ViewBuilder func shown(_ yes: Bool) -> some View {
+        if yes { self } else { hidden() }
+    }
+}
+
 private struct DonePanel: View {
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Theme.good)
-                .frame(width: 52, height: 52)
-                .background(Theme.good.opacity(0.15), in: Circle())
+            // The game's emblem signs off the set-up.
+            Image("CatanEmblem")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 62, height: 62)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Have a good game!")
-                    .font(.display(24))
+                    .display(24)
                 Text("When the game ends, add the winner and a photo to Memories.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.soft)
             }
             Spacer(minLength: 0)

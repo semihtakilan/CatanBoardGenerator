@@ -20,6 +20,8 @@ struct Hexagon: Shape {
 enum SetupStage: Equatable {
     /// Placing this tile; the ones after it are not on the table yet.
     case tile(Int)
+    /// Placing this row of tiles, counted from the back.
+    case row(Int)
     /// Laying the number tokens along the spiral.
     case tokens
     case ports
@@ -180,10 +182,7 @@ struct PortChip: View {
                 Circle().strokeBorder(terrain.info.face, lineWidth: max(1.5, size * 0.085))
             } else if let terrain = type.terrain {
                 Circle().fill(terrain.info.face)
-                Image(systemName: terrain.info.symbol)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size * 0.5, height: size * 0.5)
+                PrintIcon(terrain.info.symbol, size: size * 0.62)
                     .foregroundStyle(terrain.info.ink)
             } else {
                 Circle().fill(Color(hex: 0xFFF8E7))
@@ -289,8 +288,7 @@ private struct ClassicPortShip: View {
                     ResourcePicture(image: picture, side: unit * 0.2)
                         .frame(height: unit * 0.185)
                 } else if let terrain = type.terrain {
-                    Image(systemName: terrain.info.symbol)
-                        .font(.system(size: unit * 0.105, weight: .bold))
+                    PrintIcon(terrain.info.symbol, size: unit * 0.13)
                         .foregroundStyle(ClassicPortShip.ink(terrain))
                         .frame(height: unit * 0.12)
                 } else {
@@ -417,9 +415,16 @@ struct BoardPicture: View {
 
     // MARK: Tiles
 
-    private var placing: Int? {
-        if case .tile(let i) = stage { return i }
-        return nil
+    /// The tiles being placed now.
+    private var placing: Range<Int>? {
+        switch stage {
+        case .tile(let i): return i..<(i + 1)
+        case .row(let row):
+            let cells = island.geometry.cells
+            guard let first = cells.firstIndex(where: { $0.row == row }), let last = cells.lastIndex(where: { $0.row == row }) else { return nil }
+            return first..<(last + 1)
+        default: return nil
+        }
     }
 
     @ViewBuilder
@@ -428,13 +433,15 @@ struct BoardPicture: View {
         // Cells run row by row from the back, so later ones rightly cover earlier ones.
         ForEach(island.tiles.indices, id: \.self) { i in
             tile(island.tiles[i], layout)
-                .opacity(placing.map { i > $0 ? 0.2 : 1 } ?? 1)
+                .opacity(placing.map { i >= $0.upperBound ? 0.2 : 1 } ?? 1)
                 .position(layout.point(g.cells[i].cx, g.cells[i].cy))
         }
-        if let i = placing, g.cells.indices.contains(i) {
+        ForEach((placing ?? 0..<0).filter(g.cells.indices.contains), id: \.self) { i in
             // Around the frame's rim, which stands 8.9 mm tall.
             Hexagon()
                 .stroke(Theme.highlight, style: StrokeStyle(lineWidth: 3.5, lineJoin: .round))
+                // The cardboard pieces are light themselves.
+                .background { if look == .classic { Hexagon().stroke(Theme.chocolate, lineWidth: 7) } }
                 .frame(width: layout.unit, height: layout.unit * 1.1547 * layout.squash)
                 .shadow(color: Theme.highlight.opacity(0.9), radius: 5)
                 .position(layout.point(g.cells[i].cx, g.cells[i].cy, height: 8.9 * BoardLayout.mm))

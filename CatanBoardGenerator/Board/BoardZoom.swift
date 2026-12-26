@@ -66,13 +66,7 @@ struct ZoomableBoard: View {
                 .overlay(alignment: .topTrailing) {
                     if zoomed && pinch == nil {
                         Button(action: fit) {
-                            Image(systemName: "arrow.down.right.and.arrow.up.left")
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(Theme.strong)
-                                .frame(width: 40, height: 40)
-                                .background(Theme.card, in: Circle())
-                                .overlay(Circle().strokeBorder(Theme.line, lineWidth: 1))
-                                .shadow(color: Theme.shadow.opacity(0.12), radius: 6, y: 2)
+                            PrintDisc(icon: .fit, size: 40, face: Theme.card, side: Theme.edge, tint: Theme.strong)
                                 .padding(4)
                                 .contentShape(Rectangle())
                         }

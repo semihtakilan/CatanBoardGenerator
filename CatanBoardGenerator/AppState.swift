@@ -7,8 +7,10 @@ enum AppTab: Hashable {
 
 /// What the games tab holds: a tool made for one game. Picking one opens it.
 enum GameTool: Hashable {
-    /// The island: a map for the hex-tile island game, and its setup.
+    /// The choices the hex-tile game's island is built from.
     case island
+    /// That island: its map, and its setup.
+    case board
     /// The score counter for Flip 7.
     case flip7
     /// The end-of-game score sheet for Harmonies.
@@ -32,7 +34,8 @@ enum Route: Hashable {
 
 /// Settings and tonight's island. Saved on every change, so closing the app loses
 /// nothing: the board opens on the same island, setup progress included.
-/// Earlier islands are not kept: a shuffle replaces the island for good.
+/// Earlier islands are not kept, but for a moment the one a shuffle replaced can be brought
+/// back.
 final class AppState: ObservableObject {
     @Published var tab: AppTab = .games
     @Published var memoriesPath = NavigationPath()
@@ -46,9 +49,17 @@ final class AppState: ObservableObject {
     @Published var avoidClusters: Bool { didSet { save() } }
     @Published var shufflePorts: Bool { didSet { save() } }
 
-    /// Tonight's island. The first launch builds one from the default settings, so the
-    /// board always has an island to show.
+    /// Tonight's island: none until the first one is built.
     @Published private(set) var island: IslandConfig?
+    /// The island before this one, with its settings and its setup, while it can be brought back.
+    @Published private(set) var before: Before?
+    /// The setup shows a whole row of tiles at a time instead of one tile.
+    @Published var rowByRow: Bool { didSet { save() } }
+
+    struct Before {
+        let island: IslandConfig, step: Int
+        let pack: Pack, mode: Mode, avoidClusters: Bool, shufflePorts: Bool
+    }
     /// Where the step-by-step setup was left.
     @Published var setupStep: Int { didSet { save() } }
 
@@ -65,6 +76,8 @@ final class AppState: ObservableObject {
         var island: IslandConfig?
         var setupStep = 0
         var counter = 0
+        /// Not in what the versions before 1.2 saved.
+        var rowByRow: Bool?
     }
 
     private let defaults: UserDefaults
@@ -80,13 +93,13 @@ final class AppState: ObservableObject {
         shufflePorts = saved.shufflePorts
         island = saved.island
         setupStep = saved.setupStep
+        rowByRow = saved.rowByRow ?? false
         counter = saved.counter
-        if island == nil { makeIsland() }
     }
 
     private func save() {
         let saved = Saved(pack: pack, look: look, mode: mode, avoidClusters: avoidClusters,
-                          shufflePorts: shufflePorts, island: island, setupStep: setupStep, counter: counter)
+                          shufflePorts: shufflePorts, island: island, setupStep: setupStep, counter: counter, rowByRow: rowByRow)
         if let data = try? JSONEncoder().encode(saved) {
             defaults.set(data, forKey: AppState.key)
         }
@@ -94,6 +107,7 @@ final class AppState: ObservableObject {
 
     /// A new island with these settings. They are kept for the islands after it.
     func rebuildIsland(pack: Pack, mode: Mode, avoidClusters: Bool, shufflePorts: Bool) {
+        remember()
         self.pack = pack
         self.mode = mode
         self.avoidClusters = avoidClusters
@@ -113,11 +127,34 @@ final class AppState: ObservableObject {
     /// A new island with the same settings.
     func shuffle() {
         guard var next = island else { return }
+        remember()
         counter += 1
         next.seed = counter
         island = next
         setupStep = 0
         save()
+    }
+
+    private func remember() {
+        before = island.map {
+            Before(island: $0, step: setupStep, pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
+        }
+    }
+
+    /// Brings the island before back as it was, its half-done setup included.
+    func bringBack() {
+        guard let before else { return }
+        pack = before.pack
+        mode = before.mode
+        avoidClusters = before.avoidClusters
+        shufflePorts = before.shufflePorts
+        island = before.island
+        setupStep = before.step
+        self.before = nil
+    }
+
+    func forgetBefore() {
+        if before != nil { before = nil }
     }
 
     /// After a memory was added straight from the finished setup.

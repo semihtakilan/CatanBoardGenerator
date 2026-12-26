@@ -30,12 +30,16 @@ struct HarmoniesSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var seat: Int
     @State private var sheet: Harmonies.Sheet
+    /// The sheet as this seat was opened, to tell whether anything was tapped.
+    @State private var opened: Harmonies.Sheet
+    @State private var askLeave = false
     @State private var askOther = false
     @State private var otherText = ""
 
     init(seat: Int, sheet: Harmonies.Sheet?) {
         _seat = State(initialValue: seat)
         _sheet = State(initialValue: sheet ?? Harmonies.Sheet())
+        _opened = State(initialValue: sheet ?? Harmonies.Sheet())
     }
 
     private var players: [String] { store.game?.players ?? [] }
@@ -49,13 +53,10 @@ struct HarmoniesSheetView: View {
         return (1..<max(count, 1)).map { (seat + $0) % count }.first { game.sheets[$0] == nil }
     }
 
-    // The tokens' colours, as the game's pieces have them.
-    private static let green = Theme.grass, brown = Theme.chocolate, grey = Theme.stone
-    private static let yellow = Theme.wheat, red = Theme.brick, blue = Theme.classicSea
-
     private static let most = 30
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
-    private let numbers = Array(repeating: GridItem(.flexible(), spacing: 6), count: 8)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    /// Fewer to a row on a narrow phone, so that each is as wide as a fingertip.
+    private let numbers = Array(repeating: GridItem(.flexible(), spacing: 0), count: UIScreen.main.bounds.width < 390 ? 6 : 8)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,7 +66,7 @@ struct HarmoniesSheetView: View {
                     total
                     tiles
                     Text("A mountain must touch another mountain. A field is two or more yellow together. A building needs 3 different colours around it.")
-                        .font(.system(size: 12))
+                        .type(12)
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     cards
@@ -78,6 +79,10 @@ struct HarmoniesSheetView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .foregroundStyle(Theme.text)
+        // The whole sheet stays on one screen.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .sensoryFeedback(.selection, trigger: sheet)
+        .keepsWhatWasTapped(sheet != opened, by: name, asks: $askLeave) { dismiss() }
         .alert("Another number", isPresented: $askOther) {
             TextField("A card's points", text: $otherText)
                 .keyboardType(.numberPad)
@@ -94,24 +99,22 @@ struct HarmoniesSheetView: View {
         ZStack {
             VStack(spacing: 1) {
                 Text(name)
-                    .font(.display(18))
+                    .display(18)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 Text(side == .river ? "Side A · river" : "Side B · islands")
-                    .font(.system(size: 12, weight: .medium))
+                    .type(12, .medium)
                     .foregroundStyle(Theme.muted)
             }
-            .padding(.horizontal, 80)
+            .padding(.horizontal, 92)
             HStack {
-                Button("Cancel") { dismiss() }
-                    .font(.system(size: 17))
-                    .foregroundStyle(Theme.muted)
-                    .frame(minHeight: 44)
+                Button("Cancel") {
+                    if sheet != opened { askLeave = true } else { dismiss() }
+                }
+                    .buttonStyle(SmallButtonStyle(wide: false))
                 Spacer()
-                Button("Done") { keep(); dismiss() }
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(minHeight: 44)
+                Button("Save") { keep(); dismiss() }
+                    .buttonStyle(SmallButtonStyle(strong: true, wide: false))
                     .accessibilityIdentifier("sheet.close")
             }
         }
@@ -128,95 +131,102 @@ struct HarmoniesSheetView: View {
             .filter { $0.points != 0 }
             .map { "\($0.row.title) \($0.points)" }
             .joined(separator: " · ")
-        return VStack(spacing: 0) {
+        return HStack(spacing: 14) {
             Text(verbatim: "\(points)")
-                .font(.display(40))
+                .display(40)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
                 .animation(.snappy(duration: 0.2), value: points)
+                .frame(width: 78)
                 .accessibilityLabel("\(points) points")
                 .accessibilityIdentifier("sheet.points")
+            HandCut(radius: 1, seed: 3, wobble: 0.4)
+                .fill(Theme.cardLine.opacity(0.35))
+                .frame(width: 2, height: 38)
             Text(verbatim: lines.isEmpty ? String(localized: "Tap the tokens on the board; the sheet adds them up.") : lines)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .type(13, .medium)
+                .foregroundStyle(Theme.soft)
+                .lineLimit(3)
                 .minimumScaleFactor(0.8)
-                .frame(minHeight: 32)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("sheet.lines")
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 2)
-        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity, minHeight: 54)
         .padding(.horizontal, 12)
-        .card(radius: 20)
+        .card(radius: 18)
     }
 
     /// The pieces: trees in the first row, mountains in the second, the rest in the third.
     private var tiles: some View {
-        LazyVGrid(columns: columns, spacing: 8) {
-            tile(String(localized: "Bush"), points: Harmonies.bush, tokens: [Self.green], value: $sheet.bushes, id: "bushes")
-            tile(String(localized: "Tree"), points: Harmonies.tree, tokens: [Self.brown, Self.green], value: $sheet.trees, id: "trees")
-            tile(String(localized: "Tall tree"), points: Harmonies.tallTree, tokens: [Self.brown, Self.brown, Self.green], value: $sheet.tallTrees, id: "tallTrees")
+        LazyVGrid(columns: columns, spacing: 10) {
+            tile(String(localized: "Bush"), points: Harmonies.bush, piece: "HarmoniesBush", value: $sheet.bushes, id: "bushes")
+            tile(String(localized: "Tree"), points: Harmonies.tree, piece: "HarmoniesTree", value: $sheet.trees, id: "trees")
+            tile(String(localized: "Tall tree"), points: Harmonies.tallTree, piece: "HarmoniesTallTree", value: $sheet.tallTrees, id: "tallTrees")
             ForEach(0..<3, id: \.self) { height in
                 tile(String(localized: "Mountain of \(height + 1)"), points: Harmonies.mountain[height],
-                     tokens: Array(repeating: Self.grey, count: height + 1), value: $sheet.mountains[height], id: "mountain\(height + 1)")
+                     piece: "HarmoniesMountain\(height + 1)", value: $sheet.mountains[height], id: "mountain\(height + 1)")
             }
-            tile(String(localized: "Field group"), points: Harmonies.field, tokens: [Self.yellow], value: $sheet.fields, id: "fields")
-            tile(String(localized: "Building"), points: Harmonies.building, tokens: [Self.grey, Self.red], value: $sheet.buildings, id: "buildings")
+            tile(String(localized: "Field group"), points: Harmonies.field, piece: "HarmoniesField", value: $sheet.fields, id: "fields")
+            tile(String(localized: "Building"), points: Harmonies.building, piece: "HarmoniesBuilding", value: $sheet.buildings, id: "buildings")
             if side == .river {
                 // A river is worth what its length says, not so much a token.
                 tile(String(localized: "River"),
                      caption: sheet.water == 0 ? String(localized: "count the longest") : String(localized: "\(Harmonies.river(sheet.water)) points"),
-                     tokens: [Self.blue], value: $sheet.water, id: "water")
+                     piece: "HarmoniesRiver", value: $sheet.water, id: "water")
             } else {
-                tile(String(localized: "Island"), points: Harmonies.island, tokens: [Self.blue], value: $sheet.water, id: "water")
+                tile(String(localized: "Island"), points: Harmonies.island, piece: "HarmoniesIsland", value: $sheet.water, id: "water")
             }
         }
     }
 
-    private func tile(_ title: String, points: Int, tokens: [Color], value: Binding<Int>, id: String) -> some View {
-        tile(title, caption: String(localized: "\(points) points"), tokens: tokens, value: value, id: id)
+    private func tile(_ title: String, points: Int, piece: String, value: Binding<Int>, id: String) -> some View {
+        tile(title, caption: String(localized: "\(points) points"), piece: piece, value: value, id: id)
     }
 
     /// A kind of piece: the stack as it stands on the board, how many there are, and what
     /// one is worth. A tap anywhere adds one; the small minus takes one back.
-    private func tile(_ title: String, caption: String, tokens: [Color], value: Binding<Int>, id: String) -> some View {
+    private func tile(_ title: String, caption: String, piece: String, value: Binding<Int>, id: String) -> some View {
         let count = value.wrappedValue
         return Button {
             if count < Self.most { value.wrappedValue += 1 }
         } label: {
-            VStack(spacing: 3) {
-                TokenStack(colors: tokens, size: 28)
-                    .frame(width: 30, height: 36)
+            VStack(spacing: 2) {
+                // As drawn, so that every token on the sheet is the same size.
+                Image(piece)
+                    .interpolation(.high)
+                    .frame(height: 51, alignment: .bottom)
                 Text(verbatim: title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .type(13, .semibold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(verbatim: caption)
-                    .font(.system(size: 11))
+                    .type(11)
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 6)
-            .frame(maxWidth: .infinity, minHeight: 78)
+            .padding(.top, 5)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity)
             .overlay(alignment: .topTrailing) {
                 if count > 0 {
                     Text(verbatim: "\(count)")
-                        .font(.display(22))
+                        .display(17)
                         .monospacedDigit()
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.onAccent)
                         .contentTransition(.numericText())
-                        .padding(.top, 6)
-                        .padding(.trailing, 10)
+                        .frame(minWidth: 28, minHeight: 28)
+                        .background(PrintPlate(face: Theme.accent, side: Theme.accentDeep, depth: 2, radius: 14, line: 1.6, seed: 5))
+                        .padding(5)
                 }
             }
-            .card()
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(count > 0 ? Theme.accent : .clear, lineWidth: 2))
+            .card(face: count > 0 ? Theme.selected : Theme.card, ink: count > 0 ? Theme.accent : Theme.cardLine, line: count > 0 ? 2.4 : 1.6)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(TileButtonStyle())
+        .buttonStyle(PressStyle())
         .accessibilityLabel(Text(verbatim: "\(title): \(count)"))
         .accessibilityHint("Tap to add one.")
         .accessibilityIdentifier("\(id).plus")
@@ -225,12 +235,9 @@ struct HarmoniesSheetView: View {
                 Button {
                     value.wrappedValue -= 1
                 } label: {
-                    Image(systemName: "minus")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(width: 28, height: 28)
-                        .background(Theme.well, in: Circle())
-                        .frame(width: 42, height: 42)
+                    PrintDisc(icon: .minus, size: 28, face: Theme.card, side: Theme.edge, tint: Theme.accent)
+                        .padding(5)
+                        .frame(width: 42, height: 42, alignment: .topLeading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -244,25 +251,45 @@ struct HarmoniesSheetView: View {
     /// The animal cards: every number a card can show is one tap, and each tap is a card.
     private var cards: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Animal cards").sectionLabel()
+            HStack(spacing: 8) {
+                Image("HarmoniesCard")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(height: 32)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Animal cards").sectionLabel()
+                    Text("Tap the number on each card's highest emptied space.")
+                        .type(12)
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
             VStack(alignment: .leading, spacing: 10) {
-                LazyVGrid(columns: numbers, spacing: 6) {
+                LazyVGrid(columns: numbers, spacing: 0) {
                     ForEach(Harmonies.cardValues, id: \.self) { points in
                         Button {
                             sheet.cards.append(points)
                         } label: {
                             Text(verbatim: "\(points)")
-                                .font(.system(size: 16, weight: .bold))
+                                .type(16, .bold)
                                 .monospacedDigit()
-                                .frame(maxWidth: .infinity, minHeight: 40)
-                                .background(Theme.well, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .frame(maxWidth: .infinity, minHeight: 38)
+                                .background(PrintPlate(face: Theme.well, side: Theme.edge, depth: 2.5, radius: 9, line: 1.5, ink: Theme.cardLine, seed: points))
+                                // The space between two numbers belongs to them.
+                                .padding(.horizontal, 3)
+                                .padding(.vertical, 4.5)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(TileButtonStyle())
+                        .buttonStyle(PressStyle())
                         .accessibilityLabel("Add a card worth \(points)")
                         .accessibilityIdentifier("card.pick.\(points)")
                     }
                 }
+                .padding(.horizontal, -3)
+                .padding(.vertical, -4.5)
                 FlowRow(spacing: 8) {
                     ForEach(Array(sheet.cards.enumerated()), id: \.offset) { index, points in
                         Button {
@@ -270,16 +297,15 @@ struct HarmoniesSheetView: View {
                         } label: {
                             HStack(spacing: 5) {
                                 Text(verbatim: "\(points)")
-                                    .font(.system(size: 15, weight: .bold))
+                                    .type(15, .bold)
                                     .monospacedDigit()
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 9, weight: .bold))
-                                    .opacity(0.8)
+                                PrintIcon(.cross, size: 11)
                             }
                             .foregroundStyle(Theme.onAccent)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 34)
-                            .background(Theme.accent, in: Capsule())
+                            .background(PrintPlate(face: Theme.accent, side: Theme.accentDeep, depth: 2.5, radius: 10, line: 1.6, seed: 61 + index))
+                            .contentShape(Rectangle().inset(by: -5))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Remove the card worth \(points)")
@@ -289,13 +315,13 @@ struct HarmoniesSheetView: View {
                         otherText = ""
                         askOther = true
                     } label: {
-                        Label("Another number", systemImage: "plus")
-                            .font(.system(size: 13, weight: .semibold))
+                        PrintLabel("Another number", icon: .plus, size: 12)
+                            .type(13, .semibold)
                             .foregroundStyle(Theme.soft)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 34)
-                            .overlay(Capsule().strokeBorder(Theme.edge, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
-                            .contentShape(Capsule())
+                            .emptyPlace(radius: 10)
+                            .contentShape(Rectangle().inset(by: -5))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("card.other")
@@ -304,10 +330,6 @@ struct HarmoniesSheetView: View {
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
-            Text("Tap the number on each card's highest emptied space.")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -325,14 +347,14 @@ struct HarmoniesSheetView: View {
                 Button("Next: \(players[next])") { keep(); move(to: next) }
                     .accessibilityIdentifier("sheet.next")
             } else {
-                Button("Done") { keep(); dismiss() }
+                Button("Save") { keep(); dismiss() }
                     .accessibilityIdentifier("sheet.done")
             }
         }
         .buttonStyle(PrimaryButtonStyle())
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.bottom, 12)
         .background(Theme.bg)
     }
 
@@ -343,38 +365,7 @@ struct HarmoniesSheetView: View {
     private func move(to other: Int) {
         seat = other
         sheet = store.game?.sheets[other] ?? Harmonies.Sheet()
-    }
-}
-
-/// A tile that gives a little under the finger, so every tap is felt to have counted.
-private struct TileButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .animation(.snappy(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
-/// Round tokens stacked as on the board: the first colour at the bottom.
-struct TokenStack: View {
-    let colors: [Color]
-    var size: CGFloat = 26
-
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            ForEach(Array(colors.enumerated()), id: \.offset) { level, color in
-                ZStack(alignment: .top) {
-                    // The token's side, a shade darker, and its top face.
-                    Capsule().fill(color).brightness(-0.14)
-                        .frame(width: size, height: size * 0.62)
-                    Ellipse().fill(color)
-                        .frame(width: size, height: size * 0.44)
-                        .overlay(Ellipse().strokeBorder(.white.opacity(0.22), lineWidth: 1))
-                }
-                .offset(y: -CGFloat(level) * size * 0.3)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        opened = sheet
     }
 }
 

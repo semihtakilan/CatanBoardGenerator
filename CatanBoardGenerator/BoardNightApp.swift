@@ -30,27 +30,28 @@ struct BoardNightApp: App {
             fatalError("The app's data could not be opened: \(error)")
         }
         self.container = container
+        #if DEBUG
+        BoardNightApp.hangSamples(in: container.mainContext)
+        #endif
         _party = StateObject(wrappedValue: PartyStore(context: container.mainContext))
 
         // Titles in the serif of a game box, on the app's paper. The colours follow the
         // phone's appearance by themselves.
-        let bar = UINavigationBarAppearance()
-        bar.configureWithOpaqueBackground()
-        bar.backgroundColor = Theme.UI.bg
-        bar.shadowColor = .clear
-        bar.largeTitleTextAttributes = [.font: UIFont.display(34), .foregroundColor: Theme.UI.text]
-        bar.titleTextAttributes = [.font: UIFont.display(17, weight: .semibold), .foregroundColor: Theme.UI.text]
-        UINavigationBar.appearance().standardAppearance = bar
-        UINavigationBar.appearance().scrollEdgeAppearance = bar
-        UINavigationBar.appearance().compactAppearance = bar
+        UINavigationBar.appearance().standardAppearance = BarLook.paper
+        UINavigationBar.appearance().scrollEdgeAppearance = BarLook.clear
+        UINavigationBar.appearance().compactAppearance = BarLook.paper
 
         let tabs = UITabBarAppearance()
         tabs.configureWithOpaqueBackground()
         tabs.backgroundColor = Theme.UI.card
         tabs.shadowColor = Theme.UI.line
+        // The tabs not open now stay readable.
+        for item in [tabs.stackedLayoutAppearance, tabs.inlineLayoutAppearance, tabs.compactInlineLayoutAppearance] {
+            item.normal.iconColor = Theme.UI.muted
+            item.normal.titleTextAttributes = [.foregroundColor: Theme.UI.muted]
+        }
         UITabBar.appearance().standardAppearance = tabs
         UITabBar.appearance().scrollEdgeAppearance = tabs
-        UITabBar.appearance().unselectedItemTintColor = Theme.UI.muted
     }
 
     #if DEBUG
@@ -63,6 +64,34 @@ struct BoardNightApp: App {
               let kept = try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
         for file in kept { try? files.removeItem(at: file) }
     }
+
+    /// For looking at a full memories tab: `SAMPLE_MEMORIES` is how many game nights to make
+    /// up, a week apart, and `SAMPLE_PHOTOS` a folder with photos for some of them.
+    private static func hangSamples(in context: ModelContext) {
+        let wishes = ProcessInfo.processInfo.environment
+        guard let count = wishes["SAMPLE_MEMORIES"].flatMap(Int.init), count > 0 else { return }
+        let photos = wishes["SAMPLE_PHOTOS"].flatMap { folder in
+            try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: folder), includingPropertiesForKeys: nil)
+                .filter { $0.lastPathComponent.hasPrefix("photo") }.sorted { $0.path < $1.path }.compactMap { try? Data(contentsOf: $0) }
+        } ?? []
+        let names = ["Kuzey", "Güney", "Doğu", "Batı"], today = Calendar.current.startOfDay(for: Date())
+        names.forEach { context.insert(Player(name: $0)) }
+        for week in (0..<count).reversed() {
+            let date = Calendar.current.date(byAdding: .day, value: -7 * week, to: today) ?? today
+            let memory = GameMemory(date: date, winner: names[week % 4], players: names)
+            memory.kind = [.catan, .flip7, .harmonies, .flip7, .catan][week % 5]
+            if !photos.isEmpty, week % 4 != 2 {
+                memory.photo = photos[week % photos.count]
+            } else if memory.kind == .catan {
+                memory.board = IslandConfig(pack: .base, mode: .balanced, avoidClusters: true, shufflePorts: true, seed: 40 + week)
+            } else {
+                memory.scores = Scoreboard(players: names, rounds: [names.indices.map { $0 == week % 4 ? 62 + week : 40 + $0 }])
+            }
+            if week == 0 { memory.note = "Son turda uzun yolu kaptı!" }
+            context.insert(memory)
+        }
+        try? context.save()
+    }
     #endif
 
     var body: some Scene {
@@ -74,6 +103,8 @@ struct BoardNightApp: App {
                 .environmentObject(harmonies)
                 .environmentObject(party)
                 .tint(Theme.accent)
+                // The words follow the phone's text size, up to well over twice their own.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
         .modelContainer(container)
     }
@@ -99,13 +130,14 @@ struct RootView: View {
                 GamesScreen()
                     .navigationDestination(for: GameTool.self) { tool in
                         switch tool {
-                        case .island: BoardScreen(route: .liveBoard)
+                        case .island: IslandStartScreen()
+                        case .board: BoardScreen(route: .liveBoard)
                         case .flip7: CounterScreen()
                         case .harmonies: HarmoniesScreen()
                         }
                     }
             }
-            .tabItem { Label("tab.games", systemImage: "dice.fill") }
+            .tabItem { Label("tab.games", image: "TabGames") }
             .tag(AppTab.games)
 
             NavigationStack(path: $app.memoriesPath) {
@@ -113,7 +145,7 @@ struct RootView: View {
                     .navigationDestination(for: GameMemory.self) { MemoryDetailScreen(memory: $0) }
                     .navigationDestination(for: Route.self) { BoardScreen(route: $0) }
             }
-            .tabItem { Label("Memories", systemImage: "crown.fill") }
+            .tabItem { Label("Memories", image: "TabMemories") }
             .tag(AppTab.memories)
 
             // A player's games open here too, so their page leads on to the memories.
@@ -123,7 +155,7 @@ struct RootView: View {
                     .navigationDestination(for: GameMemory.self) { MemoryDetailScreen(memory: $0) }
                     .navigationDestination(for: Route.self) { BoardScreen(route: $0) }
             }
-            .tabItem { Label("Players", systemImage: "person.2.fill") }
+            .tabItem { Label("Players", image: "TabPlayers") }
             .tag(AppTab.players)
         }
         // As the app opens, and when it comes back to the front after a while: if the

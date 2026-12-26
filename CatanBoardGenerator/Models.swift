@@ -131,6 +131,10 @@ final class GameMemory {
     /// The game's `Scoreboard`, encoded.
     var scoreData: Data?
 
+    /// Its place on the lines of the memories tab, given once and kept: see `Lines`. Only
+    /// this phone's own; nil until it first hangs there.
+    var hook: Int?
+
     init(date: Date, winner: String, players: [String]? = nil, title: String = "", note: String = "", photo: Data? = nil, board: IslandConfig? = nil) {
         self.date = date
         self.winner = winner

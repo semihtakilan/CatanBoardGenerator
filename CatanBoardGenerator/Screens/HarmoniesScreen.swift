@@ -19,8 +19,6 @@ struct HarmoniesScreen: View {
                 HarmoniesSetup()
             }
         }
-        .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle(Text(verbatim: GameKind.harmonies.name))
     }
 }
 
@@ -42,20 +40,32 @@ private struct HarmoniesSetup: View {
     private var ready: Bool { (2...Harmonies.maxPlayers).contains(table.count) }
 
     var body: some View {
-        ScrollView {
+        LandPage(land: .harmonies) { form }
+        .onAppear {
+            // The table of the game before: the same group mostly plays again.
+            guard !prepared else { return }
+            prepared = true
+            let roster = Set(players.map(\.name))
+            let last = party.visible(memories).first { $0.players != nil }.map { Set($0.table).intersection(roster) } ?? []
+            let table = last.count >= 2 ? last : roster
+            if table.count <= Harmonies.maxPlayers { picked = table }
+        }
+    }
+
+    private var form: some View {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 14) {
-                    Image(systemName: GameKind.harmonies.symbol)
-                        .font(.system(size: 22))
-                        .foregroundStyle(Theme.onAccent)
-                        .frame(width: 52, height: 52)
-                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Pair(spacing: 14, alignment: .leading) {
+                    Image("HarmoniesEmblem")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 84, height: 84)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Score sheet")
-                            .font(.display(22))
+                            .display(22)
                         Text("When the game is over, count what each board holds: trees, mountains, fields, buildings, water and animal cards. The sheet does the sums.")
-                            .font(.system(size: 14))
+                            .type(14)
                             .foregroundStyle(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -71,21 +81,22 @@ private struct HarmoniesSetup: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Which side of the board?").sectionLabel()
-                    ChoicePills(options: [(value: Harmonies.Side.river, title: String(localized: "Side A · river")),
-                                          (value: Harmonies.Side.islands, title: String(localized: "Side B · islands"))],
-                                selection: $side)
+                    Pair {
+                        face(.river, String(localized: "Side A · river"), picture: "HarmoniesRiver")
+                        face(.islands, String(localized: "Side B · islands"), picture: "HarmoniesIsland")
+                    }
                     Text(side == .river ? "Water scores for the longest river." : "Water scores 5 points for every island.")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                 }
 
-                VStack(spacing: 8) {
+                VStack(spacing: 13) {
                     Button("Start scoring") { store.start(players: table, side: side) }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!ready)
                     if !ready {
                         Text("Pick two to four players.")
-                            .font(.system(size: 13))
+                            .type(13)
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -93,18 +104,34 @@ private struct HarmoniesSetup: View {
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 20)
             .padding(.top, 4)
-            .padding(.bottom, 28)
+            .padding(.bottom, 14)
+    }
+
+    /// One face of the board, by its water: a river, or islands.
+    private func face(_ value: Harmonies.Side, _ title: String, picture: String) -> some View {
+        let on = side == value
+        return Button {
+            side = value
+        } label: {
+            VStack(spacing: 5) {
+                Image(picture)
+                    .interpolation(.high)
+                    .frame(height: 46)
+                Text(verbatim: title)
+                    .type(14, .semibold)
+                    .foregroundStyle(on ? Theme.text : Theme.soft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(.vertical, 9)
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity)
+            .card(face: on ? Theme.selected : Theme.card, ink: on ? Theme.accent : Theme.cardLine, line: on ? 2.4 : 1.6)
+            .contentShape(Rectangle())
         }
-        .scrollDismissesKeyboard(.interactively)
-        .onAppear {
-            // The table of the game before: the same group mostly plays again.
-            guard !prepared else { return }
-            prepared = true
-            let roster = Set(players.map(\.name))
-            let last = party.visible(memories).first { $0.players != nil }.map { Set($0.table).intersection(roster) } ?? []
-            let table = last.count >= 2 ? last : roster
-            if table.count <= Harmonies.maxPlayers { picked = table }
-        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -125,17 +152,22 @@ private struct HarmoniesSheets: View {
 
     var body: some View {
         let photos = players.photos
-        ScrollView {
+        LandPage(land: .harmonies) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Score sheets")
-                        .font(.display(26))
+                        .display(26)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     Text(game.side == .river ? "Side A · river" : "Side B · islands")
-                        .font(.system(size: 12, weight: .semibold))
+                        .type(12, .semibold)
                         .foregroundStyle(Theme.muted)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .padding(.bottom, 4)
 
                 ForEach(Array(game.players.enumerated()), id: \.offset) { seat, name in
@@ -153,24 +185,29 @@ private struct HarmoniesSheets: View {
             .padding(.top, 4)
             .padding(.bottom, 20)
         }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 6) {
+        // It stands on the land, which is taller: the last line always clears it.
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 14) {
+                if !game.isComplete {
+                    Text(game.missing == game.players.count ? String(localized: "Tap a player to fill in their sheet.") : String(localized: "\(game.missing) sheets to go"))
+                        .type(14, .semibold)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .foregroundStyle(Theme.text)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .card(radius: 12)
+                }
+                // Opaque: it stands on the picture, also while there is nothing to show yet.
                 Button("Show the result") {
                     withAnimation(.snappy(duration: 0.25)) { store.close() }
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(PrimaryButtonStyle(solid: true))
                 .disabled(!game.isComplete)
-                if !game.isComplete {
-                    Text(game.missing == game.players.count ? String(localized: "Tap a player to fill in their sheet.") : String(localized: "\(game.missing) sheets to go"))
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.muted)
-                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 10)
-            .padding(.bottom, 10)
+            .padding(.bottom, 18)
             .frame(maxWidth: .infinity)
-            .background(Theme.bg)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -178,10 +215,11 @@ private struct HarmoniesSheets: View {
                     Button(role: .destructive) {
                         askEnd = true
                     } label: {
-                        Label("End the game", systemImage: "xmark")
+                        MenuLabel("End the game", icon: .cross)
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    PrintIcon(.dots, size: 22)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Game options")
             }
@@ -203,26 +241,23 @@ private struct HarmoniesSheets: View {
         return HStack(spacing: 12) {
             Avatar(name: name, photo: photo, size: 44)
             Text(name)
-                .font(.system(size: 16, weight: .semibold))
+                .type(16, .semibold)
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Spacer(minLength: 2)
             if let total {
                 Text(verbatim: "\(total)")
-                    .font(.display(24))
+                    .display(24)
                     .monospacedDigit()
-                Image(systemName: "pencil")
-                    .font(.system(size: 13, weight: .bold))
+                PrintIcon(.pencil, size: 18)
                     .foregroundStyle(Theme.muted)
             } else {
-                Image(systemName: "plus")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 44, height: 30)
-                    .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                PrintDisc(icon: .plus, size: 38)
             }
         }
         .padding(.leading, 10)
         .padding(.trailing, 14)
+        .padding(.vertical, 8)
         .frame(minHeight: 70)
         .card()
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -249,7 +284,7 @@ private struct HarmoniesResult: View {
         let photos = players.photos
         let scores = game.scoreboard
         let winner = game.winner
-        ScrollView {
+        LandPage(land: .harmonies) {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 6) {
                     if let winner {
@@ -259,18 +294,18 @@ private struct HarmoniesResult: View {
                             .padding(.top, 22)
                             .padding(.bottom, 4)
                         Text("\(winner) won")
-                            .font(.display(30))
+                            .display(30)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
                     } else {
                         Text("Level on points")
-                            .font(.display(30))
+                            .display(30)
                             .multilineTextAlignment(.center)
                             .padding(.top, 18)
                             .accessibilityAddTraits(.isHeader)
                     }
                     Text("\(scores.places.first?.total ?? 0) points")
-                        .font(.system(size: 14, weight: .medium))
+                        .type(14, .medium)
                         .foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity)
@@ -286,52 +321,48 @@ private struct HarmoniesResult: View {
                 if party.inParty {
                     Toggle(isOn: $share) {
                         HStack(spacing: 12) {
-                            Image(systemName: share ? "person.2.fill" : "lock.fill")
-                                .font(.system(size: 16))
+                            PrintIcon(share ? .people : .lock, size: 22)
                                 .foregroundStyle(share ? Theme.accent : Theme.muted)
                                 .frame(width: 44, height: 44)
                                 .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Share with the party")
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .type(15, .semibold)
                                 Text(share ? "Everyone in the party sees it and can comment." : "Stays only on this phone.")
-                                    .font(.system(size: 12))
+                                    .type(12)
                                     .foregroundStyle(Theme.muted)
                             }
                         }
                     }
-                    .tint(Theme.switchOn)
+                    .toggleStyle(PrintToggleStyle())
                     .padding(.leading, 10)
                     .padding(.trailing, 14)
+                    .padding(.vertical, 8)
                     .frame(minHeight: 64)
                     .card()
                 }
 
-                VStack(spacing: 10) {
+                VStack(spacing: 13) {
                     Button(action: save) {
-                        Label("Save to memories", systemImage: "crown.fill")
+                        PrintLabel("Save to memories", icon: .crown)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(winner == nil)
                     Text(winner == nil ? "Settle who won to save." : "A photo and the story can be added to the memory afterwards.")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.center)
                     Button("Back to the sheets") { store.reopen() }
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.soft)
-                        .frame(minHeight: 44)
+                        .buttonStyle(SecondaryButtonStyle())
                     Button("Close without saving", role: .destructive) { askDiscard = true }
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.warn)
-                        .frame(minHeight: 44)
+                        .buttonStyle(WarnButtonStyle())
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
             }
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 10)
         }
         .alert("Close without saving?", isPresented: $askDiscard) {
             Button("Close", role: .destructive) { store.clear() }
@@ -349,7 +380,7 @@ private struct HarmoniesResult: View {
             Text("Tiebreak").sectionLabel()
             VStack(alignment: .leading, spacing: 0) {
                 Text("Level on points: whoever placed more animal cubes on their board wins.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 14)
@@ -357,35 +388,45 @@ private struct HarmoniesResult: View {
                     .padding(.bottom, 6)
                 ForEach(game.leaders, id: \.self) { seat in
                     let name = game.players[seat]
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         Text(name)
-                            .font(.system(size: 16, weight: .semibold))
+                            .type(16, .semibold)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                         Spacer(minLength: 4)
-                        cubeStep("minus", id: "cubes.\(seat).minus", label: String(localized: "One fewer: \(name)"), enabled: game.cubes[seat] > 0) {
+                        cubeStep(.minus, id: "cubes.\(seat).minus", label: String(localized: "One fewer: \(name)"), enabled: game.cubes[seat] > 0) {
                             store.setCubes(game.cubes[seat] - 1, for: seat)
                         }
-                        Text(verbatim: "\(game.cubes[seat])")
-                            .font(.display(20))
-                            .monospacedDigit()
-                            .frame(minWidth: 30)
+                        HStack(spacing: 5) {
+                            Image("HarmoniesCube")
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                                .frame(height: 24)
+                            Text(verbatim: "\(game.cubes[seat])")
+                                .display(20)
+                                .monospacedDigit()
+                                .frame(minWidth: 24)
+                        }
+                            .accessibilityElement(children: .ignore)
                             .accessibilityLabel(Text("\(name): \(game.cubes[seat]) cubes"))
-                        cubeStep("plus", id: "cubes.\(seat).plus", label: String(localized: "One more: \(name)"), enabled: game.cubes[seat] < 60) {
+                        cubeStep(.plus, id: "cubes.\(seat).plus", label: String(localized: "One more: \(name)"), enabled: game.cubes[seat] < 60) {
                             store.setCubes(game.cubes[seat] + 1, for: seat)
                         }
                     }
                     .padding(.leading, 14)
                     .padding(.trailing, 8)
+                    .padding(.vertical, 4)
                     .frame(minHeight: 54)
                 }
                 if stillLevel.count > 1 {
-                    Rectangle().fill(Theme.line).frame(height: 1)
+                    Rectangle().fill(Theme.line).frame(height: 1).padding(.horizontal, 14)
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Level on cubes too: by the rules they share the win. Pick the name the memory records.")
-                            .font(.system(size: 14))
+                            .type(14)
                             .foregroundStyle(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 8) {
+                        Pair(spacing: 8, alignment: .leading) {
                             ForEach(stillLevel, id: \.self) { seat in
                                 let name = game.players[seat]
                                 let on = game.named == name
@@ -393,12 +434,12 @@ private struct HarmoniesResult: View {
                                     store.name(name)
                                 } label: {
                                     Text(name)
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .type(15, .semibold)
                                         .lineLimit(1)
                                         .foregroundStyle(on ? Theme.onStrong : Theme.soft)
                                         .padding(.horizontal, 14)
                                         .frame(minHeight: 40)
-                                        .background(on ? Theme.strong : Theme.well, in: Capsule())
+                                        .background(PrintPlate(face: on ? Theme.strong : Theme.well, radius: 12, line: 1.6, ink: Theme.cardLine, seed: 31 + seat))
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -413,13 +454,9 @@ private struct HarmoniesResult: View {
         }
     }
 
-    private func cubeStep(_ symbol: String, id: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func cubeStep(_ symbol: PrintIcon.Name, id: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(enabled ? Theme.accent : Theme.edge)
-                .frame(width: 40, height: 40)
-                .background(Theme.well, in: Circle())
+            PrintDisc(icon: symbol, size: 36, face: Theme.card, side: Theme.edge, tint: enabled ? Theme.accent : Theme.edge)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

@@ -58,14 +58,42 @@ enum GameKind: Hashable {
         }
     }
 
-    var symbol: String {
+    var symbol: PrintIcon.Name {
         switch self {
-        case .catan: return "hexagon.fill"
-        case .flip7: return "square.stack.fill"
-        case .harmonies: return "leaf.fill"
-        case .other: return "dice.fill"
+        case .catan: return .hexagon
+        case .flip7: return .sheet
+        case .harmonies: return .pine
+        case .other: return .dice
         }
     }
+
+    /// The game's emblem in the asset catalog, for the games that have one drawn. The
+    /// masters are kept in `Design/Emblems`.
+    var emblem: String? {
+        switch self {
+        case .catan: return "CatanEmblem"
+        case .flip7: return "Flip7Emblem"
+        case .harmonies: return "HarmoniesEmblem"
+        case .other: return nil
+        }
+    }
+
+    /// The emblem cut for one ink: it takes the colour it is printed in.
+    var mark: String? {
+        switch self {
+        case .catan: return "CatanMark"
+        case .flip7: return "Flip7Mark"
+        case .harmonies: return "HarmoniesMark"
+        case .other: return nil
+        }
+    }
+
+    /// The game's small sign: its own emblem, small, where it has one.
+    var sign: GameSign { emblem.map(GameSign.drawn) ?? .symbol(symbol) }
+
+    /// The sign a stamp prints: the emblem cut for one ink where the game has one, as a
+    /// stamp has a single colour.
+    var stampSign: GameSign { mark.map(GameSign.inked) ?? sign }
 
     /// The stamp's ink.
     var ink: Color {
@@ -120,13 +148,13 @@ struct GameStamp: View {
 
     var body: some View {
         HStack(spacing: small ? 4 : 5) {
-            Image(systemName: kind.symbol)
-                .font(.system(size: small ? 9 : 11, weight: .bold))
+            GameSignView(sign: kind.stampSign, size: small ? 9 : 11)
             Text(verbatim: kind.capitals)
-                .font(.system(size: small ? 10 : 12, weight: .heavy))
+                .type(small ? 10 : 12, .heavy)
                 .kerning(small ? 0.9 : 1.3)
                 .lineLimit(1)
         }
+        .onPicture()
         .foregroundStyle(kind.ink)
         .padding(.horizontal, small ? 7 : 10)
         .padding(.vertical, small ? 4 : 6)
@@ -142,33 +170,84 @@ struct GameStamp: View {
     }
 }
 
+/// A small sign beside a game's name: the game's emblem in its own colours, the same
+/// emblem cut for one ink, or one of the app's signs. The last two take the colour around them.
+enum GameSign: Hashable {
+    case drawn(String)
+    case inked(String)
+    case symbol(PrintIcon.Name)
+}
+
+struct GameSignView: View {
+    let sign: GameSign
+    /// The size of the words beside it. An emblem is shown larger: it is a
+    /// whole picture and needs the room to be read.
+    let size: CGFloat
+
+    var body: some View {
+        switch sign {
+        case .drawn(let name):
+            Image(name)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size * 1.7, height: size * 1.7)
+        case .inked(let name):
+            Image(name)
+                .renderingMode(.template)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size * 1.8, height: size * 1.8)
+        case .symbol(let name):
+            PrintIcon(name, size: size * 1.35)
+        }
+    }
+}
+
 /// The games to pick from, as chips in a row that scrolls sideways: the game's sign and
 /// its name; the one picked is filled in.
 struct GameChips<Value: Hashable>: View {
-    let options: [(value: Value, title: String, symbol: String, slug: String)]
+    let options: [(value: Value, title: String, sign: GameSign, slug: String)]
     @Binding var selection: Value
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        // All of them at a glance, set closer where that is what it takes; more games than fit
+        // are scrolled through.
+        ViewThatFits(in: .horizontal) {
+            row(close: false)
+            row(close: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                row(close: false).padding(.horizontal, 20)
+            }
+            // This row runs to the screen's edges, past the form's margins.
+            .padding(.horizontal, -20)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(close: Bool) -> some View {
+            HStack(spacing: close ? 5 : 8) {
                 ForEach(options, id: \.value) { option in
                     let on = option.value == selection
                     Button {
                         withAnimation(.snappy(duration: 0.2)) { selection = option.value }
                     } label: {
-                        HStack(spacing: 7) {
-                            Image(systemName: option.symbol)
-                                .font(.system(size: 13, weight: .semibold))
+                        HStack(spacing: close ? 4 : 7) {
+                            // "All" is said by its word alone.
+                            if !close || option.slug != "all" { GameSignView(sign: option.sign, size: close ? 11.5 : 13) }
                             Text(verbatim: option.title)
-                                .font(.system(size: 15, weight: .semibold))
+                                .type(close ? 14 : 15, .semibold)
                                 .lineLimit(1)
                         }
                         .foregroundStyle(on ? Theme.onStrong : Theme.soft)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                        .background(on ? Theme.strong : Theme.card, in: Capsule())
-                        .overlay(Capsule().strokeBorder(on ? Theme.strong : Theme.line, lineWidth: 1))
-                        .contentShape(Capsule())
+                        .padding(.horizontal, close ? 7 : 14)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .background(PrintPlate(face: on ? Theme.strong : Theme.card, side: on ? nil : Theme.edge, depth: on ? 0 : 3, radius: 13, line: 1.7,
+                                               ink: Theme.cardLine, seed: 81 + option.slug.count))
+                        .offset(y: on ? 3 : 0)
+                        .padding(.bottom, 4)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(verbatim: option.title))
@@ -176,9 +255,6 @@ struct GameChips<Value: Hashable>: View {
                     .accessibilityIdentifier("pick.\(option.slug)")
                 }
             }
-            .padding(.horizontal, 20)
-        }
-        // The row runs to the screen's edges, past the form's margins.
-        .padding(.horizontal, -20)
+            .fixedSize(horizontal: true, vertical: false)
     }
 }

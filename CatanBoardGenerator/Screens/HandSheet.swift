@@ -10,10 +10,16 @@ struct HandSheet: View {
     /// Whose cards these are: a seat at the table.
     @State private var seat: Int
     @State private var hand: Flip7.Hand
+    /// The hand as this seat was opened, to tell whether anything was tapped.
+    @State private var opened: Flip7.Hand
+    @State private var askLeave = false
+    /// The cards that were picked when "Bust" was tapped, in case it was tapped by mistake.
+    @State private var beforeBust: Flip7.Hand?
 
     init(seat: Int, hand: Flip7.Hand?) {
         _seat = State(initialValue: seat)
         _hand = State(initialValue: hand ?? Flip7.Hand())
+        _opened = State(initialValue: hand ?? Flip7.Hand())
     }
 
     private var players: [String] { counter.game?.players ?? [] }
@@ -30,14 +36,18 @@ struct HandSheet: View {
         VStack(spacing: 0) {
             header
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    points
-                    VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 10) {
+                        points
+                        bust
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
                         Text("Number cards").sectionLabel()
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 5), spacing: 10) {
                             ForEach(Flip7.numbers, id: \.self) { number in
                                 let on = hand.numbers.contains(number)
-                                CardButton(title: "\(number)", on: on, dimmed: hand.bust || (!on && hand.isFull)) {
+                                CardButton(title: "\(number)", picture: "Flip7Card\(number)", on: on, dimmed: hand.bust || (!on && hand.isFull)) {
+                                    if takeBackBust(), hand.numbers.contains(number) { return }
                                     hand.toggle(number: number)
                                 }
                                 .disabled(!on && hand.isFull)
@@ -45,23 +55,23 @@ struct HandSheet: View {
                             }
                         }
                     }
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 12) {
                         Text("Extra cards").sectionLabel()
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 6), spacing: 10) {
                             ForEach(Flip7.adders, id: \.self) { adder in
-                                CardButton(title: "+\(adder)", on: hand.adders.contains(adder), dimmed: hand.bust, small: true) {
+                                CardButton(title: "+\(adder)", picture: "Flip7CardPlus\(adder)", on: hand.adders.contains(adder), dimmed: hand.bust) {
+                                    if takeBackBust(), hand.adders.contains(adder) { return }
                                     hand.toggle(adder: adder)
                                 }
                                 .accessibilityIdentifier("extra.\(adder)")
                             }
-                            CardButton(title: "×2", on: hand.doubled, dimmed: hand.bust, small: true) {
+                            CardButton(title: String(localized: "Double"), picture: "Flip7CardDouble", on: hand.doubled, dimmed: hand.bust) {
+                                if takeBackBust(), hand.doubled { return }
                                 hand.toggleDoubled()
                             }
-                            .accessibilityLabel("Double")
                             .accessibilityIdentifier("extra.double")
                         }
                     }
-                    bust
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
@@ -71,30 +81,32 @@ struct HandSheet: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .foregroundStyle(Theme.text)
+        // The cards carry their own large numbers; the words leave them their room.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .sensoryFeedback(.selection, trigger: hand)
+        .keepsWhatWasTapped(hand != opened, by: name, asks: $askLeave) { dismiss() }
     }
 
     private var header: some View {
         ZStack {
             VStack(spacing: 1) {
                 Text(name)
-                    .font(.display(18))
+                    .display(18)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 Text("Round \(counter.game?.roundNumber ?? 1)")
-                    .font(.system(size: 12, weight: .medium))
+                    .type(12, .medium)
                     .foregroundStyle(Theme.muted)
             }
-            .padding(.horizontal, 80)
+            .padding(.horizontal, 92)
             HStack {
-                Button("Cancel") { dismiss() }
-                    .font(.system(size: 17))
-                    .foregroundStyle(Theme.muted)
-                    .frame(minHeight: 44)
+                Button("Cancel") {
+                    if hand != opened { askLeave = true } else { dismiss() }
+                }
+                    .buttonStyle(SmallButtonStyle(wide: false))
                 Spacer()
-                Button("Done") { keep(); dismiss() }
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(minHeight: 44)
+                Button("Save") { keep(); dismiss() }
+                    .buttonStyle(SmallButtonStyle(strong: true, wide: false))
                     .accessibilityIdentifier("hand.close")
             }
         }
@@ -103,27 +115,33 @@ struct HandSheet: View {
         .padding(.bottom, 2)
     }
 
-    /// The hand's points, and how they came about.
+    /// The hand's points, and how they came about. Its height is fixed: the cards below
+    /// must not move under the finger.
     private var points: some View {
-        VStack(spacing: 4) {
+        HStack(spacing: 10) {
             Text(verbatim: "\(hand.points)")
-                .font(.display(60))
+                .display(40)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(hand.bust ? Theme.warn : Theme.text)
                 .contentTransition(.numericText())
                 .animation(.snappy(duration: 0.2), value: hand.points)
+                .frame(width: 68)
                 .accessibilityLabel("\(hand.points) points")
                 .accessibilityIdentifier("hand.points")
+            HandCut(radius: 1, seed: 9).fill(Theme.edge).frame(width: 2.4, height: 38).accessibilityHidden(true)
             Text(sum)
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(hand.bust ? Theme.warn : Theme.muted)
-                .multilineTextAlignment(.center)
-                .frame(minHeight: 20)
+                .type(13.5, .medium)
+                .foregroundStyle(hand.bust ? Theme.warn : Theme.soft)
+                .lineLimit(3)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .padding(.horizontal, 12)
-        .card(radius: 20)
+        .padding(.leading, 8)
+        .padding(.trailing, 10)
+        .frame(height: 70)
+        .card()
     }
 
     /// "(12 + 7) × 2 + 6", and the bonus of a full hand.
@@ -141,35 +159,53 @@ struct HandSheet: View {
         return line
     }
 
-    /// A number came a second time: the round is lost.
+    private static let lost = Color(light: 0xB4432C, dark: 0x9C3A26)
+
+    /// A number came a second time: the round is lost. Beside the points, so that it is in
+    /// reach on the smallest screen too.
     private var bust: some View {
         Button {
-            hand = hand.bust ? Flip7.Hand() : .busted
+            if !takeBackBust() {
+                beforeBust = hand
+                hand = .busted
+            }
         } label: {
-            HStack(spacing: 10) {
-                Image(systemName: hand.bust ? "xmark.circle.fill" : "xmark.circle")
-                    .font(.system(size: 19))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Bust")
-                        .font(.system(size: 16, weight: .bold))
-                    Text("A number came twice: no points.")
-                        .font(.system(size: 12))
-                        .opacity(0.85)
-                }
-                Spacer(minLength: 0)
+            VStack(spacing: 2) {
+                Image("Flip7CardBust")
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(height: 34)
+                    .overlay(alignment: .bottomTrailing) {
+                        if hand.bust { PrintDisc(icon: .check, size: 20, face: Theme.card, tint: Theme.warn, flat: true).offset(x: 13, y: 3) }
+                    }
+                Text("Bust")
+                    .type(15, .bold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(hand.bust ? Theme.onAccent : Theme.warn)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background(hand.bust ? Theme.warn : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.warn.opacity(hand.bust ? 0 : 0.55), lineWidth: 1.5))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 6)
+            .frame(width: 86, height: 70)
+            .background(PrintPlate(face: hand.bust ? HandSheet.lost : Theme.card, side: hand.bust ? nil : Theme.edge, depth: hand.bust ? 0 : 3,
+                                   ink: hand.bust ? Theme.blockLine : Theme.warn, seed: 71))
+            .offset(y: hand.bust ? 3 : 0)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bust")
+        .accessibilityHint("A number came twice: no points.")
         .accessibilityAddTraits(hand.bust ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("hand.bust")
+    }
+
+    /// A bust taken back brings the cards back that were picked before it.
+    @discardableResult private func takeBackBust() -> Bool {
+        guard hand.bust else { return false }
+        hand = beforeBust ?? Flip7.Hand()
+        beforeBust = nil
+        return true
     }
 
     /// On to the next player, or back to the table when every hand is in.
@@ -179,7 +215,7 @@ struct HandSheet: View {
                 Button("Next: \(players[next])") { keep(); move(to: next) }
                     .accessibilityIdentifier("hand.next")
             } else {
-                Button("Done") { keep(); dismiss() }
+                Button("Save") { keep(); dismiss() }
                     .accessibilityIdentifier("hand.done")
             }
         }
@@ -197,46 +233,39 @@ struct HandSheet: View {
     private func move(to other: Int) {
         seat = other
         hand = counter.game?.current[other] ?? Flip7.Hand()
+        opened = hand
+        beforeBust = nil
     }
 }
 
-/// A card's face: paper when it lies in the deck, the set's brick red when it is in the hand.
-struct CardFace: View {
-    let title: String
-    let on: Bool
-    var small = false
-
-    var body: some View {
-        Text(verbatim: title)
-            .font(.display(small ? 17 : 24))
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(on ? Theme.onAccent : Theme.strong)
-            .frame(maxWidth: .infinity)
-            .frame(height: small ? 52 : 64)
-            .background(on ? Theme.accent : Theme.card, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(on ? Theme.accentDeep : Theme.edge, lineWidth: 1.5))
-            .background(on ? Theme.accentDeep : Theme.edge, in: RoundedRectangle(cornerRadius: 13, style: .continuous).offset(y: 3))
-            .padding(.bottom, 3)
-    }
-}
-
-/// A card to tap.
+/// A card to tap, as it is printed. In the hand it is lifted out of the row, with a red
+/// edge and a tick.
 private struct CardButton: View {
+    /// What the card is called: its number is in the picture.
     let title: String
+    let picture: String
     let on: Bool
     var dimmed = false
-    var small = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            CardFace(title: title, on: on, small: small)
-                .opacity(dimmed && !on ? 0.4 : (dimmed ? 0.6 : 1))
+            Image(picture)
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(332.0 / 432.0, contentMode: .fit)
+                .dusk(on ? 1 : 0.86)
+                .background { if on { HandCut(radius: 12, seed: 75, wobble: 0.8).fill(Theme.accent).padding(-4) } }
+                .overlay(alignment: .topTrailing) {
+                    if on { PrintDisc(icon: .check, size: 22, flat: true).offset(x: 8, y: -8) }
+                }
+                .offset(y: on ? -2 : 0)
+                .opacity(dimmed && !on ? 0.38 : (dimmed ? 0.6 : 1))
+                .animation(.snappy(duration: 0.15), value: on)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(Text(verbatim: title))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
