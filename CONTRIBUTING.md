@@ -74,6 +74,6 @@ Yayın `main`'den yapılır. Adımlar `AppStore/README.md` içinde. Sürüm mağ
 gönderilen commit etiketlenir:
 
 ```sh
-git tag -a v1.2 -m "Board Night 1.2" <commit>
+git tag -a v1.2 -m "Tablefolk 1.2" <commit>
 git push origin v1.2
 ```

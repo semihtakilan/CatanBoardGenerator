@@ -1,3 +1,5 @@
+Board Night is now Tablefolk: a new name and a new icon, the same app with everything you saved.
+
 A new Games tab: each game's own tool, one card each. Pick a game and you are in it.
 • Island setup: the map and the step-by-step setup you know, now on its card.
 • Score counter for card games: tap the cards each player turned up; the round is added up for you.

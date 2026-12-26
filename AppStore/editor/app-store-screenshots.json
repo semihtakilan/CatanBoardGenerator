@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "appName": "Board Night",
-  "themeId": "board-night",
+  "appName": "Tablefolk",
+  "themeId": "tablefolk",
   "fontId": "self-hosted",
   "connectedCanvas": true,
   "locales": [
@@ -18,8 +18,8 @@
         "id": "bn_1",
         "layout": "device-bottom",
         "label": {
-          "en": "BOARD NIGHT",
-          "tr": "BOARD NIGHT"
+          "en": "TABLEFOLK",
+          "tr": "TABLEFOLK"
         },
         "headline": {
           "en": "A fair island\nin one tap.",

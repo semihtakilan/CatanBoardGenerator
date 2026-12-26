@@ -1,12 +1,12 @@
 # App Store'a çıkış
 
-Board Night'ı App Store'a göndermek için gerekenler bu klasörde. Uygulamanın kendisi
+Tablefolk'u App Store'a göndermek için gerekenler bu klasörde. Uygulamanın kendisi
 hazır: paket kimliği, gizlilik bildirimi, şifreleme beyanı, ikon ve iki dil yerinde.
 
 | Bilgi | Değer |
 |---|---|
-| Telefondaki ad | Board Night |
-| Mağazadaki ad | Board Night: Island Setup (iki dilde de aynı) |
+| Telefondaki ad | Tablefolk |
+| Mağazadaki ad | Tablefolk: Board Game Night (iki dilde de aynı) |
 | Paket kimliği (Bundle ID) | `com.semihtakilan.boardnight` |
 | SKU | `boardnight-ios` |
 | Ana dil | English (U.S.), ek dil: Turkish |
@@ -17,9 +17,10 @@ Paket kimliği ilk yüklemeden sonra değiştirilemez.
 
 ## 1. Hesaptaki durum
 
-"Board Night" adı mağazada başka bir hesapta kullanıldığı için App Store Connect onu
-kabul etmedi. Mağaza adı bu yüzden "Board Night: Island Setup"; telefonun ana ekranında
-yine "Board Night" yazar. Mağaza adı her sürümle birlikte değiştirilebilir.
+Uygulama 1.1'e kadar "Board Night" adını taşıdı. O ad mağazada başka bir hesapta kullanıldığı için App Store Connect onu
+kabul etmedi; mağazada "Board Night: Island Setup" yazıyordu. Yeni ad 1.2 ile birlikte
+App Store Connect'e girilecek, **orada henüz denenmedi**. Paket kimliği, SKU, iCloud
+kapsayıcısı ve imzalama profili eski adla kalır.
 
 Yapılanlar:
 
@@ -140,9 +141,8 @@ gizlilik ve destek adresleri de değişir: `metadata/*/` altındaki üç adres d
 **Görsellerin hakları.** Mağazaya çıkan her görselin sana ait ya da lisanslı olması
 gerekir:
 
-- *Uygulama ikonu:* gece denizinde altıgen ada karosu. Bir görsel üretim modeliyle
-  (Creative Claw hesabınla) üretildi; basılı setin resimlerini içermiyor. Hizmetin
-  üretilen görsellerin ticari kullanımına izin verdiğini plan koşullarından doğrula.
+- *Uygulama ikonu:* masa başında bir baykuş. Bu uygulama için kodla (SVG) çizildi; görsel üretim
+  modeli kullanılmadı, basılı setin resimlerini içermiyor.
 - *3D görünüm:* basılı setin baskı dosyalarından üretilen resimler. Dosyalar uygulama
   sahibinin kendi tasarımı (22 Aralık 2026'da kendisi belirtti).
 - *Liman simgeleri:* kaynak kartlarından kesildi. Kartlar da sahibinin kendi tasarımı.

@@ -1,6 +1,6 @@
 I built this app for my friend Yunus!
 
-Board Night gets a hex-tile island board game onto the table in seconds, keeps the score of your card games, and remembers every game night afterwards.
+Tablefolk gets a hex-tile island board game onto the table in seconds, keeps the score of your card games, and remembers every game night afterwards.
 
 BUILD AN ISLAND
 • A new island at a tap, for a 3–4 player base game (19 tiles) or a 5–6 player extension (30 tiles).
@@ -36,4 +36,4 @@ YOURS
 • No sign-up, no ads, no tracking. Without a party, everything you enter stays on your phone. A party is kept in iCloud and seen only by its members.
 • Light and dark appearance, in English and Turkish.
 
-Board Night is an independent companion app for hex-tile island board games and card games. It is not affiliated with, sponsored by or endorsed by any game publisher. It is not a game: you need your own board game or cards to play.
+Tablefolk is an independent companion app for hex-tile island board games and card games. It is not affiliated with, sponsored by or endorsed by any game publisher. It is not a game: you need your own board game or cards to play.

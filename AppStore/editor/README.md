@@ -36,7 +36,7 @@ pnpm export                                            # ../marketing/ altına y
 | Başlıklar, etiketler, telefonların yeri | Düzenleyici, ya da `app-store-screenshots.json` |
 | Telefonların içindeki ekranlar | `../screenshots/` (yeniden çekmek için `../README.md`, 6. bölüm) |
 | Arka plan | `art/panorama.png`, sonra `pnpm slice` (Pillow ister) |
-| Renkler | `src/lib/constants.ts` içindeki `board-night` teması |
+| Renkler | `src/lib/constants.ts` içindeki `tablefolk` teması |
 | Yazı tipi | `public/fonts/imported/baloo2.woff2` (Baloo 2, SIL Open Font License) |
 
 ## Notlar
@@ -48,5 +48,5 @@ pnpm export                                            # ../marketing/ altına y
   dosyasını `public/frames/` altına kopyalar.
 - Manzara bir görsel modeliyle üretildi; hiçbir kutu oyununun parçası ya da çizimi yok.
 - Düzenleyici, [app-store-screenshots](https://www.parthjadhav.com/products/app-store-screenshots)
-  şablonundan kuruldu. Şablona eklenenler: `board-night` teması, yazı tipinin bütün
+  şablonundan kuruldu. Şablona eklenenler: `tablefolk` teması, yazı tipinin bütün
   kalınlıklarını açan tek satır, `scripts/` klasörü.
