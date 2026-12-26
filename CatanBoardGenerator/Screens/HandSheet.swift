@@ -31,7 +31,10 @@ struct HandSheet: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    points
+                    HStack(spacing: 10) {
+                        points
+                        bust
+                    }
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Number cards").sectionLabel()
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 5), spacing: 10) {
@@ -60,7 +63,6 @@ struct HandSheet: View {
                             .accessibilityIdentifier("extra.double")
                         }
                     }
-                    bust
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
@@ -102,7 +104,7 @@ struct HandSheet: View {
     /// The hand's points, and how they came about. Its height is fixed: the cards below
     /// must not move under the finger.
     private var points: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 10) {
             Text(verbatim: "\(hand.points)")
                 .font(.display(40))
                 .monospacedDigit()
@@ -111,20 +113,20 @@ struct HandSheet: View {
                 .foregroundStyle(hand.bust ? Theme.warn : Theme.text)
                 .contentTransition(.numericText())
                 .animation(.snappy(duration: 0.2), value: hand.points)
-                .frame(width: 78)
+                .frame(width: 68)
                 .accessibilityLabel("\(hand.points) points")
                 .accessibilityIdentifier("hand.points")
             HandCut(radius: 1, seed: 9).fill(Theme.edge).frame(width: 2.4, height: 38).accessibilityHidden(true)
             Text(sum)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 13.5, weight: .medium))
                 .foregroundStyle(hand.bust ? Theme.warn : Theme.soft)
                 .lineLimit(3)
                 .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 14)
-        .frame(height: 66)
+        .padding(.leading, 8)
+        .padding(.trailing, 10)
+        .frame(height: 70)
         .card()
     }
 
@@ -145,30 +147,29 @@ struct HandSheet: View {
 
     private static let lost = Color(light: 0xB4432C, dark: 0x9C3A26)
 
-    /// A number came a second time: the round is lost.
+    /// A number came a second time: the round is lost. Beside the points, so that it is in
+    /// reach on the smallest screen too.
     private var bust: some View {
         Button {
             hand = hand.bust ? Flip7.Hand() : .busted
         } label: {
-            HStack(spacing: 12) {
+            VStack(spacing: 2) {
                 Image("Flip7CardBust")
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(height: 44)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Bust")
-                        .font(.system(size: 16, weight: .bold))
-                    Text("A number came twice: no points.")
-                        .font(.system(size: 12))
-                        .opacity(0.9)
-                }
-                Spacer(minLength: 0)
-                if hand.bust { PrintIcon(.check, size: 18) }
+                    .frame(height: 34)
+                    .overlay(alignment: .bottomTrailing) {
+                        if hand.bust { PrintDisc(icon: .check, size: 20, face: Theme.card, tint: Theme.warn, flat: true).offset(x: 13, y: 3) }
+                    }
+                Text("Bust")
+                    .font(.system(size: 15, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(hand.bust ? Theme.onAccent : Theme.warn)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 60)
+            .padding(.horizontal, 6)
+            .frame(width: 86, height: 70)
             .background(PrintPlate(face: hand.bust ? HandSheet.lost : Theme.card, side: hand.bust ? nil : Theme.edge, depth: hand.bust ? 0 : 3,
                                    ink: hand.bust ? Theme.blockLine : Theme.warn, seed: 71))
             .offset(y: hand.bust ? 3 : 0)
@@ -177,6 +178,7 @@ struct HandSheet: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bust")
+        .accessibilityHint("A number came twice: no points.")
         .accessibilityAddTraits(hand.bust ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("hand.bust")
     }
