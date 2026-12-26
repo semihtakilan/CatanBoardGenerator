@@ -18,6 +18,7 @@ struct BoardScreen: View {
     @State private var showForm = false
     @State private var showScore = false
     @State private var showSettings = false
+    @State private var askShuffle = false
 
     private var isPast: Bool {
         if case .pastBoard = route { return true }
@@ -143,12 +144,21 @@ struct BoardScreen: View {
                     }
                 }
 
+                .overlay(alignment: .bottomLeading) {
+                    if phase == .overview && !isPast && app.before != nil {
+                        UndoButton { withAnimation(.snappy(duration: 0.2)) { app.bringBack() } }
+                            .padding(.leading, 16)
+                            .transition(.opacity)
+                    }
+                }
+
             switch phase {
             case .overview:
                 HStack(spacing: 10) {
                     if !isPast {
                         Button {
-                            app.shuffle()
+                            // A setup under way is not thrown away by a slip of the thumb.
+                            if current > 0 { askShuffle = true } else { app.shuffle() }
                         } label: {
                             PrintLabel("Shuffle", icon: .shuffle)
                         }
@@ -156,6 +166,7 @@ struct BoardScreen: View {
                     }
                     Button {
                         step = current
+                        app.forgetBefore()
                         phase = .setup
                     } label: {
                         PrintLabel(current > 0 ? "Continue" : "Set up step by step", icon: .steps)
@@ -201,6 +212,15 @@ struct BoardScreen: View {
         .sheet(isPresented: $showScore) {
             ScoreSheet(island: island)
         }
+        .startOver(isPresented: $askShuffle, step: current + 1) { app.shuffle() }
+        // The way back to the island before is offered for a moment only. VoiceOver takes its
+        // time to get there, so then it stays.
+        .task(id: app.before?.island) {
+            guard !isPast, app.before != nil, !UIAccessibility.isVoiceOverRunning else { return }
+            try? await Task.sleep(for: .seconds(8))
+            if !Task.isCancelled { withAnimation { app.forgetBefore() } }
+        }
+        .onDisappear { if !isPast { app.forgetBefore() } }
     }
 
     /// The moon and a cloud, either side of the two looks.
@@ -281,6 +301,42 @@ private struct ScoreButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Balance score \(island.score) out of 100, \(island.verdict.word)")
         .accessibilityHint("Shows the details")
+    }
+}
+
+/// Brings back the island a shuffle has just replaced.
+private struct UndoButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                PrintIcon(.undo, size: 16)
+                    .foregroundStyle(Theme.accent)
+                Text("Undo")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Theme.strong)
+            }
+            .padding(.horizontal, 13)
+            .frame(height: 38)
+            .background(PrintPlate(face: Theme.card, side: Theme.edge, depth: 3, radius: 12, line: 1.6, ink: Theme.cardLine, seed: 97))
+            .padding(.vertical, 3)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Brings back the island before")
+    }
+}
+
+extension View {
+    /// Asks before a new island takes the place of one that is being set up.
+    func startOver(isPresented: Binding<Bool>, step: Int, action: @escaping () -> Void) -> some View {
+        alert("Start over with a new island?", isPresented: isPresented) {
+            Button("New island", role: .destructive, action: action)
+            Button("Keep this one", role: .cancel) {}
+        } message: {
+            Text("The setup is under way, at step \(step). A new island starts it over.")
+        }
     }
 }
 

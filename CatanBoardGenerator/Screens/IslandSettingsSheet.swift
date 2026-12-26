@@ -14,6 +14,7 @@ struct IslandSettingsSheet: View {
     @State private var avoidClusters: Bool
     @State private var shufflePorts: Bool
     @State private var height: CGFloat = 560
+    @State private var askRebuild = false
 
     /// `avoidClustersSetting`: where the settings left the rule. A random island has no
     /// rules, so for one the switch starts from there.
@@ -47,8 +48,7 @@ struct IslandSettingsSheet: View {
         .onPreferenceChange(SheetHeight.self) { height = $0 }
         .safeAreaInset(edge: .bottom) {
             Button {
-                app.rebuildIsland(pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
-                dismiss()
+                if app.setupStep > 0 { askRebuild = true } else { rebuild() }
             } label: {
                 PrintLabel("Build with these settings", icon: .dice)
             }
@@ -62,6 +62,12 @@ struct IslandSettingsSheet: View {
         .presentationDetents([.height(height + 76)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.bg)
+        .startOver(isPresented: $askRebuild, step: app.setupStep + 1, action: rebuild)
+    }
+
+    private func rebuild() {
+        app.rebuildIsland(pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
+        dismiss()
     }
 }
 

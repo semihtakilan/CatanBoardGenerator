@@ -32,7 +32,8 @@ enum Route: Hashable {
 
 /// Settings and tonight's island. Saved on every change, so closing the app loses
 /// nothing: the board opens on the same island, setup progress included.
-/// Earlier islands are not kept: a shuffle replaces the island for good.
+/// Earlier islands are not kept, but for a moment the one a shuffle replaced can be brought
+/// back.
 final class AppState: ObservableObject {
     @Published var tab: AppTab = .games
     @Published var memoriesPath = NavigationPath()
@@ -49,6 +50,13 @@ final class AppState: ObservableObject {
     /// Tonight's island. The first launch builds one from the default settings, so the
     /// board always has an island to show.
     @Published private(set) var island: IslandConfig?
+    /// The island before this one, with its settings and its setup, while it can be brought back.
+    @Published private(set) var before: Before?
+
+    struct Before {
+        let island: IslandConfig, step: Int
+        let pack: Pack, mode: Mode, avoidClusters: Bool, shufflePorts: Bool
+    }
     /// Where the step-by-step setup was left.
     @Published var setupStep: Int { didSet { save() } }
 
@@ -94,6 +102,7 @@ final class AppState: ObservableObject {
 
     /// A new island with these settings. They are kept for the islands after it.
     func rebuildIsland(pack: Pack, mode: Mode, avoidClusters: Bool, shufflePorts: Bool) {
+        remember()
         self.pack = pack
         self.mode = mode
         self.avoidClusters = avoidClusters
@@ -113,11 +122,34 @@ final class AppState: ObservableObject {
     /// A new island with the same settings.
     func shuffle() {
         guard var next = island else { return }
+        remember()
         counter += 1
         next.seed = counter
         island = next
         setupStep = 0
         save()
+    }
+
+    private func remember() {
+        before = island.map {
+            Before(island: $0, step: setupStep, pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
+        }
+    }
+
+    /// Brings the island before back as it was, its half-done setup included.
+    func bringBack() {
+        guard let before else { return }
+        pack = before.pack
+        mode = before.mode
+        avoidClusters = before.avoidClusters
+        shufflePorts = before.shufflePorts
+        island = before.island
+        setupStep = before.step
+        self.before = nil
+    }
+
+    func forgetBefore() {
+        if before != nil { before = nil }
     }
 
     /// After a memory was added straight from the finished setup.

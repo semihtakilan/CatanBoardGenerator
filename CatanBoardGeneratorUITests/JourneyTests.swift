@@ -254,13 +254,20 @@ final class JourneyTests: XCTestCase {
         board().doubleTap()
         expectGone(fit)
 
-        // Shuffle: a new island with the same settings. Earlier islands are not kept,
-        // so there is nothing to go back to.
+        // Shuffle: a new island with the same settings. For a moment it can be taken back.
         let before = board().label
         app.buttons["Karıştır"].tap()
         wait(for: [expectation(for: NSPredicate(format: "label != %@", before), evaluatedWith: board())], timeout: 5)
         expect(text("Temel · Dengeli"))
-        XCTAssertFalse(app.buttons["Önceki adaya dön"].exists, "no undo button")
+        let undo = app.buttons["Geri al"]
+        expect(undo)
+        snap("tahta-geri-al")
+        undo.tap()
+        wait(for: [expectation(for: NSPredicate(format: "label == %@", before), evaluatedWith: board())], timeout: 5)
+        expectGone(undo)
+        app.buttons["Karıştır"].tap()
+        expect(undo)
+        wait(for: [expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: undo)], timeout: 14)
         XCTAssertEqual(app.buttons.matching(identifier: "Karıştır").count, 1)
 
         // The other look.
@@ -284,6 +291,20 @@ final class JourneyTests: XCTestCase {
         expect(text("Bu akşamın adası"))
         app.buttons["Devam et"].tap()
         expect(text("ADIM 9 / 21"), "setup resumes where it was left")
+
+        // With the setup under way, a new island is asked about first.
+        app.buttons["Kurulumdan çık"].tap()
+        app.buttons["Karıştır"].tap()
+        expect(app.alerts["Yeni adayla baştan başlansın mı?"])
+        snap("tahta-bastan-soru")
+        app.buttons["Bu ada kalsın"].tap()
+        expect(app.buttons["Devam et"])
+        app.buttons["Karıştır"].tap()
+        expect(app.alerts["Yeni adayla baştan başlansın mı?"])
+        app.buttons["Yeni ada"].tap()
+        expect(app.buttons["Adım adım kur"])
+        undo.tap()
+        expect(app.buttons["Devam et"], "the setup comes back with its island")
 
         // Closing the app half way keeps the place: the app opens on the list of games, and
         // the card opens the same island, ready to go on.

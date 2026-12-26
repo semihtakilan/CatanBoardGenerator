@@ -4413,6 +4413,66 @@
           }
         }
       }
+    },
+    "Undo" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri al"
+          }
+        }
+      }
+    },
+    "Start over with a new island?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni adayla baştan başlansın mı?"
+          }
+        }
+      }
+    },
+    "The setup is under way, at step %lld. A new island starts it over." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulum sürüyor, %lld. adımdasın. Yeni ada kurulumu baştan başlatır."
+          }
+        }
+      }
+    },
+    "New island" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni ada"
+          }
+        }
+      }
+    },
+    "Keep this one" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ada kalsın"
+          }
+        }
+      }
+    },
+    "Brings back the island before" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki adayı geri getirir"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
