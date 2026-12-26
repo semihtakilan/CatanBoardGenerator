@@ -318,6 +318,7 @@ final class JourneyTests: XCTestCase {
         expect(app.buttons["Devam et"], "the setup comes back with its island")
 
         // Row by row: the same place, a whole row at a time, and back again.
+        app.buttons["Devam et"].tap()
         app.buttons["Sıra sıra"].tap()
         expect(text("ADIM 3 / 7"))
         expect(text("3. sıra"))
@@ -795,17 +796,18 @@ final class JourneyTests: XCTestCase {
         openIsland("Tonight's island")
         expect(text("5–6 players · Balanced"))
         expect(app.buttons["Shuffle"])
-        expect(app.buttons["Classic"])
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Island map. Row 1: '")).firstMatch.exists,
                       "the board describes itself in English")
         snap("en-board")
         app.buttons["Island settings"].tap()
         expect(text("Island settings"))
+        expect(app.buttons["Classic"])
         expect(heading("Distribution"))
         expect(app.buttons["Build with these settings"])
         expect(app.switches["Shuffle the ports too"])
         snap("en-island-settings")
-        closeSheet(showing: text("Island settings"))
+        app.buttons["Done"].tap()
+        expectGone(text("Island settings"))
         app.buttons.matching(NSPredicate(format: "label IN {'Set up step by step', 'Continue'}")).firstMatch.tap()
         expect(text("Step-by-step setup"))
         // Wherever the setup was left, back to its first step.
