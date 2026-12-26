@@ -440,12 +440,12 @@ final class JourneyTests: XCTestCase {
         expect(app.navigationBars["Oyuncular"])
         expect(text("3 oyuncu"))
         expect(app.buttons["1. Işıl: 2 oyun, 1 galibiyet"])
-        expect(app.buttons["2. Deniz: 2 oyun, 1 galibiyet"])
-        expect(app.buttons["3. Kerem: 0 oyun, 0 galibiyet"])
+        expect(app.buttons["1. Deniz: 2 oyun, 1 galibiyet"])
+        expect(app.buttons["Kerem: 0 oyun, 0 galibiyet"])
         snap("oyuncular")
 
         // A player's page: their figures and their games, which open from here.
-        app.buttons["2. Deniz: 2 oyun, 1 galibiyet"].tap()
+        app.buttons["1. Deniz: 2 oyun, 1 galibiyet"].tap()
         expect(text("Sıralamanın lideri"))
         expect(element("Oyun: 2"))
         expect(element("Galibiyet: 1"))
@@ -475,10 +475,10 @@ final class JourneyTests: XCTestCase {
         expect(element("Galibiyet: 1"), "the wins follow the new name")
         expect(button(startingWith: "Derin kazandı, "))
         goBack()
-        expect(app.buttons["2. Derin: 2 oyun, 1 galibiyet"])
+        expect(app.buttons["1. Derin: 2 oyun, 1 galibiyet"])
 
         // Kerem on a page of their own, then off the roster.
-        app.buttons["3. Kerem: 0 oyun, 0 galibiyet"].tap()
+        app.buttons["Kerem: 0 oyun, 0 galibiyet"].tap()
         expect(text("Henüz oyun oynamadı"))
         expect(element("Kazanma oranı: –"))
         app.buttons["Oyuncuyu sil"].tap()
@@ -487,7 +487,7 @@ final class JourneyTests: XCTestCase {
         app.buttons["Sil"].tap()
         expect(app.navigationBars["Oyuncular"])
         expect(text("2 oyuncu"))
-        expectGone(app.buttons["3. Kerem: 0 oyun, 0 galibiyet"])
+        expectGone(app.buttons["Kerem: 0 oyun, 0 galibiyet"])
 
         // A player added here, by name alone.
         app.buttons["Yeni oyuncu ekle"].tap()
@@ -496,15 +496,15 @@ final class JourneyTests: XCTestCase {
         app.textFields["Oyuncunun adı"].tap()
         app.textFields["Oyuncunun adı"].typeText("selin")
         app.buttons["Oyuncuyu kaydet"].tap()
-        expect(app.buttons["3. Selin: 0 oyun, 0 galibiyet"])
+        expect(app.buttons["Selin: 0 oyun, 0 galibiyet"])
         expect(text("3 oyuncu"))
 
         // Everything is still there after a restart.
         app.terminate()
         app.launch()
         tab("Oyuncular").tap()
-        expect(app.buttons["2. Derin: 2 oyun, 1 galibiyet"])
-        expect(app.buttons["3. Selin: 0 oyun, 0 galibiyet"])
+        expect(app.buttons["1. Derin: 2 oyun, 1 galibiyet"])
+        expect(app.buttons["Selin: 0 oyun, 0 galibiyet"])
         tab("Anılar").tap()
         expectMemories(2)
 
@@ -535,7 +535,7 @@ final class JourneyTests: XCTestCase {
 
         // With no games left, nobody leads.
         tab("Oyuncular").tap()
-        expect(app.buttons["1. Işıl: 0 oyun, 0 galibiyet"])
+        expect(app.buttons["Işıl: 0 oyun, 0 galibiyet"])
     }
 
     /// Both looks draw an island of each size.

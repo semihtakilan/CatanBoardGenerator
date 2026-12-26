@@ -243,6 +243,43 @@ enum Podium {
     ]
     /// Where the grass begins.
     static let foot: CGFloat = 0.90
+
+    /// The same stumps with equals standing equally high: the second beside the first, the
+    /// third beside the second.
+    static func stumps(secondUp: Bool, thirdUp: Bool) -> [Stump] {
+        func raised(_ stump: Stump, _ by: CGFloat) -> Stump {
+            Stump(top: CGPoint(x: stump.top.x, y: stump.top.y - by), bark: stump.bark - by, label: stump.label)
+        }
+        return [stumps[0], secondUp ? raised(stumps[1], 0.081) : stumps[1],
+                thirdUp ? raised(stumps[2], secondUp ? 0.181 : 0.100) : stumps[2]]
+    }
+}
+
+/// The lower stumps grown to the height of the one they are level with, drawn over the green.
+struct PodiumLevels: View {
+    let width: CGFloat
+    let secondUp: Bool
+    let thirdUp: Bool
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if secondUp { piece("WorldStumpSecondUp", CGRect(x: 0.02956, y: 0.29899, width: 0.27449, height: 0.33868)) }
+            if thirdUp && secondUp { piece("WorldStumpThirdTop", CGRect(x: 0.63514, y: 0.29561, width: 0.35135, height: 0.39865)) }
+            if thirdUp && !secondUp { piece("WorldStumpThirdUp", CGRect(x: 0.63514, y: 0.37669, width: 0.35051, height: 0.30828)) }
+        }
+        .frame(width: width, height: Podium.aspect * width, alignment: .topLeading)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func piece(_ name: String, _ box: CGRect) -> some View {
+        Image(name)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: box.width * width, height: box.height * width)
+            .dusk(0.6)
+            .offset(x: box.minX * width, y: box.minY * width)
+    }
 }
 
 /// The lanterns and the camp fire of the green, lit when the phone is dark.

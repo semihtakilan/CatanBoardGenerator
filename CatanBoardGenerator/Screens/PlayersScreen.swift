@@ -23,9 +23,9 @@ struct PlayersScreen: View {
         let records = Standings.records(of: players, in: all.filter(filter.counts))
         let leaders = Standings.leaders(records)
         let photos = players.photos
-        let places: [Place] = Standings.ranked(records).enumerated().compactMap { index, record in
+        let places: [Place] = Standings.places(records).compactMap { record, rank in
             guard let player = players.first(where: { $0.name == record.name }) else { return nil }
-            return Place(rank: index + 1, record: record, player: player, photo: photos[record.name], leads: leaders.contains(record.name),
+            return Place(rank: rank, record: record, player: player, photo: photos[record.name], leads: leaders.contains(record.name),
                          me: party.isMe(player), member: party.inParty && player.isShared && player.ownerID != nil)
         }
         return WorldPage(title: Text("Players")) { room in
@@ -77,18 +77,32 @@ struct PlayersScreen: View {
 
     /// The village green: the first three on the stumps, everyone else in the grass below.
     private func green(_ places: [Place], width: CGFloat) -> some View {
-        VStack(spacing: 10) {
+        // Only those who have played stand on a stump.
+        let standing = places.filter { $0.rank != nil }.prefix(3)
+        let ranks = standing.map(\.rank)
+        let secondUp = ranks.count > 1 && ranks[1] == ranks[0]
+        let thirdUp = ranks.count > 2 && ranks[2] == ranks[1]
+        let stumps = Podium.stumps(secondUp: secondUp, thirdUp: thirdUp)
+        return VStack(spacing: 10) {
             ZStack(alignment: .topLeading) {
                 ForEach(0..<3, id: \.self) { index in
-                    StumpPlace(place: places.indices.contains(index) ? places[index] : nil, stump: Podium.stumps[index], width: width, first: index == 0) {
-                        showForm = true
+                    if standing.indices.contains(index) {
+                        StumpPlace(place: standing[index], stump: stumps[index], width: width)
+                    } else {
+                        // Nobody on it yet: the place it is for, cut into the wood.
+                        Text(verbatim: "\(index + 1)")
+                            .font(.display(width * (index == 0 ? 0.13 : 0.105)))
+                            .foregroundStyle(Theme.chocolate.opacity(0.42))
+                            .scaleEffect(y: 0.72)
+                            .position(x: stumps[index].top.x * width, y: stumps[index].top.y * width)
+                            .accessibilityHidden(true)
                     }
                 }
             }
             .frame(width: width, height: Podium.foot * width, alignment: .topLeading)
 
             VStack(spacing: 10) {
-                ForEach(places.dropFirst(3)) { place in
+                ForEach(places.dropFirst(standing.count)) { place in
                     NavigationLink(value: place.player) { PlayerRow(place: place) }
                         .buttonStyle(.plain)
                 }
@@ -97,7 +111,7 @@ struct PlayersScreen: View {
             }
             .padding(.horizontal, 20)
             // With nobody on the stumps, their bark is free.
-            .padding(.top, places.isEmpty ? -0.2 * width : 0)
+            .padding(.top, standing.isEmpty ? -0.2 * width : 0)
         }
         .padding(.bottom, 24)
         .frame(maxHeight: .infinity, alignment: .top)
@@ -106,6 +120,7 @@ struct PlayersScreen: View {
                 WorldScenes(width: width, end: land.size.height, start: 0, podium: true)
                     .frame(height: land.size.height, alignment: .topLeading)
                     .clipped()
+                PodiumLevels(width: width, secondUp: secondUp, thirdUp: thirdUp)
                 PodiumGlow(width: width)
             }
         }
@@ -134,7 +149,8 @@ struct PlayersScreen: View {
 
 /// A player's place in the standings, with what is shown there.
 private struct Place: Identifiable {
-    let rank: Int
+    /// Shared by equals; none before the first game.
+    let rank: Int?
     let record: PlayerRecord
     let player: Player
     let photo: Data?
@@ -147,7 +163,7 @@ private struct Place: Identifiable {
     var id: String { record.name }
 
     var spoken: Text {
-        Text(verbatim: "\(rank). \(record.name): \(record.gamesText), \(record.winsText)" + (me ? ", " + String(localized: "You") : member ? ", " + String(localized: "In the party") : ""))
+        Text(verbatim: (rank.map { "\($0). " } ?? "") + "\(record.name): \(record.gamesText), \(record.winsText)" + (me ? ", " + String(localized: "You") : member ? ", " + String(localized: "In the party") : ""))
     }
 }
 
@@ -164,14 +180,14 @@ private struct MeTag: View {
 }
 
 /// One of the three stumps: the player stands on it, their name and figures are nailed to
-/// its bark. A stump nobody stands on yet asks for a player.
+/// its bark.
 private struct StumpPlace: View {
-    let place: Place?
+    let place: Place
     let stump: Podium.Stump
     let width: CGFloat
-    let first: Bool
-    let add: () -> Void
 
+    /// Everyone in the first place, not only the one in the middle.
+    private var first: Bool { place.rank == 1 }
     private var face: CGFloat { width * (first ? 0.215 : 0.175) }
     private var label: CGFloat { stump.label * width }
     /// Where the player's head is, and where their label is nailed.
@@ -179,29 +195,13 @@ private struct StumpPlace: View {
     private var nail: CGFloat { (stump.bark + 0.022) * width }
 
     var body: some View {
-        if let place {
-            NavigationLink(value: place.player) { standing(place) }
-                .buttonStyle(PressStyle())
-                // Moved as a whole: a button whose label moves inside it is not found by a tap.
-                .offset(x: stump.top.x * width - label / 2, y: top)
-        } else {
-            Button(action: add) {
-                PrintIcon(.plus, size: face * 0.28)
-                    .foregroundStyle(Theme.chocolate)
-                    .frame(width: face * 0.62, height: face * 0.62)
-                    .overlay(Circle().strokeBorder(Theme.chocolate, style: StrokeStyle(lineWidth: 1.8, dash: [6, 4])))
-                    // The whole top of the stump can be tapped.
-                    .padding(face * 0.15)
-                    .contentShape(Rectangle())
-            }
+        NavigationLink(value: place.player) { standing }
             .buttonStyle(PressStyle())
-            // The button in the bar does the same and says so.
-            .accessibilityHidden(true)
-            .position(x: stump.top.x * width, y: stump.top.y * width)
-        }
+            // Moved as a whole: a button whose label moves inside it is not found by a tap.
+            .offset(x: stump.top.x * width - label / 2, y: top)
     }
 
-    private func standing(_ place: Place) -> some View {
+    private var standing: some View {
         ZStack(alignment: .top) {
             // Their shadow on the wood.
             Ellipse()
@@ -245,6 +245,16 @@ private struct StumpPlace: View {
             .padding(.vertical, 6)
             .frame(width: label)
             .card(radius: 12)
+            .overlay(alignment: .topLeading) {
+                if let rank = place.rank {
+                    Text(verbatim: "\(rank)")
+                        .font(.display(13, weight: .bold))
+                        .foregroundStyle(Theme.onAccent)
+                        .frame(width: 22, height: 22)
+                        .background(PrintPlate(face: Theme.accent, side: Theme.accentDeep, depth: 2, radius: 11, line: 1.6, seed: 5))
+                        .offset(x: -7, y: -8)
+                }
+            }
             .offset(y: nail - top)
         }
         .frame(width: label, height: nail - top + 70, alignment: .top)
@@ -310,7 +320,7 @@ private struct PlayerRow: View {
     var body: some View {
         let record = place.record
         HStack(spacing: 12) {
-            Text(verbatim: "\(place.rank)")
+            Text(verbatim: place.rank.map(String.init) ?? "–")
                 .font(.display(16))
                 .foregroundStyle(place.leads ? Theme.crown : Theme.muted)
                 .frame(width: 20)
@@ -418,7 +428,7 @@ struct PlayerScreen: View {
         let memories = party.visible(self.memories)
         let records = Standings.records(of: players, in: memories)
         let record = records.first { $0.name == player.name } ?? PlayerRecord(name: player.name)
-        let rank = (Standings.ranked(records).firstIndex { $0.name == player.name } ?? 0) + 1
+        let rank = Standings.places(records).first { $0.record.name == player.name }?.rank ?? 1
         let leads = Standings.leaders(records).contains(player.name)
         let games = memories.filter { $0.table.contains(player.name) }
         let lastWin = games.first { $0.winner == player.name }

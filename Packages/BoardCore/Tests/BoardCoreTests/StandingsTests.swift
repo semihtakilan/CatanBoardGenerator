@@ -88,4 +88,17 @@ final class StandingsTests: XCTestCase {
         XCTAssertEqual(ranked.map(\.name), ["B", "A", "C", "D", "F", "E"])
         XCTAssertEqual(Standings.leaders(ranked), ["A", "B"])
     }
+
+    func testEqualsShareAPlace() {
+        func record(_ name: String, _ games: Int, _ wins: Int) -> PlayerRecord {
+            var record = PlayerRecord(name: name); record.games = games; record.wins = wins; return record
+        }
+        func ranks(_ records: [PlayerRecord]) -> [Int?] { Standings.places(records).map(\.rank) }
+        XCTAssertEqual(ranks([record("A", 4, 2), record("B", 4, 2), record("C", 4, 0), record("D", 0, 0)]), [1, 1, 3, nil])
+        XCTAssertEqual(ranks([record("A", 4, 2), record("B", 4, 1), record("C", 4, 1), record("D", 4, 0)]), [1, 2, 2, 4])
+        XCTAssertEqual(ranks([record("A", 3, 1), record("B", 3, 1), record("C", 3, 1)]), [1, 1, 1])
+        // The same wins out of fewer games are not the same.
+        XCTAssertEqual(ranks([record("A", 4, 2), record("B", 2, 2)]), [1, 2])
+        XCTAssertEqual(ranks([record("A", 0, 0), record("B", 0, 0)]), [nil, nil])
+    }
 }

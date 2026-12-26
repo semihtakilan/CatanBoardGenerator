@@ -53,7 +53,7 @@ final class PlayersTests: XCTestCase {
         app.textFields["Oyuncunun adı"].tap()
         app.textFields["Oyuncunun adı"].typeText("Kuzey")
         app.buttons["Oyuncuyu kaydet"].tap()
-        XCTAssertTrue(place(1, "Kuzey").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kuzey: 0 oyun'")).firstMatch.waitForExistence(timeout: 5), "no place before the first game")
         snap("one")
         add("Güney")
         XCTAssertTrue(app.staticTexts["2 oyuncu"].waitForExistence(timeout: 5))
@@ -64,14 +64,15 @@ final class PlayersTests: XCTestCase {
         launch(samples: 10)
         app.tabBars.buttons["Oyuncular"].tap()
         // Ten nights in turn: the first two have won three, the others two.
-        for (rank, name) in [(1, "Güney"), (2, "Kuzey"), (3, "Batı"), (4, "Doğu")] where !place(rank, name).waitForExistence(timeout: 5) {
-            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(rank). ")).firstMatch.exists, "\(rank) stands somewhere")
+        // Equals share a place: 1, 1, 3, 3.
+        for (rank, name) in [(1, "Güney"), (1, "Kuzey"), (3, "Batı"), (3, "Doğu")] {
+            XCTAssertTrue(place(rank, name).waitForExistence(timeout: 5), "\(rank). \(name)")
         }
         snap("four")
         // Everyone's place opens their page, on the stumps and in the grass.
-        for rank in 1...4 {
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(rank). ")).firstMatch.tap()
-            XCTAssertTrue(app.buttons["Düzenle"].waitForExistence(timeout: 5), "\(rank) opens")
+        for (rank, name) in [(1, "Güney"), (1, "Kuzey"), (3, "Batı"), (3, "Doğu")] {
+            place(rank, name).tap()
+            XCTAssertTrue(app.buttons["Düzenle"].waitForExistence(timeout: 5), "\(name) opens")
             app.navigationBars.buttons["Oyuncular"].firstMatch.tap()
             XCTAssertTrue(app.staticTexts["4 oyuncu"].waitForExistence(timeout: 5))
         }

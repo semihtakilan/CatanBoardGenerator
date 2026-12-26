@@ -71,6 +71,23 @@ public enum Standings {
         .map(\.element)
     }
 
+    /// The ranked records with the place each one holds. Equals share a place and the next
+    /// one down is as far on as there are people before it: 1, 1, 3. Nobody holds a place
+    /// before their first game.
+    public static func places(_ records: [PlayerRecord]) -> [(record: PlayerRecord, rank: Int?)] {
+        var places: [(record: PlayerRecord, rank: Int?)] = []
+        for (index, record) in ranked(records).enumerated() {
+            if record.games == 0 {
+                places.append((record, nil))
+            } else if let before = places.last, before.record.wins == record.wins, before.record.games == record.games {
+                places.append((record, before.rank))
+            } else {
+                places.append((record, index + 1))
+            }
+        }
+        return places
+    }
+
     /// Everyone who shares the most wins. Nobody leads before the first win.
     public static func leaders(_ records: [PlayerRecord]) -> Set<String> {
         let best = records.map(\.wins).max() ?? 0
