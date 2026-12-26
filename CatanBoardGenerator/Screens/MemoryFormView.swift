@@ -116,12 +116,13 @@ struct MemoryFormView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     // A counted game keeps its game, its table and its winner: the scores name them.
-                    if !counted { gameSection }
-                    photoSection
+                    // What must be there comes first, what may be there after it.
                     if !counted {
+                        gameSection
                         playersSection
                         winnerSection
                     }
+                    photoSection
                     field(String(localized: "Title")) {
                         TextField("", text: $draft.title, prompt: Text("Give this game a name (optional)").foregroundColor(Theme.muted))
                             .padding(.horizontal, 14)
@@ -328,19 +329,19 @@ struct MemoryFormView: View {
                 Button("Remove photo") { draft.photo = nil }
                     .buttonStyle(SmallButtonStyle())
             } else {
-                VStack(spacing: 8) {
+                HStack(spacing: 12) {
                     if photoLoading {
                         ProgressView()
                         Text("Loading photo…")
                             .font(.system(size: 13))
                     } else {
-                        PrintIcon(.photo, size: 44)
+                        PrintIcon(.photo, size: 30)
                         Text("Game photo")
                             .font(.system(size: 13))
                     }
                 }
                 .foregroundStyle(Theme.muted)
-                .frame(height: 196)
+                .frame(minHeight: 72)
                 .frame(maxWidth: .infinity)
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .emptyPlace()
