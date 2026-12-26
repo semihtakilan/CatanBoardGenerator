@@ -319,6 +319,18 @@ struct SmallButtonStyle: ButtonStyle {
     }
 }
 
+/// Deleting and throwing away: a word without a block, but as wide to hit as its row.
+struct WarnButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(Theme.warn)
+            .opacity(configuration.isPressed ? 0.5 : 1)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+    }
+}
+
 // MARK: - Choices
 
 /// Two choices side by side: a groove in the wood, and the block that lies in it.

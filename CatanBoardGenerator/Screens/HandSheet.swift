@@ -70,6 +70,7 @@ struct HandSheet: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .foregroundStyle(Theme.text)
+        .sensoryFeedback(.selection, trigger: hand)
     }
 
     private var header: some View {

@@ -328,6 +328,36 @@ struct GameLand: View {
     }
 }
 
+// MARK: - Awake
+
+extension View {
+    /// Keeps the phone from locking itself while this is true: the cards are in the hands,
+    /// not the phone.
+    func staysAwake(_ on: Bool = true) -> some View { modifier(Awake(on: on)) }
+}
+
+private struct Awake: ViewModifier {
+    let on: Bool
+    @State private var held = false
+
+    /// How many pages ask for it now: one may open before the other has gone.
+    @MainActor private static var asking = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { hold(on) }
+            .onChange(of: on) { _, on in hold(on) }
+            .onDisappear { hold(false) }
+    }
+
+    private func hold(_ wanted: Bool) {
+        guard wanted != held else { return }
+        held = wanted
+        Awake.asking += wanted ? 1 : -1
+        UIApplication.shared.isIdleTimerDisabled = Awake.asking > 0
+    }
+}
+
 // MARK: - Page
 
 /// A page that lies in the drawn world, from the moon beside its title down to the last
@@ -385,8 +415,31 @@ struct WorldPage<Content: View>: View {
                     .animation(.easeOut(duration: 0.18), value: passed)
             }
         }
-        .toolbarBackground(Theme.bg, for: .navigationBar)
-        .toolbarBackground(passed ? .visible : .hidden, for: .navigationBar)
+    }
+}
+
+/// The bar at the top of a page, with the app's own arrow back: paper, or clear where the
+/// sky shows through it.
+@MainActor enum BarLook {
+    static let paper: UINavigationBarAppearance = {
+        let bar = UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor = Theme.UI.bg
+        bar.shadowColor = .clear
+        return dressed(bar)
+    }()
+
+    static let clear: UINavigationBarAppearance = {
+        let bar = UINavigationBarAppearance()
+        bar.configureWithTransparentBackground()
+        return dressed(bar)
+    }()
+
+    private static func dressed(_ bar: UINavigationBarAppearance) -> UINavigationBarAppearance {
+        bar.titleTextAttributes = [.font: UIFont.display(17, weight: .semibold), .foregroundColor: Theme.UI.text]
+        let back = PrintIcon.Name.back.picture(17, before: 6)
+        bar.setBackIndicatorImage(back, transitionMaskImage: back)
+        return bar
     }
 }
 
@@ -404,11 +457,13 @@ private struct HoldStill: UIViewRepresentable {
             // Not while the page is being laid out.
             if now != passed { DispatchQueue.main.async { passed = now } }
         }
+        view.passed = passed
         view.hold()
     }
 
     final class Finder: UIView {
         var moved: ((CGFloat) -> Void)?
+        var passed = false
         private weak var held: UIScrollView?
         private var watch: NSKeyValueObservation?
 
@@ -429,7 +484,26 @@ private struct HoldStill: UIViewRepresentable {
             hold()
         }
 
+        /// The bar turns to paper once the title has gone under it. Set on the page itself:
+        /// SwiftUI's own way of doing it would bring the system's arrow back with it.
+        private func dressBar() {
+            var next: UIResponder? = self
+            while let responder = next {
+                if let page = responder as? UIViewController, page.parent is UINavigationController {
+                    let look = passed ? BarLook.paper : BarLook.clear
+                    if page.navigationItem.standardAppearance !== look {
+                        page.navigationItem.standardAppearance = look
+                        page.navigationItem.scrollEdgeAppearance = look
+                        page.navigationItem.compactAppearance = look
+                    }
+                    return
+                }
+                next = responder.next
+            }
+        }
+
         func hold() {
+            dressBar()
             var parent = superview
             while let view = parent {
                 if let scroll = view as? UIScrollView {

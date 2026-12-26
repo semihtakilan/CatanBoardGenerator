@@ -758,9 +758,7 @@ struct MemoryDetailScreen: View {
 
                 if mine {
                     Button("Delete memory", role: .destructive) { askDelete = true }
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Theme.warn)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .buttonStyle(WarnButtonStyle())
                         .padding(.top, 12)
                 }
             }

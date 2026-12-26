@@ -407,7 +407,7 @@ final class JourneyTests: XCTestCase {
         XCTAssertFalse(app.buttons["Oynayan: Kerem"].isSelected)
         app.buttons["Kazanan: Işıl"].tap()
         app.buttons["Kaydet"].tap()
-        expect(text("1.si · Işıl"))
+        expect(text("Kazanan · Işıl"))
         expect(element("Işıl, kazanan"))
         goBack()
         expect(app.navigationBars["Anılar"])

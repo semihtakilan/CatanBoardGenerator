@@ -57,6 +57,8 @@ struct BoardScreen: View {
                 .ignoresSafeArea(edges: .bottom)
         }
         .background(Theme.bg.ignoresSafeArea())
+        // Both hands are on the pieces while the island is laid out.
+        .staysAwake(phase == .setup)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         // The tabs show with tonight's island at rest; the setup and a past island have the

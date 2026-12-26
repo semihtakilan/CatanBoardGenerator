@@ -37,32 +37,21 @@ struct BoardNightApp: App {
 
         // Titles in the serif of a game box, on the app's paper. The colours follow the
         // phone's appearance by themselves.
-        let bar = UINavigationBarAppearance()
-        bar.configureWithOpaqueBackground()
-        bar.backgroundColor = Theme.UI.bg
-        bar.shadowColor = .clear
-        bar.largeTitleTextAttributes = [.font: UIFont.display(38), .foregroundColor: Theme.UI.text]
-        bar.titleTextAttributes = [.font: UIFont.display(17, weight: .semibold), .foregroundColor: Theme.UI.text]
-        let back = PrintIcon.Name.back.picture(17, before: 6)
-        bar.setBackIndicatorImage(back, transitionMaskImage: back)
-        UINavigationBar.appearance().standardAppearance = bar
-        // At the top of a page the bar is clear, so the sky behind the title shows; once the
-        // page scrolls under it, it turns to paper.
-        let clear = UINavigationBarAppearance(barAppearance: bar)
-        clear.configureWithTransparentBackground()
-        clear.setBackIndicatorImage(back, transitionMaskImage: back)
-        clear.largeTitleTextAttributes = bar.largeTitleTextAttributes
-        clear.titleTextAttributes = bar.titleTextAttributes
-        UINavigationBar.appearance().scrollEdgeAppearance = clear
-        UINavigationBar.appearance().compactAppearance = bar
+        UINavigationBar.appearance().standardAppearance = BarLook.paper
+        UINavigationBar.appearance().scrollEdgeAppearance = BarLook.clear
+        UINavigationBar.appearance().compactAppearance = BarLook.paper
 
         let tabs = UITabBarAppearance()
         tabs.configureWithOpaqueBackground()
         tabs.backgroundColor = Theme.UI.card
         tabs.shadowColor = Theme.UI.line
+        // The tabs not open now stay readable.
+        for item in [tabs.stackedLayoutAppearance, tabs.inlineLayoutAppearance, tabs.compactInlineLayoutAppearance] {
+            item.normal.iconColor = Theme.UI.muted
+            item.normal.titleTextAttributes = [.foregroundColor: Theme.UI.muted]
+        }
         UITabBar.appearance().standardAppearance = tabs
         UITabBar.appearance().scrollEdgeAppearance = tabs
-        UITabBar.appearance().unselectedItemTintColor = Theme.UI.muted
     }
 
     #if DEBUG

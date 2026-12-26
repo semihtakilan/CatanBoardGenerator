@@ -78,7 +78,7 @@ enum Theme {
     static let red = Color(hex: 0xDE4343)
 
     // Roles
-    static let accent = Color(light: 0xB15533, dark: 0xD26B42)
+    static let accent = Color(light: 0xAA502F, dark: 0xD26B42)
     static let onAccent = Color(hex: 0xFFF6E8)
     /// The side of a pressed-in accent button.
     static let accentDeep = Color(light: 0x7E3A20, dark: 0x87401F)
@@ -101,7 +101,8 @@ enum Theme {
         static let card = UIColor.paper(light: 0xFFFBF3, dark: 0x29201A)
         static let line = UIColor.paper(light: 0xE2D5BF, dark: 0x46382D)
         static let text = UIColor.paper(light: 0x2B1D14, dark: 0xF3EADB)
-        static let muted = UIColor.paper(light: 0x8A7766, dark: 0xA89786)
+        /// Readable on every paper of the app: at least 4.5 to 1.
+        static let muted = UIColor.paper(light: 0x725F50, dark: 0xA89786)
     }
 }
 

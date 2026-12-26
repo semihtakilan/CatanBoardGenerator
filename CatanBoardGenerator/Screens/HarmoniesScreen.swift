@@ -346,9 +346,7 @@ private struct HarmoniesResult: View {
                     Button("Back to the sheets") { store.reopen() }
                         .buttonStyle(SecondaryButtonStyle())
                     Button("Close without saving", role: .destructive) { askDiscard = true }
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.warn)
-                        .frame(minHeight: 44)
+                        .buttonStyle(WarnButtonStyle())
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)

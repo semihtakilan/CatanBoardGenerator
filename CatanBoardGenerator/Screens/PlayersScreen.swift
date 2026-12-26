@@ -483,9 +483,7 @@ struct PlayerScreen: View {
                 // A profile stays while its owner is in the party.
                 if party.canDelete(player) {
                     Button("Delete player", role: .destructive) { askDelete = true }
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Theme.warn)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .buttonStyle(WarnButtonStyle())
                         .padding(.top, 8)
                 }
             }

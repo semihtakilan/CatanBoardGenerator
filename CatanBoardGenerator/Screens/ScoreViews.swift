@@ -7,7 +7,7 @@ struct ScoreVisual: View {
 
     var body: some View {
         GeometryReader { box in
-            // A thumbnail has room for the number alone, above the game's stamp.
+            // A thumbnail keeps its foot free for the game's stamp.
             let small = box.size.height < 130
             VStack(spacing: small ? 0 : 4) {
                 Text(verbatim: "\(scores.places.first?.total ?? 0)")
@@ -15,16 +15,15 @@ struct ScoreVisual: View {
                     .foregroundStyle(Theme.strong)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
-                if !small {
-                    Text("points")
-                        .textCase(.uppercase)
-                        .font(.system(size: box.size.height > 160 ? 14 : 11, weight: .bold))
-                        .kerning(1.2)
-                        .foregroundStyle(Theme.muted)
-                        .lineLimit(1)
-                }
+                Text("points")
+                    .textCase(.uppercase)
+                    .font(.system(size: box.size.height > 160 ? 14 : (small ? 10 : 11), weight: .bold))
+                    .kerning(1.2)
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
             }
             .padding(.horizontal, 6)
+            .padding(.bottom, small ? 12 : 0)
             .frame(width: box.size.width, height: box.size.height)
         }
         .background(Theme.well)

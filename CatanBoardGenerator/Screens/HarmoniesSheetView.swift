@@ -74,6 +74,7 @@ struct HarmoniesSheetView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .foregroundStyle(Theme.text)
+        .sensoryFeedback(.selection, trigger: sheet)
         .alert("Another number", isPresented: $askOther) {
             TextField("A card's points", text: $otherText)
                 .keyboardType(.numberPad)

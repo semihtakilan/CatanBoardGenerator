@@ -1475,7 +1475,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her oyunun fotoğrafı ve 1.si"
+            "value" : "Her oyunun fotoğrafı ve kazananı"
           }
         }
       }
@@ -4259,7 +4259,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1.si · %@"
+            "value" : "Kazanan · %@"
           }
         }
       }

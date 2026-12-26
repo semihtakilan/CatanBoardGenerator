@@ -199,6 +199,7 @@ private struct CounterRound: View {
                 .accessibilityLabel("Game options")
             }
         }
+        .staysAwake()
         .sheet(item: $entering) { seat in
             HandSheet(seat: seat.id, hand: game.current[seat.id])
         }
@@ -362,9 +363,7 @@ private struct CounterResult: View {
                     Button { counter.reopenRound() } label: { PrintLabel("Take back the last round", icon: .undo) }
                         .buttonStyle(SecondaryButtonStyle())
                     Button("Close without saving", role: .destructive) { askDiscard = true }
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.warn)
-                        .frame(minHeight: 44)
+                        .buttonStyle(WarnButtonStyle())
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
