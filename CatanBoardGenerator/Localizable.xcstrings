@@ -4553,6 +4553,16 @@
           }
         }
       }
+    },
+    "What you tapped for %@ will be gone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için girdiklerin silinecek."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

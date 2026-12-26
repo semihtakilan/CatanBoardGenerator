@@ -30,12 +30,16 @@ struct HarmoniesSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var seat: Int
     @State private var sheet: Harmonies.Sheet
+    /// The sheet as this seat was opened, to tell whether anything was tapped.
+    @State private var opened: Harmonies.Sheet
+    @State private var askLeave = false
     @State private var askOther = false
     @State private var otherText = ""
 
     init(seat: Int, sheet: Harmonies.Sheet?) {
         _seat = State(initialValue: seat)
         _sheet = State(initialValue: sheet ?? Harmonies.Sheet())
+        _opened = State(initialValue: sheet ?? Harmonies.Sheet())
     }
 
     private var players: [String] { store.game?.players ?? [] }
@@ -77,6 +81,7 @@ struct HarmoniesSheetView: View {
         // The whole sheet stays on one screen.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .sensoryFeedback(.selection, trigger: sheet)
+        .keepsWhatWasTapped(sheet != opened, by: name, asks: $askLeave) { dismiss() }
         .alert("Another number", isPresented: $askOther) {
             TextField("A card's points", text: $otherText)
                 .keyboardType(.numberPad)
@@ -102,7 +107,9 @@ struct HarmoniesSheetView: View {
             }
             .padding(.horizontal, 92)
             HStack {
-                Button("Cancel") { dismiss() }
+                Button("Cancel") {
+                    if sheet != opened { askLeave = true } else { dismiss() }
+                }
                     .buttonStyle(SmallButtonStyle(wide: false))
                 Spacer()
                 Button("Done") { keep(); dismiss() }
@@ -351,6 +358,7 @@ struct HarmoniesSheetView: View {
     private func move(to other: Int) {
         seat = other
         sheet = store.game?.sheets[other] ?? Harmonies.Sheet()
+        opened = sheet
     }
 }
 

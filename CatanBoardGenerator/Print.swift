@@ -317,6 +317,20 @@ struct SmallButtonStyle: ButtonStyle {
     }
 }
 
+extension View {
+    /// A score sheet with something new on it is not lost to a slip of the thumb: pulling
+    /// it down does nothing, and "Cancel" asks first.
+    func keepsWhatWasTapped(_ changed: Bool, by name: String, asks: Binding<Bool>, leave: @escaping () -> Void) -> some View {
+        interactiveDismissDisabled(changed)
+            .alert("Leave without saving?", isPresented: asks) {
+                Button("Leave", role: .destructive, action: leave)
+                Button("Keep editing", role: .cancel) {}
+            } message: {
+                Text("What you tapped for \(name) will be gone.")
+            }
+    }
+}
+
 /// Deleting and throwing away: a word without a block, but as wide to hit as its row.
 struct WarnButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

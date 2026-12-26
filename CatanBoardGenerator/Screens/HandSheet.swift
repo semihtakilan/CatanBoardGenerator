@@ -10,10 +10,14 @@ struct HandSheet: View {
     /// Whose cards these are: a seat at the table.
     @State private var seat: Int
     @State private var hand: Flip7.Hand
+    /// The hand as this seat was opened, to tell whether anything was tapped.
+    @State private var opened: Flip7.Hand
+    @State private var askLeave = false
 
     init(seat: Int, hand: Flip7.Hand?) {
         _seat = State(initialValue: seat)
         _hand = State(initialValue: hand ?? Flip7.Hand())
+        _opened = State(initialValue: hand ?? Flip7.Hand())
     }
 
     private var players: [String] { counter.game?.players ?? [] }
@@ -75,6 +79,7 @@ struct HandSheet: View {
         // The cards carry their own large numbers; the words leave them their room.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .sensoryFeedback(.selection, trigger: hand)
+        .keepsWhatWasTapped(hand != opened, by: name, asks: $askLeave) { dismiss() }
     }
 
     private var header: some View {
@@ -90,7 +95,9 @@ struct HandSheet: View {
             }
             .padding(.horizontal, 92)
             HStack {
-                Button("Cancel") { dismiss() }
+                Button("Cancel") {
+                    if hand != opened { askLeave = true } else { dismiss() }
+                }
                     .buttonStyle(SmallButtonStyle(wide: false))
                 Spacer()
                 Button("Done") { keep(); dismiss() }
@@ -210,6 +217,7 @@ struct HandSheet: View {
     private func move(to other: Int) {
         seat = other
         hand = counter.game?.current[other] ?? Flip7.Hand()
+        opened = hand
     }
 }
 
