@@ -67,6 +67,10 @@ struct BoardNightApp: App {
 
     /// For looking at a full memories tab: `SAMPLE_MEMORIES` is how many game nights to make
     /// up, a week apart, and `SAMPLE_PHOTOS` a folder with photos for some of them.
+    ///
+    /// The App Store's pictures name their own table: `SAMPLE_NAMES` are the players, the
+    /// first of whom wins the most, `SAMPLE_GAMES` what the group calls its games and
+    /// `SAMPLE_NOTES` what is written on the newest nights, each divided by a "|".
     private static func hangSamples(in context: ModelContext) {
         let wishes = ProcessInfo.processInfo.environment
         guard let count = wishes["SAMPLE_MEMORIES"].flatMap(Int.init), count > 0 else { return }
@@ -74,12 +78,15 @@ struct BoardNightApp: App {
             try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: folder), includingPropertiesForKeys: nil)
                 .filter { $0.lastPathComponent.hasPrefix("photo") }.sorted { $0.path < $1.path }.compactMap { try? Data(contentsOf: $0) }
         } ?? []
-        let names = ["Kuzey", "Güney", "Doğu", "Batı"], today = Calendar.current.startOfDay(for: Date())
+        func list(_ key: String) -> [String] { wishes[key]?.split(separator: "|").map(String.init) ?? [] }
+        let own = list("SAMPLE_NAMES"), games = list("SAMPLE_GAMES"), notes = list("SAMPLE_NOTES")
+        let names = own.isEmpty ? ["Kuzey", "Güney", "Doğu", "Batı"] : own, today = Calendar.current.startOfDay(for: Date())
         names.forEach { context.insert(Player(name: $0)) }
         for week in (0..<count).reversed() {
             let date = Calendar.current.date(byAdding: .day, value: -7 * week, to: today) ?? today
-            let memory = GameMemory(date: date, winner: names[week % 4], players: names)
-            memory.kind = [.catan, .flip7, .harmonies, .flip7, .catan][week % 5]
+            let winner = own.isEmpty ? week % 4 : [0, 1, 0, 2, 0, 1, 3, 0][week % 8] % names.count
+            let memory = GameMemory(date: date, winner: names[winner], players: names)
+            memory.kind = games.isEmpty ? [.catan, .flip7, .harmonies, .flip7, .catan][week % 5] : .other(games[week % games.count])
             if !photos.isEmpty, week % 4 != 2 {
                 memory.photo = photos[week % photos.count]
             } else if memory.kind == .catan {
@@ -87,7 +94,11 @@ struct BoardNightApp: App {
             } else {
                 memory.scores = Scoreboard(players: names, rounds: [names.indices.map { $0 == week % 4 ? 62 + week : 40 + $0 }])
             }
-            if week == 0 { memory.note = "Son turda uzun yolu kaptı!" }
+            if !notes.isEmpty {
+                if week < notes.count { memory.title = notes[week] }
+            } else if week == 0 {
+                memory.note = "Son turda uzun yolu kaptı!"
+            }
             context.insert(memory)
         }
         try? context.save()

@@ -1,25 +1,26 @@
 # App Store'a çıkış
 
-Board Night'ı App Store'a göndermek için gerekenler bu klasörde. Uygulamanın kendisi
+Tablefolk'u App Store'a göndermek için gerekenler bu klasörde. Uygulamanın kendisi
 hazır: paket kimliği, gizlilik bildirimi, şifreleme beyanı, ikon ve iki dil yerinde.
 
 | Bilgi | Değer |
 |---|---|
-| Telefondaki ad | Board Night |
-| Mağazadaki ad | Board Night: Island Setup (iki dilde de aynı) |
+| Telefondaki ad | Tablefolk |
+| Mağazadaki ad | Tablefolk: Board Game Night (en), Tablefolk: Kutu Oyunu Gecesi (tr) |
 | Paket kimliği (Bundle ID) | `com.semihtakilan.boardnight` |
 | SKU | `boardnight-ios` |
 | Ana dil | English (U.S.), ek dil: Turkish |
 | Cihaz | Yalnızca iPhone, dikey, iOS 17 ve üstü |
-| Sürüm | 1.0 |
+| Sürüm | 1.2 (mağazada 1.1) |
 
 Paket kimliği ilk yüklemeden sonra değiştirilemez.
 
 ## 1. Hesaptaki durum
 
-"Board Night" adı mağazada başka bir hesapta kullanıldığı için App Store Connect onu
-kabul etmedi. Mağaza adı bu yüzden "Board Night: Island Setup"; telefonun ana ekranında
-yine "Board Night" yazar. Mağaza adı her sürümle birlikte değiştirilebilir.
+Uygulama 1.1'e kadar "Board Night" adını taşıdı. O ad mağazada başka bir hesapta kullanıldığı için App Store Connect onu
+kabul etmedi; mağazada "Board Night: Island Setup" yazıyordu. Yeni ad 26 Aralık 2026'da 1.2 taslağına girildi ve
+iki dilde de kabul edildi; mağazada 1.2 yayınlanınca görünür. Paket kimliği, SKU, iCloud
+kapsayıcısı ve imzalama profili eski adla kalır.
 
 Yapılanlar:
 
@@ -69,8 +70,8 @@ data from this app?" → **No**. Etiket "Data Not Collected" olur. Uygulama hiç
 dışarı göndermez; hesap, analiz ve reklam yoktur. Parti dışındaki tek ağ isteği, açılışta ve arka plandan dönüşte Apple'ın kendi
 servisine yapılan sürüm sorgusudur.
 
-**Age Rating.** Bütün içerik sorularına "None" / "No". Kullanıcıların birbirine içerik
-gönderdiği bir yer, web erişimi, kumar ya da yarışma yok. Sonuç: 4+.
+**Age Rating.** Bütün içerik sorularına "None" / "No"; yalnızca "User-Generated Content"
+ve "Messaging and Chat" partiler yüzünden **evet** (7. bölüm). Sonuç: 4+.
 
 **Kategori.** Primary: Utilities. Secondary: Entertainment. (Uygulama bir oyun değil,
 oyunun yanında kullanılan bir araç; Games kategorisi yanlış olur.)
@@ -95,13 +96,14 @@ maddesi görsellerin geliştiriciye ait olduğunu söyler.
 |---|---|
 | `metadata/en-US/`, `metadata/tr/` | Mağaza metinleri: ad, alt başlık, tanıtım metni, açıklama, anahtar kelimeler, sürüm notu, adresler. Dosya adları fastlane düzeninde. |
 | `marketing/en-US/`, `marketing/tr/` | Mağazaya yüklenen tanıtım görselleri (1320 × 2868), altışar tane. Manzara bir görselden ötekine devam eder. |
-| `screenshots/en-US/`, `screenshots/tr/` | Uygulamanın ham ekran görüntüleri (1320 × 2868), yedişer tane. Tanıtım görsellerindeki telefonların içine bunlar girer. |
+| `screenshots/en-US/`, `screenshots/tr/` | Uygulamanın ham ekran görüntüleri (1320 × 2868), beşer tane. Tanıtım görsellerindeki telefonların içine bunlar girer. `photos/`: örnek anıların resimleri. |
 | `editor/` | Tanıtım görsellerinin kaynağı ve düzenleyicisi. Nasıl çalıştığı `editor/README.md` içinde. |
 | `review_notes.txt` | İnceleme ekibine notlar (İngilizce). |
 
 Adda, alt başlıkta, açıklamada ve görsellerde hiçbir kutu oyununun ya da yayıncının adı
 geçmez; açıklamanın sonunda bağımsızlık notu vardır. Tek istisna anahtar kelimelerdir:
-sahibinin isteğiyle `catan` ve `colonist` eklendi (bkz. 5. bölüm).
+sahibinin isteğiyle `catan` ve `colonist` eklendi (bkz. 5. bölüm). Açıklamanın ilk satırı,
+Yunus'a ithaf, sahibinin isteğidir: metin yenilense de yerinde kalır.
 
 ## 4. Derlemeyi yüklemek
 
@@ -140,9 +142,8 @@ gizlilik ve destek adresleri de değişir: `metadata/*/` altındaki üç adres d
 **Görsellerin hakları.** Mağazaya çıkan her görselin sana ait ya da lisanslı olması
 gerekir:
 
-- *Uygulama ikonu:* gece denizinde altıgen ada karosu. Bir görsel üretim modeliyle
-  (Creative Claw hesabınla) üretildi; basılı setin resimlerini içermiyor. Hizmetin
-  üretilen görsellerin ticari kullanımına izin verdiğini plan koşullarından doğrula.
+- *Uygulama ikonu:* masa başında bir baykuş. Bu uygulama için kodla (SVG) çizildi; görsel üretim
+  modeli kullanılmadı, basılı setin resimlerini içermiyor.
 - *3D görünüm:* basılı setin baskı dosyalarından üretilen resimler. Dosyalar uygulama
   sahibinin kendi tasarımı (22 Aralık 2026'da kendisi belirtti).
 - *Liman simgeleri:* kaynak kartlarından kesildi. Kartlar da sahibinin kendi tasarımı.
@@ -162,19 +163,19 @@ UDID=$(xcrun simctl create "magaza" com.apple.CoreSimulator.SimDeviceType.iPhone
 xcrun simctl boot $UDID && xcrun simctl bootstatus $UDID -b
 xcrun simctl status_bar $UDID override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 for L in en tr; do
-  xcrun simctl uninstall $UDID com.semihtakilan.boardnight
-  TEST_RUNNER_STORE_SHOTS=$L TEST_RUNNER_SHOTS_DIR=$PWD/AppStore/screenshots/$([ $L = en ] && echo en-US || echo tr) \
+  TEST_RUNNER_SAMPLE_PHOTOS=$PWD/AppStore/screenshots/photos TEST_RUNNER_STORE_SHOTS=$L \
+  TEST_RUNNER_SHOTS_DIR=$PWD/AppStore/screenshots/$([ $L = en ] && echo en-US || echo tr) \
     xcodebuild test -project CatanBoardGenerator.xcodeproj -scheme CatanBoardGenerator \
     -destination "id=$UDID" -only-testing:CatanBoardGeneratorUITests/StoreScreenshots
 done
 xcrun simctl delete $UDID
 ```
 
-Test, boş bir kurulumu dört oyuncu ve beş oyunla doldurur, sonra ekranları çeker.
+Test uygulamayı boşaltır, dört oyuncu ve sekiz oyun gecesiyle doldurur, sonra ekranları çeker.
 Olağan test koşusunda atlanır.
 
 Bunlar ham görüntülerdir. Mağazaya yüklenen tanıtım görsellerini yenilemek için ardından
-`AppStore/editor` içinde `pnpm dev --port 3311` ve `pnpm export` çalıştır
+`AppStore/editor` içinde `pnpm export` çalıştır
 (`editor/README.md`), sonra `marketing/` altındaki dosyaları App Store Connect'e yükle.
 
 ## 7. Sürüm 1.1: partiler (iCloud)
@@ -232,11 +233,10 @@ tarafı `Party/CloudParty.swift` (`CKSyncEngine`), testlerin sahte partisi
 ## 8. Sürüm 1.2: sayaç
 
 **Oyun adları (sahibinin kararı, 25 Aralık 2026).** Uygulamanın içinde araçlar ve anılar
-oyunun adıyla anılır: "Catan", "Flip 7" (Oyunlar kartları, anı damgaları, oyun seçimi).
+oyunun adıyla anılır: "Catan", "Flip 7", "Harmonies" (Oyunlar kartları, anı damgaları, oyun seçimi).
 Oyunlar sekmesinin altında uygulamanın resmî olmadığını söyleyen bir not durur. Mağaza
-adı, alt başlık ve açıklama genel kalır. Dikkat: Anılar ve Oyunlar ekranlarının mağaza
-ekran görüntülerinde bu adlar görünür; ekran görüntülerini yenilemeden önce buna karar
-verilmeli. Adlar tek yerde durur: `CatanBoardGenerator/Games.swift` (`GameKind.name`).
+adı, alt başlık ve açıklama genel kalır. Mağaza görsellerinde de bu adlar geçmez:
+Oyunlar ekranı kullanılmaz, örnek anıların oyunları "Ada gecesi" ve "Kart gecesi"dir. Adlar tek yerde durur: `CatanBoardGenerator/Games.swift` (`GameKind.name`).
 
 1.2 ilk iki sekmeyi tek bir **Oyunlar** sekmesinde toplar: her oyunun aracı bir karttır
 (ada kurulumu, puan sayacı) ve seçince içine girilir; uygulama her zaman bu listede
@@ -256,21 +256,16 @@ sorulur; onlar da eşitse kural zaferi paylaştırır, anıya yazılacak ismi gr
 yazılır (`Scoreboard.rows`). Resmî kural kitabı okunamadı (dosya çok büyüktü); puanlar
 ikincil kaynaklardan alındı, uzun ağacın 7 puan olduğunu sahibi doğruladı. Hayvan kartları
 için hazır sayı düğmeleri 32 kartın puan basamaklarından üretilir (`Harmonies.animalCards`;
-iki bağımsız liste bütün basamaklarda aynı). Sürüm notu ve inceleme notu bu aracı henüz
-**anmıyor**; 1.2 yayınlanmadan önce toplu bir arayüz tasarımı yapılacak, notlar ve yeni
-build ondan sonra hazırlanır.
+iki bağımsız liste bütün basamaklarda aynı). Sürüm notu ve inceleme notu bu aracı da
+anlatır.
 
 **Yayından önce yapılacaklar:**
 
-- **CloudKit şeması.** Partide paylaşılan anı iki yeni alan taşır: `game` (hangi oyun) ve
-  `scores` (puan tablosu). `CloudKit/schema.ckdb` bunları yazar, ama üretim ortamında
-  henüz yoklar. Bölüm 7'deki sırayla: önce gerçek iCloud denemesi geliştirme ortamında
-  çalıştırılır (deneme iki alanı da doldurur), sonra Console → **Deploy Schema Changes**.
-  Atlanırsa mağazadaki 1.2, sayaçla oynanan bir oyunu partiye kaydedemez.
-- App Store Connect'te 1.2 sürümü açılır; `metadata/` içindeki açıklama ve sürüm notu ile
-  `review_notes.txt` 1.2 için yazılmıştır, yüklenmeleri gerekir.
-- İstenirse sayaç için yeni bir ekran görüntüsü (oyunun adı görünmeyen bir ekran: kart
-  seçme ekranı ya da tur ekranı).
+- **CloudKit şeması: yapıldı.** Partide paylaşılan anı iki yeni alan taşır: `game` (hangi
+  oyun) ve `scores` (puan tablosu). Sahibi 26 Aralık 2026'da ikisini üretim ortamına aldı.
+- **Derleme.** 1.2 taslağına ad, metinler, inceleme notu ve altışar görsel girildi (26 Aralık
+  2026). Taslağa bağlı derleme (`202612251517`) hâlâ eski ad ve tasarımla; `main`'den yenisi
+  yüklenip onunla değiştirilmeli.
 - 1.1 kullanan bir parti üyesi, 1.2'den gelen sayaç anısını kazananı ve oyuncularıyla
   görür; puan tablosunu göremez (alanları tanımaz). Veri bozulmaz.
 

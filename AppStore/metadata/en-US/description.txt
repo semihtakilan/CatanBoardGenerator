@@ -1,39 +1,39 @@
 I built this app for my friend Yunus!
 
-Board Night gets a hex-tile island board game onto the table in seconds, keeps the score of your card games, and remembers every game night afterwards.
+What are we playing tonight? Tablefolk takes care of the setup and the sums, so the table can get on with the game. It builds the island, adds up the points and remembers the night.
 
-BUILD AN ISLAND
-• A new island at a tap, for a 3–4 player base game (19 tiles) or a 5–6 player extension (30 tiles).
-• Balanced mode spreads resources and luck evenly over the island and keeps the 6s and 8s apart. Random mode leaves everything to chance.
+A FAIR ISLAND, NO ARGUMENTS
+• A new map in one tap for your hex-tile island game: the 3–4 player base game (19 tiles) or the 5–6 player extension (30 tiles).
+• Balanced mode spreads resources and luck evenly over the island. Random mode is there for those who like chaos.
 • A balance score shows how fair the island is, resource by resource.
-• Shuffle the ports too, or leave them where they are.
+• Set it up step by step: tiles first, then number tokens, then ports. Stop half way and it picks up where you left off.
+• Two looks for the board: a 3D-printed set or classic cardboard.
 
-SET IT UP STEP BY STEP
-• The setup shows one piece at a time: each tile and where it goes, then the number tokens along their path, then the ports.
-• Close the app half way and it opens where you left off.
-• Two looks for the board: a 3D-printed set and a classic flat board. Pinch or double-tap to look closer.
+TURN THE CARDS, SKIP THE MATH
+• A counter for card games: tap the cards each player turned up and the round adds itself up.
+• Totals and places stay in sight until the game is over.
 
-KEEP THE SCORE
-• A counter for card games: tap the cards each player turned up and the app adds up the round.
-• Totals and places stay on screen, round after round, until the game is over.
-• Close the app in the middle of a game and the counter opens on the same round.
-• A finished game goes to your memories with its winner and its scores.
+YOU GROW THE FOREST, WE COUNT IT
+• An end-of-game score sheet for token games of trees, mountains and animals: count what each board holds and the sheet does the sums.
+• All level? It helps you settle who won.
+• Close the app and the points you entered are still there.
 
-REMEMBER THE GAME
-• Save each game with its winner, who was at the table, a photo, a note and the island it was played on.
-• Open the island of any past game again.
+GOOD NIGHTS ARE WORTH KEEPING
+• Keep each game with its winner, who was at the table, a photo and the story. Any game will do: just type its name.
+• The scores and the island you built that night stay with the memory.
+• Memories hang like photos on a line, and you can look at one game at a time.
 
-KNOW YOUR GROUP
-• Add your players with their photos.
-• See who has won the most, each player's win rate and their longest winning streak.
+REMATCH NEXT WEEK
+• Add the people at your table with their photos. See who has won how often, each player's win rate and who is on a winning streak.
+• See who stands on the podium across every game, or in just one.
 
-PLAY TOGETHER
-• Start a party and invite your group with a link.
-• Memories recorded for the party show up on everyone's phone, and everyone can comment on them.
-• Games you would rather keep to yourself stay on your phone.
+SHARE IT WITH YOUR GROUP
+• Start a party and invite your friends with a link. Memories recorded for the party show up on everyone's phone, and everyone can comment.
+• Games you would rather keep to yourself stay with you.
 
-YOURS
-• No sign-up, no ads, no tracking. Without a party, everything you enter stays on your phone. A party is kept in iCloud and seen only by its members.
-• Light and dark appearance, in English and Turkish.
+YOUR TABLE, YOUR DATA
+• No ads, no sign-up, no tracking.
+• Unless you start or join a party, what you enter stays on your phone. A party is kept in iCloud and seen only by its members.
+• English and Turkish, light and dark appearance.
 
-Board Night is an independent companion app for hex-tile island board games and card games. It is not affiliated with, sponsored by or endorsed by any game publisher. It is not a game: you need your own board game or cards to play.
+Tablefolk is an independent companion app. It is not affiliated with, sponsored by or endorsed by any game publisher. It is not a game itself: you need your own board game or cards to play.

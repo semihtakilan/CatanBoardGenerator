@@ -1,4 +1,4 @@
-# Board Night
+# Tablefolk
 
 An iPhone app (SwiftUI, SwiftData, CloudKit, iOS 17+). The rules of the games live in
 `Packages/BoardCore`, without any UI.

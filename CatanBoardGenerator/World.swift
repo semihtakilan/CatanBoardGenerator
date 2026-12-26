@@ -621,7 +621,7 @@ struct WorldSign: View {
 
     /// The version goes along as the subject, so that it need not be asked for.
     private static var letter: URL {
-        let subject = "Board Night \(version)".addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        let subject = "Tablefolk \(version)".addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
         return URL(string: PartyReport.contact.absoluteString + "?subject=" + subject) ?? PartyReport.contact
     }
 

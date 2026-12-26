@@ -275,17 +275,17 @@ export const SCREENSHOT_FONTS: Record<ScreenshotFontId, { name: string; family: 
 };
 
 export const THEMES: Record<string, Theme> = {
-  // Board Night: night sea of the app icon, cream type, lantern-gold labels.
-  "board-night": {
-    id: "board-night",
-    name: "Board Night",
-    bg: "#14104A",
+  // Tablefolk: the night and the moon of the app icon, cream type.
+  "tablefolk": {
+    id: "tablefolk",
+    name: "Tablefolk",
+    bg: "#0D2136",
     bgAlt: "#F4EDE0",
     fg: "#FFF6E3",
-    fgAlt: "#14104A",
-    accent: "#FFC66E",
-    accentAlt: "#B15533",
-    muted: "#B9B4E6",
+    fgAlt: "#2B1D14",
+    accent: "#EAB243",
+    accentAlt: "#AA502F",
+    muted: "#A9BFD1",
   },
   "clean-light": {
     id: "clean-light",

@@ -76,13 +76,16 @@ enum Theme {
     static let navy = Color(hex: 0x042F56)
     static let stone = Color(light: 0x545454, dark: 0x7A7A7A)
     static let red = Color(hex: 0xDE4343)
+    /// The moon behind the owl of the app's icon: for winners, under or beside dark things.
+    /// On paper it is too pale to read; `crown` is its darker twin there.
+    static let moon = Color(hex: 0xEAB243)
 
     // Roles
     static let accent = Color(light: 0xAA502F, dark: 0xD26B42)
     static let onAccent = Color(hex: 0xFFF6E8)
     /// The side of a pressed-in accent button.
     static let accentDeep = Color(light: 0x7E3A20, dark: 0x87401F)
-    static let crown = Color(light: 0xC8901E, dark: 0xE0A93A)
+    static let crown = Color(light: 0xC8901E, dark: 0xEAB243)
     static let good = Color(light: 0x4E7A35, dark: 0x93C36E)
     static let warn = Color(light: 0xB4432C, dark: 0xEC7B62)
     static let switchOn = Color(hex: 0x5B7B3A)

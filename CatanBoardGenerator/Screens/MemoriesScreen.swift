@@ -83,7 +83,7 @@ struct WinnerBadge: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Crown(size: 15, color: Theme.highlight)
+            Crown(size: 15, color: Theme.moon)
             Text("Winner · \(name)")
                 .type(13, .bold)
                 .onPicture()

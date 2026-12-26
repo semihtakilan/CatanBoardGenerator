@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "appName": "Board Night",
-  "themeId": "board-night",
+  "appName": "Tablefolk",
+  "themeId": "tablefolk",
   "fontId": "self-hosted",
   "connectedCanvas": true,
   "locales": [
@@ -15,31 +15,31 @@
   "slidesByDevice": {
     "iphone": [
       {
-        "id": "bn_1",
+        "id": "tf_1",
         "layout": "device-bottom",
         "label": {
-          "en": "BOARD NIGHT",
-          "tr": "BOARD NIGHT"
+          "en": "TABLEFOLK",
+          "tr": "TABLEFOLK"
         },
         "headline": {
-          "en": "A fair island\nin one tap.",
-          "tr": "Tek dokunuşla\nadil bir ada."
+          "en": "Game night\nstarts here.",
+          "tr": "Oyun gecesi\nburada başlar."
         },
         "screenshot": "/screenshots/apple/iphone/{locale}/01-board.png",
         "transforms": {
           "caption": {
-            "x": 70,
-            "y": 196,
-            "width": 1180,
-            "height": 640,
+            "x": 40,
+            "y": 150,
+            "width": 1240,
+            "height": 560,
             "rotation": 0,
             "zIndex": 4
           },
           "device": {
-            "x": 260,
-            "y": 830,
-            "width": 800,
-            "height": 1633,
+            "x": 200,
+            "y": 1130,
+            "width": 920,
+            "height": 1878,
             "rotation": 0,
             "zIndex": 3
           }
@@ -57,6 +57,19 @@
               "zIndex": 1
             },
             "fit": "cover"
+          },
+          {
+            "id": "owl",
+            "src": "/owl.png",
+            "transform": {
+              "x": 335,
+              "y": 684,
+              "width": 650,
+              "height": 520,
+              "rotation": 0,
+              "zIndex": 5
+            },
+            "fit": "contain"
           }
         ],
         "typography": {
@@ -64,31 +77,31 @@
         }
       },
       {
-        "id": "bn_2",
+        "id": "tf_2",
         "layout": "device-bottom",
         "label": {
-          "en": "BALANCE SCORE",
-          "tr": "DENGE PUANI"
+          "en": "CARD GAMES",
+          "tr": "KART OYUNLARI"
         },
         "headline": {
-          "en": "See how fair\nit really is.",
-          "tr": "Ne kadar adil,\nhemen gör."
+          "en": "Turn the cards.\nSkip the math.",
+          "tr": "Kartı sen aç,\nhesabı bırak."
         },
-        "screenshot": "/screenshots/apple/iphone/{locale}/02-balance.png",
+        "screenshot": "/screenshots/apple/iphone/{locale}/02-hand.png",
         "transforms": {
           "caption": {
-            "x": 70,
-            "y": 196,
-            "width": 1180,
-            "height": 640,
+            "x": 40,
+            "y": 150,
+            "width": 1240,
+            "height": 560,
             "rotation": 0,
             "zIndex": 4
           },
           "device": {
-            "x": 260,
-            "y": 940,
-            "width": 800,
-            "height": 1633,
+            "x": 220,
+            "y": 790,
+            "width": 880,
+            "height": 1796,
             "rotation": 0,
             "zIndex": 3
           }
@@ -113,31 +126,31 @@
         }
       },
       {
-        "id": "bn_3",
+        "id": "tf_3",
         "layout": "device-bottom",
         "label": {
-          "en": "STEP BY STEP",
-          "tr": "ADIM ADIM"
+          "en": "SCORE SHEET",
+          "tr": "PUAN KÂĞIDI"
         },
         "headline": {
-          "en": "Set it up\npiece by piece.",
-          "tr": "Parça parça\nmasaya diz."
+          "en": "No pen.\nNo paper.",
+          "tr": "Kâğıt yok,\nkalem yok."
         },
-        "screenshot": "/screenshots/apple/iphone/{locale}/03-setup.png",
+        "screenshot": "/screenshots/apple/iphone/{locale}/03-sheet.png",
         "transforms": {
           "caption": {
-            "x": 70,
-            "y": 196,
-            "width": 1180,
-            "height": 640,
+            "x": 40,
+            "y": 150,
+            "width": 1240,
+            "height": 560,
             "rotation": 0,
             "zIndex": 4
           },
           "device": {
-            "x": 260,
-            "y": 830,
-            "width": 800,
-            "height": 1633,
+            "x": 220,
+            "y": 790,
+            "width": 880,
+            "height": 1796,
             "rotation": 0,
             "zIndex": 3
           }
@@ -162,31 +175,31 @@
         }
       },
       {
-        "id": "bn_4",
+        "id": "tf_4",
         "layout": "device-bottom",
         "label": {
           "en": "MEMORIES",
           "tr": "ANILAR"
         },
         "headline": {
-          "en": "Remember every\ngame night.",
-          "tr": "Her oyun gecesini\nhatırla."
+          "en": "Keep every\ngame night.",
+          "tr": "Her gece\nbir anı kalsın."
         },
         "screenshot": "/screenshots/apple/iphone/{locale}/04-memories.png",
         "transforms": {
           "caption": {
-            "x": 70,
-            "y": 196,
-            "width": 1180,
-            "height": 640,
+            "x": 40,
+            "y": 150,
+            "width": 1240,
+            "height": 560,
             "rotation": 0,
             "zIndex": 4
           },
           "device": {
-            "x": 260,
-            "y": 940,
-            "width": 800,
-            "height": 1633,
+            "x": 220,
+            "y": 790,
+            "width": 880,
+            "height": 1796,
             "rotation": 0,
             "zIndex": 3
           }
@@ -207,36 +220,35 @@
           }
         ],
         "typography": {
-          "labelScale": 1.3,
-          "headlineScale": 0.88
+          "labelScale": 1.3
         }
       },
       {
-        "id": "bn_5",
+        "id": "tf_5",
         "layout": "device-bottom",
         "label": {
           "en": "PLAYERS",
           "tr": "OYUNCULAR"
         },
         "headline": {
-          "en": "Know who\nreally wins.",
+          "en": "Who really\nwins?",
           "tr": "Asıl kim\nkazanıyor?"
         },
-        "screenshot": "/screenshots/apple/iphone/{locale}/06-player.png",
+        "screenshot": "/screenshots/apple/iphone/{locale}/05-players.png",
         "transforms": {
           "caption": {
-            "x": 70,
-            "y": 196,
-            "width": 1180,
-            "height": 640,
+            "x": 40,
+            "y": 150,
+            "width": 1240,
+            "height": 560,
             "rotation": 0,
             "zIndex": 4
           },
           "device": {
-            "x": 260,
-            "y": 830,
-            "width": 800,
-            "height": 1633,
+            "x": 220,
+            "y": 790,
+            "width": 880,
+            "height": 1796,
             "rotation": 0,
             "zIndex": 3
           }
@@ -261,33 +273,25 @@
         }
       },
       {
-        "id": "bn_6",
-        "layout": "device-bottom",
+        "id": "tf_6",
+        "layout": "no-device",
         "label": {
-          "en": "TWO LOOKS",
-          "tr": "İKİ GÖRÜNÜM"
+          "en": "NO ADS · NO SIGN-UP",
+          "tr": "REKLAM YOK · ÜYELİK YOK"
         },
         "headline": {
-          "en": "Match the set\non your table.",
-          "tr": "Masandaki\nsete uysun."
+          "en": "The table\nis set.",
+          "tr": "Masa\nhazır."
         },
-        "screenshot": "/screenshots/apple/iphone/{locale}/07-board-3d.png",
+        "screenshot": "",
         "transforms": {
           "caption": {
-            "x": 70,
-            "y": 196,
-            "width": 1180,
-            "height": 640,
+            "x": 40,
+            "y": 150,
+            "width": 1240,
+            "height": 560,
             "rotation": 0,
             "zIndex": 4
-          },
-          "device": {
-            "x": 260,
-            "y": 940,
-            "width": 800,
-            "height": 1633,
-            "rotation": 0,
-            "zIndex": 3
           }
         },
         "imageElements": [
@@ -303,10 +307,24 @@
               "zIndex": 1
             },
             "fit": "cover"
+          },
+          {
+            "id": "owl",
+            "src": "/owl.png",
+            "transform": {
+              "x": 30,
+              "y": 1882,
+              "width": 660,
+              "height": 528,
+              "rotation": 0,
+              "zIndex": 5
+            },
+            "fit": "contain"
           }
         ],
         "typography": {
-          "labelScale": 1.3
+          "labelScale": 1.3,
+          "headlineScale": 1.35
         }
       }
     ],
@@ -327,21 +345,21 @@
     "creative-header": [],
     "creative-search": []
   },
-  "importedFont": {
-    "src": "/fonts/imported/baloo2.woff2",
-    "format": "woff2",
-    "name": "Baloo 2"
-  },
   "scene": {
     "backdrop": "solid",
     "span": false,
     "decoration": "none",
-    "shadow": 70,
-    "glow": 28,
+    "shadow": 80,
+    "glow": 0,
     "tilt": 0,
     "headlineWeight": 800,
-    "headlineScale": 1.3,
+    "headlineScale": 1.1,
     "headlineCase": "as-typed",
     "captionAlign": "center"
+  },
+  "importedFont": {
+    "src": "/fonts/imported/tablefolkcarved.woff2",
+    "format": "woff2",
+    "name": "Tablefolk Carved"
   }
 }

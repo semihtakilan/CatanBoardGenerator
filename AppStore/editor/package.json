@@ -10,8 +10,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "export": "node scripts/export.mjs",
-    "slice": "python3 scripts/slice-panorama.py"
+    "export": "python3 art/scenes.py",
+    "export:editor": "node scripts/export.mjs",
+    "panorama": "python3 art/panorama.py"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",

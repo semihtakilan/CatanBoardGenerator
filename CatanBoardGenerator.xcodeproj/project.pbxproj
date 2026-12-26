@@ -346,7 +346,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CatanBoardGenerator/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Board Night";
+				INFOPLIST_KEY_CFBundleDisplayName = Tablefolk;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to take a game photo and add it to a memory.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -375,7 +375,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CatanBoardGenerator/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Board Night";
+				INFOPLIST_KEY_CFBundleDisplayName = Tablefolk;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to take a game photo and add it to a memory.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
