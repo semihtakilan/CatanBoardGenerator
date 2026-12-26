@@ -41,7 +41,6 @@ struct IslandSettingsSheet: View {
                 LookChoice()
                 PackChoice(pack: $pack)
                 DistributionChoice(mode: $mode, avoidClusters: $avoidClusters, shufflePorts: $shufflePorts)
-                AboutLine()
             }
             .padding(.horizontal, 20)
             .padding(.top, 26)
@@ -74,28 +73,6 @@ struct IslandSettingsSheet: View {
     private func rebuild() {
         app.rebuildIsland(pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
         dismiss()
-    }
-}
-
-/// The app's version and its privacy policy, on the one settings surface the app has.
-struct AboutLine: View {
-    /// Where the privacy policy is published (the `docs` folder of the repository).
-    static let privacyPolicy = URL(string: "https://semihtakilan.github.io/CatanBoardGenerator/privacy.html")!
-
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-    }
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Text("Version \(version)")
-            Text(verbatim: "·")
-            Link("Privacy policy", destination: AboutLine.privacyPolicy)
-                .foregroundStyle(Theme.accent)
-        }
-        .font(.system(size: 13))
-        .foregroundStyle(Theme.muted)
-        .frame(maxWidth: .infinity)
     }
 }
 

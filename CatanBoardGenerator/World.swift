@@ -559,10 +559,24 @@ private struct HoldStill: UIViewRepresentable {
     }
 }
 
-/// The near edge of the land, with a board for the small print.
+/// The near edge of the land, with a board for the small print and for what is about the app
+/// itself: its version, its privacy policy, the way to write to whoever made it.
 struct WorldSign: View {
     let text: LocalizedStringKey
     let width: CGFloat
+
+    /// Where the privacy policy is published (the `docs` folder of the repository).
+    static let privacyPolicy = URL(string: "https://semihtakilan.github.io/CatanBoardGenerator/privacy.html")!
+
+    private static var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
+    /// The version goes along as the subject, so that it need not be asked for.
+    private static var letter: URL {
+        let subject = "Board Night \(version)".addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        return URL(string: PartyReport.contact.absoluteString + "?subject=" + subject) ?? PartyReport.contact
+    }
 
     var body: some View {
         Image("WorldSign")
@@ -571,19 +585,44 @@ struct WorldSign: View {
             .frame(width: width, height: width * Self.aspect)
             .dusk()
             .overlay(alignment: .topLeading) {
-                Text(text)
+                VStack(spacing: 0) {
+                    Text(text)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxHeight: .infinity)
+                    HStack(spacing: 0) {
+                        Text("Version \(Self.version)")
+                            .padding(.trailing, 4)
+                        link("Privacy", to: Self.privacyPolicy)
+                        link("Write to us", to: Self.letter)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(height: 40)
+                }
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.7)
+                    .padding(.top, 5)
                     .frame(width: Self.board.width * width, height: Self.board.height * width)
                     .offset(x: Self.board.minX * width, y: Self.board.minY * width)
             }
     }
 
+    private func link(_ title: LocalizedStringKey, to url: URL) -> some View {
+        Link(destination: url) {
+            Text(title)
+                .underline()
+                // The same red on the board by day and by night.
+                .foregroundStyle(Color(hex: 0x8F3A1E))
+                .padding(.horizontal, 10)
+                .frame(minWidth: 44, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+    }
+
     /// Of the picture, and of the free face of its board, for a width of one.
-    static let aspect: CGFloat = 0.42061
-    private static let board = CGRect(x: 0.1199, y: 0.1081, width: 0.7601, height: 0.174)
+    static let aspect: CGFloat = 0.49493
+    private static let board = CGRect(x: 0.1199, y: 0.1081, width: 0.7601, height: 0.2483)
     /// How far the grass reaches up over the land behind it.
     static let ridge: CGFloat = 0.0539
 }
