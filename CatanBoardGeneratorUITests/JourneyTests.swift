@@ -34,11 +34,14 @@ final class JourneyTests: XCTestCase {
 
     // MARK: Helpers
 
-    /// The app opens on the list of games; tonight's island is one card away.
+    /// The app opens on the list of games. From there to the last island, or to a new one
+    /// where there is none yet; a setup left half way opens by itself.
     private func openIsland(_ title: String = "Bu akşamın adası") {
         let card = app.buttons["game.island"]
         expect(card)
         card.tap()
+        let last = app.buttons["island.last"], build = app.buttons["island.build"]
+        if build.waitForExistence(timeout: 2) { (last.exists ? last : build).tap() }
         expect(text(title))
     }
 
@@ -180,20 +183,23 @@ final class JourneyTests: XCTestCase {
         let islandCard = app.buttons["game.island"]
         expect(islandCard)
         XCTAssertTrue(islandCard.label.contains("Catan"), islandCard.label)
-        XCTAssertTrue(islandCard.label.contains("Temel · Dengeli"), islandCard.label)
         snap("oyunlar")
 
-        // The island's card opens tonight's island, built from the default settings, with
-        // the tabs below it. Back leads to the list, and the card opens the island again.
+        // The island's card opens the choices, and the island is built from them, with the
+        // tabs below it. Back leads through the choices to the list; the last island is kept.
         islandCard.tap()
+        expect(app.buttons["island.build"])
+        XCTAssertFalse(app.buttons["island.last"].exists)
+        snap("ada-secimi")
+        app.buttons["island.build"].tap()
         expect(text("Bu akşamın adası"))
-        app.buttons["Oyunlara dön"].tap()
+        app.buttons["Seçimlere dön"].tap()
+        app.navigationBars.buttons["Oyunlar"].firstMatch.tap()
         expect(islandCard)
-        islandCard.tap()
-        expect(text("Bu akşamın adası"))
+        XCTAssertTrue(islandCard.label.contains("Temel · Dengeli"), islandCard.label)
+        openIsland()
         expect(text("Temel · Dengeli"))
         expect(app.tabBars.buttons["Anılar"])
-        XCTAssertFalse(app.buttons["Ayarlara dön"].exists)
         snap("acilis")
 
         // The settings open in a sheet. Random mode locks the balance rule; balanced mode

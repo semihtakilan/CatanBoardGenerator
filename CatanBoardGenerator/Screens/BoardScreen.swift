@@ -2,8 +2,8 @@ import SwiftUI
 import BoardCore
 
 /// The generated island: overview, the step-by-step setup, and the "ready" state that
-/// leads on to adding a memory. Tonight's island is the first thing the app shows; its
-/// settings open in a sheet. The balance score waits behind a small button, so the
+/// leads on to adding a memory. Tonight's island is built from what was chosen on the page
+/// before; its settings also open here, in a sheet. The balance score waits behind a small button, so the
 /// island has the screen to itself.
 struct BoardScreen: View {
     let route: Route
@@ -44,7 +44,7 @@ struct BoardScreen: View {
             if let config {
                 content(IslandStore.shared.island(for: config))
             } else {
-                // Not reached: the app builds an island on its first launch.
+                // Not reached: this page opens once there is an island.
                 ContentUnavailableView {
                     PrintIcon(.hexagon, size: 48)
                     Text("No island yet")
@@ -269,7 +269,8 @@ struct BoardScreen: View {
         switch phase {
         case .setup: return String(localized: "Leave the setup")
         case .done: return String(localized: "Back to the board")
-        case .overview: return isPast ? String(localized: "Back to the memory") : String(localized: "Back to the games")
+        case .overview: return isPast ? String(localized: "Back to the memory")
+            : (app.tools.first == .island ? String(localized: "Back to the choices") : String(localized: "Back to the games"))
         }
     }
 

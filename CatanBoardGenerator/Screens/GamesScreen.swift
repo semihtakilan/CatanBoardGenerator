@@ -35,10 +35,12 @@ struct GamesScreen: View {
 
     private var stops: [GameStop] {
         [
-            GameStop(kind: .catan, tool: .island, id: "game.island",
+            // A setup left half way is gone on with; otherwise the island is chosen first.
+            GameStop(kind: .catan, tool: settingUp ? .board : .island, id: "game.island",
                      what: String(localized: "Map generator"),
                      about: String(localized: "A map generator: a fair island, laid out piece by piece."),
-                     status: app.island?.label ?? ""),
+                     status: settingUp ? String(localized: "Setup in progress") : app.island?.label ?? "",
+                     isOn: settingUp),
             GameStop(kind: .flip7, tool: .flip7, id: "game.flip7",
                      what: String(localized: "Score counter"),
                      about: String(localized: "A score counter: tap the cards each player turned up and the round adds itself up."),
@@ -51,6 +53,8 @@ struct GamesScreen: View {
                      isOn: harmonies.game != nil),
         ]
     }
+
+    private var settingUp: Bool { app.island != nil && app.setupStep > 0 }
 
     /// The round a game was left in, if one is still being counted.
     private var roundOn: String? {

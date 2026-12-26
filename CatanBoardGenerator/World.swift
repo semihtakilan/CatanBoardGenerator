@@ -337,6 +337,36 @@ struct IslandSea: View {
     }
 }
 
+/// The same sea in little, for the foot of a page: the horizon above, and the shore close below.
+private struct IslandBay: View {
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            ZStack {
+                water("WorldSeaFar", height: width * 897 / 1184)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                water("WorldSeaShore", height: width * 1550 / 1184)
+                    // Only the land and the water at its feet; the open water runs over into the horizon's.
+                    .mask(alignment: .bottom) {
+                        LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: width * 0.8)
+                    }
+                    .frame(height: geo.size.height, alignment: .bottom)
+            }
+            .frame(width: width, height: geo.size.height)
+            .clipped()
+        }
+    }
+
+    private func water(_ name: String, height: CGFloat) -> some View {
+        Image(name)
+            .resizable()
+            .interpolation(.high)
+            .frame(height: height)
+            .dusk(0.6)
+    }
+}
+
 /// Cuts a view off at its lower edge only.
 struct FlatFoot: Shape {
     func path(in rect: CGRect) -> Path {
@@ -352,14 +382,24 @@ struct GameLand: View {
     let aspect: CGFloat
 
     static let harmonies = GameLand(game: .harmonies, picture: "WorldHarmonies", aspect: 1184.0 / 830.0)
+    /// The bay the island lies off: drawn from the pictures of its sea.
+    static let catan = GameLand(game: .catan, picture: "WorldSeaShore", aspect: 1184.0 / 1040.0)
     static let flip7 = GameLand(game: .flip7, picture: "WorldFlip7", aspect: 1184.0 / 920.0)
 
     var body: some View {
-        Image(picture)
-            .resizable()
-            .interpolation(.high)
-            .aspectRatio(aspect, contentMode: .fit)
-            .dusk()
+        Group {
+            if game == .catan {
+                Color.clear
+                    .aspectRatio(aspect, contentMode: .fit)
+                    .overlay { IslandBay() }
+            } else {
+                Image(picture)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(aspect, contentMode: .fit)
+                    .dusk()
+            }
+        }
             .accessibilityHidden(true)
             .allowsHitTesting(false)
     }

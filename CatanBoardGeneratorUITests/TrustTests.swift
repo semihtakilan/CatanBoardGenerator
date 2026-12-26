@@ -95,9 +95,62 @@ final class TrustTests: XCTestCase {
         look("tur2")
     }
 
+    /// The island is chosen before it is built, and the last one stays in reach.
+    func testTheIslandIsChosenFirst() {
+        launch(memories: 0)
+        let card = app.buttons["game.island"], last = app.buttons["island.last"], build = app.buttons["island.build"]
+        let small = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Temel oyun'")).firstMatch
+        let large = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '5–6'")).firstMatch
+        tap(card)
+        XCTAssertTrue(build.waitForExistence(timeout: 5))
+        XCTAssertTrue(small.isSelected)
+        XCTAssertFalse(last.exists, "nothing was built yet")
+        look("secim")
+        large.tap()
+        build.tap()
+        XCTAssertTrue(app.staticTexts["5–6 oyuncu · Dengeli"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Geri al"].exists, "a new evening is not a shuffle")
+        look("secilen-ada")
+
+        // Back through the choices to the games. Next time the small box is chosen again, and
+        // the island of before is there to look at.
+        tap(app.buttons["Seçimlere dön"])
+        XCTAssertTrue(large.waitForExistence(timeout: 3))
+        XCTAssertTrue(large.isSelected)
+        tap(app.navigationBars.buttons["Oyunlar"].firstMatch)
+        tap(card)
+        XCTAssertTrue(last.waitForExistence(timeout: 3))
+        XCTAssertTrue(small.isSelected)
+        XCTAssertTrue(last.label.contains("5–6 oyuncu"), last.label)
+        look("son-ada")
+        last.tap()
+
+        // A setup left half way is gone on with, without choosing anything.
+        tap(app.buttons["Adım adım kur"])
+        tap(app.buttons["Sonraki"])
+        tap(app.buttons["Kurulumdan çık"])
+        tap(app.buttons["Seçimlere dön"])
+        XCTAssertTrue(last.waitForExistence(timeout: 3))
+        XCTAssertTrue(last.label.contains("Kurulum sürüyor"), last.label)
+        build.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 3), "the setup under way is asked about")
+        app.alerts.buttons["Bu ada kalsın"].tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 3))
+        tap(app.navigationBars.buttons["Oyunlar"].firstMatch)
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        XCTAssertTrue(card.label.contains("Kurulum sürüyor"), card.label)
+        look("suruyor")
+        card.tap()
+        tap(app.buttons["Devam et"])
+        tap(app.buttons["Kurulumdan çık"])
+        tap(app.buttons["Oyunlara dön"])
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+    }
+
     func testTheSettingsSayWhatClosingThemDoes() {
         launch()
         tap(app.buttons["game.island"])
+        tap(app.buttons["island.build"])
         tap(app.buttons["Ada ayarları"])
         let close = app.buttons["settings.close"]
         XCTAssertTrue(close.waitForExistence(timeout: 3))
@@ -141,9 +194,9 @@ final class TrustTests: XCTestCase {
         let save = app.buttons["Kaydet"].firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons.matching(identifier: "pick.flip7").allElementsBoundByIndex.allSatisfy(\.isSelected))
-        // About another game after all: its island is offered, not attached.
+        // About another game after all: no island was built, so there is none to attach.
         app.buttons.matching(identifier: "pick.catan").allElementsBoundByIndex.first(where: \.isHittable)?.tap()
-        XCTAssertEqual(app.switches.firstMatch.value as? String, "0")
+        XCTAssertFalse(app.switches.firstMatch.exists)
         app.buttons.matching(NSPredicate(format: "label == 'Kuzey'")).allElementsBoundByIndex.last(where: \.isHittable)?.tap()
         XCTAssertTrue(save.isEnabled)
         save.tap()

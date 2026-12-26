@@ -130,7 +130,8 @@ struct RootView: View {
                 GamesScreen()
                     .navigationDestination(for: GameTool.self) { tool in
                         switch tool {
-                        case .island: BoardScreen(route: .liveBoard)
+                        case .island: IslandStartScreen()
+                        case .board: BoardScreen(route: .liveBoard)
                         case .flip7: CounterScreen()
                         case .harmonies: HarmoniesScreen()
                         }

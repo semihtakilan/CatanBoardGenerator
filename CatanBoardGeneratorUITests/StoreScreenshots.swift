@@ -67,6 +67,8 @@ final class StoreScreenshots: XCTestCase {
         tab(t("Games", "Oyunlar")).tap()
         let card = app.buttons["game.island"]
         if card.waitForExistence(timeout: 2) { card.tap() }
+        let last = app.buttons["island.last"], build = app.buttons["island.build"]
+        if build.waitForExistence(timeout: 2) { (last.exists ? last : build).tap() }
         expect(app.staticTexts[t("Tonight's island", "Bu akşamın adası")])
     }
 

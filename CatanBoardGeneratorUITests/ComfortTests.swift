@@ -42,6 +42,8 @@ final class ComfortTests: XCTestCase {
     func testVeryLargeWords() {
         launch(samples: 5, type: "AccessibilityXL")
         tap(app.buttons["game.island"])
+        snap("choices")
+        tap(app.buttons["island.build"])
         tap(app.buttons["Ada ayarları"])
         snap("settings")
         tap(app.buttons["Bitti"])
@@ -49,7 +51,8 @@ final class ComfortTests: XCTestCase {
         tap(app.buttons["Sonraki"])
         snap("setup")
         tap(app.buttons["Kurulumdan çık"])
-        tap(app.buttons["Oyunlara dön"])
+        tap(app.buttons["Seçimlere dön"])
+        tap(app.navigationBars.buttons["Oyunlar"].firstMatch)
 
         tap(app.buttons["game.flip7"])
         tap(app.buttons["Saymaya başla"])

@@ -7,8 +7,10 @@ enum AppTab: Hashable {
 
 /// What the games tab holds: a tool made for one game. Picking one opens it.
 enum GameTool: Hashable {
-    /// The island: a map for the hex-tile island game, and its setup.
+    /// The choices the hex-tile game's island is built from.
     case island
+    /// That island: its map, and its setup.
+    case board
     /// The score counter for Flip 7.
     case flip7
     /// The end-of-game score sheet for Harmonies.
@@ -47,8 +49,7 @@ final class AppState: ObservableObject {
     @Published var avoidClusters: Bool { didSet { save() } }
     @Published var shufflePorts: Bool { didSet { save() } }
 
-    /// Tonight's island. The first launch builds one from the default settings, so the
-    /// board always has an island to show.
+    /// Tonight's island: none until the first one is built.
     @Published private(set) var island: IslandConfig?
     /// The island before this one, with its settings and its setup, while it can be brought back.
     @Published private(set) var before: Before?
@@ -94,7 +95,6 @@ final class AppState: ObservableObject {
         setupStep = saved.setupStep
         rowByRow = saved.rowByRow ?? false
         counter = saved.counter
-        if island == nil { makeIsland() }
     }
 
     private func save() {

@@ -92,6 +92,9 @@ final class PlayersTests: XCTestCase {
     func testTheIslandInTheSea() {
         launch(samples: 0)
         app.buttons["game.island"].tap()
+        XCTAssertTrue(app.buttons["island.build"].waitForExistence(timeout: 5))
+        snap("choices")
+        app.buttons["island.build"].tap()
         XCTAssertTrue(app.buttons["Karıştır"].waitForExistence(timeout: 5))
         snap("sea")
         app.buttons["Ada ayarları"].tap()

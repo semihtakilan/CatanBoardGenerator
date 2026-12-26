@@ -480,6 +480,17 @@
         }
       }
     },
+    "%lld tiles" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld karo"
+          }
+        }
+      }
+    },
     "%lld tokens" : {
       "localizations" : {
         "en" : {
@@ -820,6 +831,17 @@
         }
       }
     },
+    "All" : {
+      "comment" : "The games filter: every game",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsi"
+          }
+        }
+      }
+    },
     "Ancient tree" : {
       "localizations" : {
         "tr" : {
@@ -1040,6 +1062,16 @@
         }
       }
     },
+    "Brings back the island before" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki adayı geri getirir"
+          }
+        }
+      }
+    },
     "Build with these settings" : {
       "localizations" : {
         "tr" : {
@@ -1126,6 +1158,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kartları girilmedi"
+          }
+        }
+      }
+    },
+    "Changes right away, the island stays the same." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemen değişir, ada aynı kalır."
           }
         }
       }
@@ -2026,6 +2068,16 @@
         }
       }
     },
+    "Keep this one" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ada kalsın"
+          }
+        }
+      }
+    },
     "Last step" : {
       "localizations" : {
         "tr" : {
@@ -2052,6 +2104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonra"
+          }
+        }
+      }
+    },
+    "Lay them from left to right." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soldan sağa diz."
           }
         }
       }
@@ -2226,6 +2288,16 @@
         }
       }
     },
+    "Look" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görünüm"
+          }
+        }
+      }
+    },
     "Lumber" : {
       "localizations" : {
         "tr" : {
@@ -2352,6 +2424,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ad"
+          }
+        }
+      }
+    },
+    "New island" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni ada"
           }
         }
       }
@@ -2826,6 +2908,16 @@
         }
       }
     },
+    "Privacy" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlilik"
+          }
+        }
+      }
+    },
     "Ram rock" : {
       "localizations" : {
         "tr" : {
@@ -3036,6 +3128,16 @@
         }
       }
     },
+    "Row %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. sıra"
+          }
+        }
+      }
+    },
     "Row %lld · spot %lld from the left" : {
       "localizations" : {
         "tr" : {
@@ -3052,6 +3154,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld. sıra: %2$@"
+          }
+        }
+      }
+    },
+    "Row by row" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıra sıra"
           }
         }
       }
@@ -3446,6 +3558,16 @@
         }
       }
     },
+    "Start over with a new island?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni adayla baştan başlansın mı?"
+          }
+        }
+      }
+    },
     "Start scoring" : {
       "localizations" : {
         "tr" : {
@@ -3814,6 +3936,16 @@
         }
       }
     },
+    "The setup is under way. A new island starts it over." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulum yarım kaldı. Yeni ada kurulumu baştan başlatır."
+          }
+        }
+      }
+    },
     "The story of this game… the best move, the unluckiest moment?" : {
       "localizations" : {
         "tr" : {
@@ -3944,6 +4076,16 @@
         }
       }
     },
+    "Tile by tile" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karo karo"
+          }
+        }
+      }
+    },
     "Title" : {
       "localizations" : {
         "tr" : {
@@ -4010,6 +4152,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İkiz kuleler"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri al"
           }
         }
       }
@@ -4110,6 +4262,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu akşam ne oynuyorsunuz?"
+          }
+        }
+      }
+    },
+    "What you tapped for %@ will be gone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için girdiklerin silinecek."
           }
         }
       }
@@ -4324,6 +4486,16 @@
         }
       }
     },
+    "Write to us" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bize yaz"
+          }
+        }
+      }
+    },
     "You" : {
       "localizations" : {
         "tr" : {
@@ -4394,172 +4566,42 @@
         }
       }
     },
-    "Undo" : {
+    "Build the island" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri al"
+            "value" : "Adayı kur"
           }
         }
       }
     },
-    "Start over with a new island?" : {
+    "Last island" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni adayla baştan başlansın mı?"
+            "value" : "Son ada"
           }
         }
       }
     },
-    "New island" : {
+    "Setup in progress" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni ada"
+            "value" : "Kurulum sürüyor"
           }
         }
       }
     },
-    "Keep this one" : {
+    "Back to the choices" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ada kalsın"
-          }
-        }
-      }
-    },
-    "Brings back the island before" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki adayı geri getirir"
-          }
-        }
-      }
-    },
-    "Look" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Görünüm"
-          }
-        }
-      }
-    },
-    "Changes right away, the island stays the same." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hemen değişir, ada aynı kalır."
-          }
-        }
-      }
-    },
-    "Tile by tile" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karo karo"
-          }
-        }
-      }
-    },
-    "Row by row" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sıra sıra"
-          }
-        }
-      }
-    },
-    "Row %lld" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld. sıra"
-          }
-        }
-      }
-    },
-    "Lay them from left to right." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soldan sağa diz."
-          }
-        }
-      }
-    },
-    "%lld tiles" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld karo"
-          }
-        }
-      }
-    },
-    "The setup is under way. A new island starts it over." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurulum yarım kaldı. Yeni ada kurulumu baştan başlatır."
-          }
-        }
-      }
-    },
-    "Write to us" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bize yaz"
-          }
-        }
-      }
-    },
-    "Privacy" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gizlilik"
-          }
-        }
-      }
-    },
-    "What you tapped for %@ will be gone." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için girdiklerin silinecek."
-          }
-        }
-      }
-    },
-    "All" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hepsi"
+            "value" : "Seçimlere dön"
           }
         }
       }
