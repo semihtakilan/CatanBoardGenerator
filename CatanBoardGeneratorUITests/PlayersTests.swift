@@ -101,4 +101,36 @@ final class PlayersTests: XCTestCase {
         app.buttons["Adım adım kur"].tap()
         snap("setup")
     }
+
+    /// The land neither stretches at its ends nor moves under the stops while the title shrinks.
+    func testTheLandHoldsStill() {
+        launch(samples: 10)
+        let first = app.buttons["game.island"], second = app.buttons["game.flip7"], third = app.buttons["game.harmonies"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let steps = [second.frame.minY - first.frame.minY, third.frame.minY - second.frame.minY], top = first.frame.minY
+        snap("games-top")
+        app.swipeDown()
+        XCTAssertEqual(first.frame.minY, top, accuracy: 1)
+        // A little way first, with the title half gone, then to the end.
+        for reach in [0.62, 0.5, 0.2, 0.2] {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: reach)))
+            XCTAssertEqual(second.frame.minY - first.frame.minY, steps[0], accuracy: 0.5)
+            XCTAssertEqual(third.frame.minY - second.frame.minY, steps[1], accuracy: 0.5)
+        }
+        let end = third.frame.minY
+        snap("games-end")
+        app.swipeUp()
+        XCTAssertEqual(third.frame.minY, end, accuracy: 1)
+        // The large title comes back with the top of the page.
+        app.swipeDown()
+        app.swipeDown()
+        XCTAssertEqual(first.frame.minY, top, accuracy: 1)
+        snap("games-top-again")
+
+        app.tabBars.buttons["Anılar"].tap()
+        for _ in 0..<7 { app.swipeUp(velocity: .fast) }
+        snap("memories-end")
+        for _ in 0..<7 { app.swipeDown(velocity: .fast) }
+        snap("memories-top-again")
+    }
 }

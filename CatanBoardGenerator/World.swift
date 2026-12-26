@@ -54,11 +54,13 @@ private struct Sway<Moved: View>: View {
 
 // MARK: - Sky
 
-/// The paper sky behind a tab: the moon, two clouds and a few stars, kept to the right of
+/// The sky at the top of a page: the moon, two clouds and a few stars, kept to the right of
 /// the title and clear of the buttons.
 struct WorldSky: View {
     /// Under a page with buttons in its bar: the stars that would lie on them stay away.
     var barred = false
+    /// On a phone without a notch the title is higher, and the moon beside it.
+    var high = false
     @Environment(\.colorScheme) private var scheme
 
     private static let stars: [(x: CGFloat, y: CGFloat, size: CGFloat, every: Double)] = [
@@ -71,11 +73,8 @@ struct WorldSky: View {
             let width = geo.size.width
             // Before the screen has its size there is nothing to place, and nothing that
             // could be seen gliding to its place.
-            // A phone without a notch has its title higher, and the moon beside it.
-            if width > 0 { sky(width).offset(y: geo.size.height < 700 ? -32 : 0) }
+            if width > 0 { sky(width).offset(y: high ? -32 : 0) }
         }
-        .background(Theme.bg)
-        .ignoresSafeArea()
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }
@@ -311,11 +310,12 @@ struct FlatFoot: Shape {
 /// The land of one game, for the foot of its own tool: Harmonies' river valley, Flip 7's
 /// town of cards.
 struct GameLand: View {
+    let game: GameKind
     let picture: String
     let aspect: CGFloat
 
-    static let harmonies = GameLand(picture: "WorldHarmonies", aspect: 1184.0 / 830.0)
-    static let flip7 = GameLand(picture: "WorldFlip7", aspect: 1184.0 / 920.0)
+    static let harmonies = GameLand(game: .harmonies, picture: "WorldHarmonies", aspect: 1184.0 / 830.0)
+    static let flip7 = GameLand(game: .flip7, picture: "WorldFlip7", aspect: 1184.0 / 920.0)
 
     var body: some View {
         Image(picture)
@@ -328,6 +328,155 @@ struct GameLand: View {
     }
 }
 
+// MARK: - Page
+
+/// A page that lies in the drawn world, from the moon beside its title down to the last
+/// blade of grass. All of it moves as one picture, and it stops where it ends instead of
+/// stretching like rubber. The title is part of the page for that reason: the system's own
+/// large title changes the page's height while it shrinks, and needs the rubber to come back.
+struct WorldPage<Content: View>: View {
+    let title: Text
+    /// There are buttons in the bar: the stars that would lie on them stay away.
+    var barred = true
+    /// Gets the width, and the height between the title and the page's foot.
+    @ViewBuilder let content: (CGSize) -> Content
+    /// The title has gone under the bar, which then shows it.
+    @State private var passed = false
+
+    private let line: CGFloat = 52
+
+    var body: some View {
+        GeometryReader { screen in
+            let bar = screen.safeAreaInsets.top
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    title
+                        .font(.display(38))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, 16)
+                        .offset(y: -5)
+                        .frame(height: line, alignment: .topLeading)
+                        // The land's highest tops stand behind it.
+                        .zIndex(1)
+                    content(CGSize(width: screen.size.width, height: max(0, screen.size.height - line)))
+                }
+                .frame(width: screen.size.width, alignment: .leading)
+                .background(alignment: .top) {
+                    WorldSky(barred: barred, high: bar < 80)
+                        .frame(width: screen.size.width, height: 160)
+                        .offset(y: -bar)
+                }
+                .background { HoldStill(line: line - 12, passed: $passed) }
+            }
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                title
+                    .font(.display(17, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .opacity(passed ? 1 : 0)
+                    .accessibilityHidden(true)
+                    .animation(.easeOut(duration: 0.18), value: passed)
+            }
+        }
+        .toolbarBackground(Theme.bg, for: .navigationBar)
+        .toolbarBackground(passed ? .visible : .hidden, for: .navigationBar)
+    }
+}
+
+/// Finds the scroll view it lies in, takes the rubber out of it, which SwiftUI has no way to
+/// ask for, and says when the page has moved up past a line.
+private struct HoldStill: UIViewRepresentable {
+    let line: CGFloat
+    @Binding var passed: Bool
+
+    func makeUIView(context: Context) -> Finder { Finder() }
+
+    func updateUIView(_ view: Finder, context: Context) {
+        view.moved = { up in
+            let now = up > line
+            // Not while the page is being laid out.
+            if now != passed { DispatchQueue.main.async { passed = now } }
+        }
+        view.hold()
+    }
+
+    final class Finder: UIView {
+        var moved: ((CGFloat) -> Void)?
+        private weak var held: UIScrollView?
+        private var watch: NSKeyValueObservation?
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            hold()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            hold()
+        }
+
+        func hold() {
+            var parent = superview
+            while let view = parent {
+                if let scroll = view as? UIScrollView {
+                    if scroll.bounces { scroll.bounces = false }
+                    if held !== scroll {
+                        held = scroll
+                        watch = scroll.observe(\.contentOffset, options: .initial) { [weak self] scroll, _ in
+                            MainActor.assumeIsolated { self?.moved?(scroll.contentOffset.y + scroll.adjustedContentInset.top) }
+                        }
+                    }
+                    return
+                }
+                parent = view.superview
+            }
+        }
+    }
+}
+
+/// The near edge of the land, with a board for the small print.
+struct WorldSign: View {
+    let text: LocalizedStringKey
+    let width: CGFloat
+
+    var body: some View {
+        Image("WorldSign")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: width, height: width * Self.aspect)
+            .dusk()
+            .overlay(alignment: .topLeading) {
+                Text(text)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: Self.board.width * width, height: Self.board.height * width)
+                    .offset(x: Self.board.minX * width, y: Self.board.minY * width)
+            }
+    }
+
+    /// Of the picture, and of the free face of its board, for a width of one.
+    static let aspect: CGFloat = 0.42061
+    private static let board = CGRect(x: 0.1199, y: 0.1081, width: 0.7601, height: 0.174)
+    /// How far the grass reaches up over the land behind it.
+    static let ridge: CGFloat = 0.0539
+}
+
 /// A page that ends in its game's land: the land lies at the foot of the screen, and below
 /// the last line when the page is longer than that.
 struct LandPage<Content: View>: View {
@@ -335,17 +484,15 @@ struct LandPage<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        GeometryReader { screen in
-            ScrollView {
-                VStack(spacing: 0) {
-                    content
-                    Spacer(minLength: 0)
-                    land
-                }
-                .frame(minHeight: screen.size.height)
+        WorldPage(title: Text(verbatim: land.game.name)) { room in
+            VStack(spacing: 0) {
+                content
+                Spacer(minLength: 0)
+                land
             }
-            .scrollDismissesKeyboard(.interactively)
+            .frame(minHeight: room.height)
         }
+        .scrollDismissesKeyboard(.interactively)
     }
 }
 

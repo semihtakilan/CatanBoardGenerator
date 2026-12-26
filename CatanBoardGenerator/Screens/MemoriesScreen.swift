@@ -117,9 +117,9 @@ struct MemoriesScreen: View {
     var body: some View {
         // A hidden member's memories are not shown here, nor counted anywhere.
         let shown = party.visible(memories)
-        return GeometryReader { screen in
-            let unit = screen.size.width / 390
-            ScrollView {
+        return WorldPage(title: Text("Memories")) { room in
+            let unit = room.width / 390
+            Group {
                 if shown.isEmpty {
                     empty(unit)
                 } else {
@@ -127,8 +127,6 @@ struct MemoriesScreen: View {
                 }
             }
         }
-        .background(WorldSky(barred: true))
-        .navigationTitle("Memories")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

@@ -19,8 +19,6 @@ struct HarmoniesScreen: View {
                 HarmoniesSetup()
             }
         }
-        .background(WorldSky(barred: true))
-        .navigationTitle(Text(verbatim: GameKind.harmonies.name))
     }
 }
 
@@ -154,7 +152,7 @@ private struct HarmoniesSheets: View {
 
     var body: some View {
         let photos = players.photos
-        ScrollView {
+        LandPage(land: .harmonies) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Score sheets")
@@ -182,7 +180,8 @@ private struct HarmoniesSheets: View {
             .padding(.top, 4)
             .padding(.bottom, 20)
         }
-        .safeAreaInset(edge: .bottom) {
+        // It stands on the land, which is taller: the last line always clears it.
+        .overlay(alignment: .bottom) {
             VStack(spacing: 14) {
                 if !game.isComplete {
                     Text(game.missing == game.players.count ? String(localized: "Tap a player to fill in their sheet.") : String(localized: "\(game.missing) sheets to go"))
@@ -204,7 +203,6 @@ private struct HarmoniesSheets: View {
             .padding(.bottom, 18)
             .frame(maxWidth: .infinity)
         }
-        .background(alignment: .bottom) { GameLand.harmonies }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -278,8 +276,7 @@ private struct HarmoniesResult: View {
         let photos = players.photos
         let scores = game.scoreboard
         let winner = game.winner
-        ScrollView {
-            VStack(spacing: 0) {
+        LandPage(land: .harmonies) {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 6) {
                     if let winner {
@@ -359,8 +356,6 @@ private struct HarmoniesResult: View {
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 20)
             .padding(.bottom, 10)
-            GameLand.harmonies
-            }
         }
         .alert("Close without saving?", isPresented: $askDiscard) {
             Button("Close", role: .destructive) { store.clear() }

@@ -28,39 +28,35 @@ struct PlayersScreen: View {
             return Place(rank: index + 1, record: record, player: player, photo: photos[record.name], leads: leaders.contains(record.name),
                          me: party.isMe(player), member: party.inParty && player.isShared && player.ownerID != nil)
         }
-        return GeometryReader { screen in
-            let width = screen.size.width
-            ScrollView {
-                VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text("Games played and games won.")
-                                .font(.system(size: 15))
-                                .foregroundStyle(Theme.soft)
-                            Spacer(minLength: 8)
-                            if !players.isEmpty {
-                                Text("\(players.count) players")
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(Theme.muted)
-                            }
-                        }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        if mixed {
-                            GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, sign: $0.sign, slug: $0.slug) },
-                                      selection: Binding(get: { filter }, set: { counted = $0 }))
+        return WorldPage(title: Text("Players")) { room in
+            let width = room.width
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Games played and games won.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Theme.soft)
+                        Spacer(minLength: 8)
+                        if !players.isEmpty {
+                            Text("\(players.count) players")
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.muted)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    // The hills stand up behind it.
-                    .zIndex(1)
-                    green(places, width: width)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    if mixed {
+                        GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, sign: $0.sign, slug: $0.slug) },
+                                  selection: Binding(get: { filter }, set: { counted = $0 }))
+                    }
                 }
-                .frame(minHeight: screen.size.height, alignment: .top)
+                .padding(.horizontal, 20)
+                // The hills stand up behind it.
+                .zIndex(1)
+                green(places, width: width)
             }
+            .frame(minHeight: room.height, alignment: .top)
         }
-        .background(WorldSky(barred: true))
-        .navigationTitle("Players")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if players.count < Player.rosterLimit {
@@ -107,9 +103,8 @@ struct PlayersScreen: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .background(alignment: .top) {
             GeometryReader { land in
-                // The land goes on below the page, for when it is pulled up.
-                WorldScenes(width: width, end: land.size.height + 200, start: 0, podium: true)
-                    .frame(height: land.size.height + 200, alignment: .topLeading)
+                WorldScenes(width: width, end: land.size.height, start: 0, podium: true)
+                    .frame(height: land.size.height, alignment: .topLeading)
                     .clipped()
                 PodiumGlow(width: width)
             }

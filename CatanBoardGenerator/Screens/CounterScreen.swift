@@ -19,8 +19,6 @@ struct CounterScreen: View {
                 CounterSetup()
             }
         }
-        .background(WorldSky(barred: true))
-        .navigationTitle(Text(verbatim: GameKind.flip7.name))
     }
 }
 

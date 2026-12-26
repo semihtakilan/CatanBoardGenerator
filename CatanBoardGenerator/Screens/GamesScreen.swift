@@ -13,28 +13,21 @@ struct GamesScreen: View {
     private static let question: CGFloat = 30
 
     var body: some View {
-        GeometryReader { screen in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("What are you playing tonight?")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.soft)
-                        .padding(.horizontal, 20)
-                        .frame(height: Self.question, alignment: .top)
-                        // The mountains stand up behind it.
-                        .zIndex(1)
-                    GameRoad(stops: stops, width: screen.size.width, room: screen.size.height - Self.question)
-                    Text("Board Night is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 18)
-                }
+        WorldPage(title: Text("tab.games"), barred: false) { room in
+            VStack(alignment: .leading, spacing: 0) {
+                Text("What are you playing tonight?")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.soft)
+                    .padding(.horizontal, 20)
+                    .frame(height: Self.question, alignment: .top)
+                    // The mountains stand up behind it.
+                    .zIndex(1)
+                GameRoad(stops: stops, width: room.width, room: room.height - Self.question)
+                // The near edge of the land, over the foot of the valley.
+                WorldSign(text: "Board Night is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners.", width: room.width)
+                    .padding(.top, -WorldSign.ridge * room.width)
             }
         }
-        .background(WorldSky())
-        .navigationTitle("tab.games")
     }
 
     private var stops: [GameStop] {
