@@ -105,7 +105,7 @@ struct BoardScreen: View {
             }
         }
         .sheet(isPresented: $showForm) {
-            MemoryFormView(offeredBoard: config, game: .catan) { _ in
+            MemoryFormView(offeredBoard: config, game: .catan, justPlayed: true) { _ in
                 phase = .overview
                 app.showMemories()
             }

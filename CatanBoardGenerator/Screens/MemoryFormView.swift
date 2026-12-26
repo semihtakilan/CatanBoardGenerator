@@ -51,7 +51,10 @@ struct MemoryFormView: View {
     @State private var photoFailed = false
     @State private var showCamera = false
     @State private var askDiscard = false
-    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, game: GameKind? = nil, onSaved: @escaping (GameMemory) -> Void = { _ in }) {
+
+    /// `justPlayed`: the offered island is the one that was set up on the table. Only then
+    /// does a new memory start with it; otherwise it is there to be switched on.
+    init(editing: GameMemory? = nil, offeredBoard: IslandConfig? = nil, game: GameKind? = nil, justPlayed: Bool = false, onSaved: @escaping (GameMemory) -> Void = { _ in }) {
         self.editing = editing
         self.preset = game
         self.onSaved = onSaved
@@ -66,7 +69,7 @@ struct MemoryFormView: View {
             players: Set(editing?.table ?? []),
             date: editing?.date ?? Calendar.current.startOfDay(for: Date()),
             photo: editing?.photo,
-            attach: editing.map { $0.board != nil } ?? (board != nil),
+            attach: editing.map { $0.board != nil } ?? (justPlayed && board != nil),
             share: editing?.isShared ?? false
         )
         _original = State(initialValue: start)
