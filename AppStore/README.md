@@ -18,9 +18,8 @@ Paket kimliği ilk yüklemeden sonra değiştirilemez.
 ## 1. Hesaptaki durum
 
 Uygulama 1.1'e kadar "Board Night" adını taşıdı. O ad mağazada başka bir hesapta kullanıldığı için App Store Connect onu
-kabul etmedi; mağazada "Board Night: Island Setup" yazıyordu. Yeni ad 1.2 ile birlikte
-App Store Connect'e girilecek, **orada henüz denenmedi**
-(26 Aralık 2026'da ABD, Türkiye, İngiltere ve Almanya mağazalarında aynı adlı bir uygulama görünmüyordu). Paket kimliği, SKU, iCloud
+kabul etmedi; mağazada "Board Night: Island Setup" yazıyordu. Yeni ad 26 Aralık 2026'da 1.2 taslağına girildi ve
+iki dilde de kabul edildi; mağazada 1.2 yayınlanınca görünür. Paket kimliği, SKU, iCloud
 kapsayıcısı ve imzalama profili eski adla kalır.
 
 Yapılanlar:
@@ -257,9 +256,8 @@ sorulur; onlar da eşitse kural zaferi paylaştırır, anıya yazılacak ismi gr
 yazılır (`Scoreboard.rows`). Resmî kural kitabı okunamadı (dosya çok büyüktü); puanlar
 ikincil kaynaklardan alındı, uzun ağacın 7 puan olduğunu sahibi doğruladı. Hayvan kartları
 için hazır sayı düğmeleri 32 kartın puan basamaklarından üretilir (`Harmonies.animalCards`;
-iki bağımsız liste bütün basamaklarda aynı). Sürüm notu ve inceleme notu bu aracı henüz
-**anmıyor**; 1.2 yayınlanmadan önce toplu bir arayüz tasarımı yapılacak, notlar ve yeni
-build ondan sonra hazırlanır.
+iki bağımsız liste bütün basamaklarda aynı). Sürüm notu ve inceleme notu bu aracı da
+anlatır.
 
 **Yayından önce yapılacaklar:**
 
@@ -268,10 +266,9 @@ build ondan sonra hazırlanır.
   henüz yoklar. Bölüm 7'deki sırayla: önce gerçek iCloud denemesi geliştirme ortamında
   çalıştırılır (deneme iki alanı da doldurur), sonra Console → **Deploy Schema Changes**.
   Atlanırsa mağazadaki 1.2, sayaçla oynanan bir oyunu partiye kaydedemez.
-- App Store Connect'te 1.2 sürümü açılır; `metadata/` içindeki açıklama ve sürüm notu ile
-  `review_notes.txt` 1.2 için yazılmıştır, yüklenmeleri gerekir.
-- İstenirse sayaç için yeni bir ekran görüntüsü (oyunun adı görünmeyen bir ekran: kart
-  seçme ekranı ya da tur ekranı).
+- **Derleme.** 1.2 taslağına ad, metinler, inceleme notu ve altışar görsel girildi (26 Aralık
+  2026). Taslağa bağlı derleme (`202612251517`) hâlâ eski ad ve tasarımla; `main`'den yenisi
+  yüklenip onunla değiştirilmeli.
 - 1.1 kullanan bir parti üyesi, 1.2'den gelen sayaç anısını kazananı ve oyuncularıyla
   görür; puan tablosunu göremez (alanları tanımaz). Veri bozulmaz.
 
