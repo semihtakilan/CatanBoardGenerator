@@ -261,11 +261,8 @@ anlatır.
 
 **Yayından önce yapılacaklar:**
 
-- **CloudKit şeması.** Partide paylaşılan anı iki yeni alan taşır: `game` (hangi oyun) ve
-  `scores` (puan tablosu). `CloudKit/schema.ckdb` bunları yazar, ama üretim ortamında
-  henüz yoklar. Bölüm 7'deki sırayla: önce gerçek iCloud denemesi geliştirme ortamında
-  çalıştırılır (deneme iki alanı da doldurur), sonra Console → **Deploy Schema Changes**.
-  Atlanırsa mağazadaki 1.2, sayaçla oynanan bir oyunu partiye kaydedemez.
+- **CloudKit şeması: yapıldı.** Partide paylaşılan anı iki yeni alan taşır: `game` (hangi
+  oyun) ve `scores` (puan tablosu). Sahibi 26 Aralık 2026'da ikisini üretim ortamına aldı.
 - **Derleme.** 1.2 taslağına ad, metinler, inceleme notu ve altışar görsel girildi (26 Aralık
   2026). Taslağa bağlı derleme (`202612251517`) hâlâ eski ad ve tasarımla; `main`'den yenisi
   yüklenip onunla değiştirilmeli.
