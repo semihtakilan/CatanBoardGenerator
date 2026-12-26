@@ -8,6 +8,7 @@ protocol KeptGame: Codable {
 
 extension Okey.Game: KeptGame {}
 extension Okey101.Game: KeptGame {}
+extension Cascadia.Game: KeptGame {}
 
 /// The game of one kind being scored tonight. Saved on every change, so closing the app
 /// half way loses nothing.
@@ -55,3 +56,4 @@ final class GameKeeper<Game: KeptGame>: ObservableObject {
 
 typealias OkeyStore = GameKeeper<Okey.Game>
 typealias Okey101Store = GameKeeper<Okey101.Game>
+typealias CascadiaStore = GameKeeper<Cascadia.Game>

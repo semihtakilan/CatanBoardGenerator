@@ -9,6 +9,7 @@ enum GameKind: Hashable {
     case harmonies
     case okey
     case okey101
+    case cascadia
     /// Any other game, by the name the group gave it.
     case other(String)
 
@@ -27,6 +28,8 @@ enum GameKind: Hashable {
             self = .okey
         } else if stored == Okey101.id {
             self = .okey101
+        } else if stored == Cascadia.id {
+            self = .cascadia
         } else if stored.hasPrefix(GameKind.otherPrefix) {
             self = .other(String(stored.dropFirst(GameKind.otherPrefix.count)))
         } else {
@@ -44,6 +47,7 @@ enum GameKind: Hashable {
         case .harmonies: return Harmonies.id
         case .okey: return Okey.id
         case .okey101: return Okey101.id
+        case .cascadia: return Cascadia.id
         case .other(let name): return GameKind.otherPrefix + name
         }
     }
@@ -55,6 +59,7 @@ enum GameKind: Hashable {
         case .harmonies: return "Harmonies"
         case .okey: return "Okey"
         case .okey101: return String(localized: "101 Okey")
+        case .cascadia: return "Cascadia"
         case .other(let name): return name.isEmpty ? String(localized: "Another game") : name
         }
     }
@@ -63,7 +68,7 @@ enum GameKind: Hashable {
     /// whatever the phone's language; a name the group typed follows the language.
     var capitals: String {
         switch self {
-        case .catan, .flip7, .harmonies, .okey, .okey101: return name.uppercased(with: Locale(identifier: "en"))
+        case .catan, .flip7, .harmonies, .okey, .okey101, .cascadia: return name.uppercased(with: Locale(identifier: "en"))
         case .other: return name.uppercased(with: .current)
         }
     }
@@ -74,6 +79,7 @@ enum GameKind: Hashable {
         case .flip7: return .sheet
         case .harmonies: return .pine
         case .okey, .okey101: return .grid
+        case .cascadia: return .peaks
         case .other: return .dice
         }
     }
@@ -86,6 +92,7 @@ enum GameKind: Hashable {
         case .flip7: return "Flip7Emblem"
         case .harmonies: return "HarmoniesEmblem"
         case .okey, .okey101: return "OkeyEmblem"
+        case .cascadia: return "CascadiaEmblem"
         case .other: return nil
         }
     }
@@ -97,6 +104,7 @@ enum GameKind: Hashable {
         case .flip7: return "Flip7Mark"
         case .harmonies: return "HarmoniesMark"
         case .okey, .okey101: return "OkeyMark"
+        case .cascadia: return "CascadiaMark"
         case .other: return nil
         }
     }
@@ -116,12 +124,13 @@ enum GameKind: Hashable {
         case .harmonies: return Color(light: 0x7A4E9C, dark: 0xC3A0E0)
         case .okey: return Color(light: 0x1E6B5C, dark: 0x7CCBB6)
         case .okey101: return Color(light: 0xA03050, dark: 0xF09AAE)
+        case .cascadia: return Color(light: 0x4E6420, dark: 0xB5CC7A)
         case .other: return Theme.good
         }
     }
 
     /// Whether more than one player can win it: partners, or players level to the end.
-    var sharesWins: Bool { self == .okey || self == .okey101 }
+    var sharesWins: Bool { self == .okey || self == .okey101 || self == .cascadia }
 
     /// Whether its rounds are called hands.
     var playsHands: Bool { self == .okey || self == .okey101 }
@@ -134,12 +143,13 @@ enum GameKind: Hashable {
         case .harmonies: return "harmonies"
         case .okey: return "okey"
         case .okey101: return "okey101"
+        case .cascadia: return "cascadia"
         case .other: return "other"
         }
     }
 
     /// The games with a tool of their own.
-    static let own: Set<GameKind> = [.catan, .flip7, .harmonies, .okey, .okey101]
+    static let own: Set<GameKind> = [.catan, .flip7, .harmonies, .okey, .okey101, .cascadia]
 
     /// The games with a tool of their own first, then the others by name.
     static func inOrder(_ kinds: Set<GameKind>) -> [GameKind] {
@@ -151,7 +161,8 @@ enum GameKind: Hashable {
                 case .harmonies: return 2
                 case .okey: return 3
                 case .okey101: return 4
-                case .other: return 5
+                case .cascadia: return 5
+                case .other: return 6
                 }
             }
             if rank(a) != rank(b) { return rank(a) < rank(b) }

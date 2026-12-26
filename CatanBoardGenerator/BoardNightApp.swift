@@ -11,6 +11,7 @@ struct BoardNightApp: App {
     @StateObject private var harmonies = HarmoniesStore()
     @StateObject private var okey = OkeyStore(key: "okey.v1")
     @StateObject private var okey101 = Okey101Store(key: "okey101.v1")
+    @StateObject private var cascadia = CascadiaStore(key: "cascadia.v1")
     @StateObject private var party: PartyStore
     private let container: ModelContainer
 
@@ -116,6 +117,7 @@ struct BoardNightApp: App {
                 .environmentObject(harmonies)
                 .environmentObject(okey)
                 .environmentObject(okey101)
+                .environmentObject(cascadia)
                 .environmentObject(party)
                 .tint(Theme.accent)
                 // The words follow the phone's text size, up to well over twice their own.
@@ -150,6 +152,7 @@ struct RootView: View {
                         case .flip7: CounterScreen()
                         case .harmonies: HarmoniesScreen()
                         case .okey: OkeyScreen()
+                        case .cascadia: CascadiaScreen()
                         }
                     }
             }

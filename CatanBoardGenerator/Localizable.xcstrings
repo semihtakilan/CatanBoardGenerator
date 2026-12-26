@@ -781,6 +781,26 @@
         }
       }
     },
+    "A score sheet: count what each land holds at the end and the sums are done." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puan kâğıdı: oyun bitince her diyarda ne olduğunu say, toplama hazır."
+          }
+        }
+      }
+    },
+    "A to D" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A–D"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "tr" : {
@@ -1092,6 +1112,44 @@
         }
       }
     },
+    "Bears" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayılar"
+          }
+        }
+      }
+    },
+    "Cards %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartlar: %@"
+          }
+        }
+      }
+    },
+    "cascadia.mountains" : {
+      "comment" : "A habitat of Cascadia. English: Mountains.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mountains"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dağlar"
+          }
+        }
+      }
+    },
     "Close the keyboard" : {
       "localizations" : {
         "tr" : {
@@ -1122,6 +1180,46 @@
         }
       }
     },
+    "Count the hawks with no hawk beside them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanında başka şahin olmayan şahinleri say."
+          }
+        }
+      }
+    },
+    "Count the hawks with none beside them that see another." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanında şahin olmayan ama başka birini gören şahinleri say."
+          }
+        }
+      }
+    },
+    "Count the lines of sight between two hawks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki şahin arasındaki görüş hatlarını say."
+          }
+        }
+      }
+    },
+    "Count the pairs: groups of exactly two." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çiftleri say: tam iki ayılık gruplar."
+          }
+        }
+      }
+    },
     "Doubling" : {
       "localizations" : {
         "tr" : {
@@ -1138,6 +1236,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tek tek"
+          }
+        }
+      }
+    },
+    "Elk" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geyikler"
           }
         }
       }
@@ -1172,6 +1280,26 @@
         }
       }
     },
+    "Family" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aile"
+          }
+        }
+      }
+    },
+    "Family card" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aile kartı"
+          }
+        }
+      }
+    },
     "Finish here and see who won" : {
       "localizations" : {
         "tr" : {
@@ -1198,6 +1326,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Okey atarak, çiftle ya da elden bitince o el ikiye katlanır."
+          }
+        }
+      }
+    },
+    "Forests" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ormanlar"
+          }
+        }
+      }
+    },
+    "Foxes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkiler"
+          }
+        }
+      }
+    },
+    "Habitats" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araziler"
           }
         }
       }
@@ -1262,6 +1420,16 @@
         }
       }
     },
+    "Hawks" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şahinler"
+          }
+        }
+      }
+    },
     "How do you play?" : {
       "localizations" : {
         "tr" : {
@@ -1292,6 +1460,26 @@
         }
       }
     },
+    "Intermediate" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta"
+          }
+        }
+      }
+    },
+    "Intermediate card" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta kart"
+          }
+        }
+      }
+    },
     "It takes %lld point off the others." : {
       "localizations" : {
         "tr" : {
@@ -1308,6 +1496,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O elin puanları silinir."
+          }
+        }
+      }
+    },
+    "Largest" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En büyük"
+          }
+        }
+      }
+    },
+    "Level on points and on nature tokens: they share the win." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlar da doğa jetonları da eşit: galibiyeti paylaşıyorlar."
+          }
+        }
+      }
+    },
+    "Level on points: whoever has more nature tokens left wins." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puanlar eşit: elinde daha çok doğa jetonu kalan kazanır."
+          }
+        }
+      }
+    },
+    "Nature tokens left" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalan doğa jetonu"
           }
         }
       }
@@ -1378,6 +1606,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalan okey, %@"
+          }
+        }
+      }
+    },
+    "One card for all five animals: every group scores by its size." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beş hayvana tek kart: her grup büyüklüğüne göre puan alır."
           }
         }
       }
@@ -1462,12 +1700,62 @@
         }
       }
     },
+    "Points for the largest habitats" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En büyük arazi puanı"
+          }
+        }
+      }
+    },
     "Points of this hand" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu elin puanları"
+          }
+        }
+      }
+    },
+    "Prairies" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çayırlar"
+          }
+        }
+      }
+    },
+    "Rivers" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nehirler"
+          }
+        }
+      }
+    },
+    "Runs of three or more: count their salmon and every animal beside them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üç ve daha uzun diziler: somonları ve yanlarındaki hayvanları say."
+          }
+        }
+      }
+    },
+    "Salmon" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somonlar"
           }
         }
       }
@@ -4246,6 +4534,126 @@
         }
       }
     },
+    "Tap once for each fox, by the kinds of animals around it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her tilki için çevresindeki hayvan türü sayısına dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each fox, by the most animals of one kind around it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her tilki için çevresinde en çok olan türün sayısına dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each fox, by the pairs of a kind around it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her tilki için çevresindeki aynı tür çift sayısına dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each group of exactly three." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam üç ayılık her grup için bir kez dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each group, by its size." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her grup için büyüklüğüne bir kez dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each group, by its size. All three sizes earn 3 more." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her grup için büyüklüğüne bir kez dokun. Üç boy da varsa 3 puan daha."
+          }
+        }
+      }
+    },
+    "Tap once for each pair in sight, by the kinds of animals between." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birbirini gören her çift için aradaki hayvan türü sayısına dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each pair of foxes, by the pairs of a kind around them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her tilki çifti için çevrelerindeki aynı tür çift sayısına dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each ring around a space, by its elk." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir boşluğu saran her halka için geyik sayısına bir kez dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each run, by its length." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her somon dizisi için uzunluğuna bir kez dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each shape on the card, by its size." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karttaki her şekil için geyik sayısına bir kez dokun."
+          }
+        }
+      }
+    },
+    "Tap once for each straight line, by its length." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her düz sıra için uzunluğuna bir kez dokun."
+          }
+        }
+      }
+    },
     "Tap the cards each player turned up. The counter adds them up, round after round, until someone reaches %lld." : {
       "localizations" : {
         "tr" : {
@@ -4436,6 +4844,26 @@
         }
       }
     },
+    "The points for the largest habitats are added once every sheet is in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En büyük arazi puanları, bütün kâğıtlar dolunca eklenir."
+          }
+        }
+      }
+    },
+    "The points for the largest habitats are in the totals." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En büyük arazi puanları toplama eklendi."
+          }
+        }
+      }
+    },
     "The points of this hand, penalties included." : {
       "localizations" : {
         "tr" : {
@@ -4512,6 +4940,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu oyunun hikâyesi… kim kimi soydu, hangi zar her şeyi değiştirdi?"
+          }
+        }
+      }
+    },
+    "The tiles of the largest connected stretch of each, a point for every tile." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her arazinin bağlı en büyük alanındaki karolar; karo başına bir puan."
           }
         }
       }
@@ -4666,6 +5104,16 @@
         }
       }
     },
+    "Tokens" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetonlar"
+          }
+        }
+      }
+    },
     "Tonight's island" : {
       "localizations" : {
         "tr" : {
@@ -4816,6 +5264,16 @@
         }
       }
     },
+    "Wetlands" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulak alanlar"
+          }
+        }
+      }
+    },
     "What are you playing tonight?" : {
       "localizations" : {
         "tr" : {
@@ -4896,6 +5354,16 @@
         }
       }
     },
+    "When the game is over, count what each land holds: animals, habitats and nature tokens. The sheet does the sums." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyun bitince her diyarı say: hayvanlar, araziler, doğa jetonları. Toplamayı kâğıt yapar."
+          }
+        }
+      }
+    },
     "Which game?" : {
       "localizations" : {
         "tr" : {
@@ -4912,6 +5380,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sen hangisisin?"
+          }
+        }
+      }
+    },
+    "Which scoring cards?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi puan kartları?"
           }
         }
       }
@@ -4982,6 +5460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kim kazandı?"
+          }
+        }
+      }
+    },
+    "Whoever has the largest of each habitat gets more. A first game may leave this out." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her arazinin en büyüğüne ek puan. İlk oyunda atlanabilir."
           }
         }
       }

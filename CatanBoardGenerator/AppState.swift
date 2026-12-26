@@ -17,6 +17,8 @@ enum GameTool: Hashable {
     case harmonies
     /// The counter for Okey and 101 Okey.
     case okey
+    /// The end-of-game score sheet for Cascadia.
+    case cascadia
 }
 
 /// How the board is drawn. Each look has its own artwork: see `PieceArt`.
