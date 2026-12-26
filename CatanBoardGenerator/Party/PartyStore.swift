@@ -208,7 +208,7 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
     func create(as profile: Profile) async -> Bool {
         guard info == nil else { return false }
         do {
-            var made = try await link().create(title: String(localized: "Board Night party"))
+            var made = try await link().create(title: String(localized: "Tablefolk party"))
             let mine = player(for: profile, me: made.me)
             made.myPlayerID = mine.stableID
             info = made

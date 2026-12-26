@@ -26,7 +26,7 @@ struct PartyReport: Equatable {
         contact.scheme == "mailto" ? String(contact.absoluteString.dropFirst("mailto:".count)) : contact.absoluteString
     }
 
-    static let subject = "Board Night report"
+    static let subject = "Tablefolk report"
 
     /// The report as it is handed over. It is in English whatever the phone speaks:
     /// the developer reads it.

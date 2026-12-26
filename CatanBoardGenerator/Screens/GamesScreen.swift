@@ -27,7 +27,7 @@ struct GamesScreen: View {
                     .zIndex(1)
                 GameRoad(stops: stops, width: room.width, room: room.height - Self.question)
                 // The near edge of the land, over the foot of the valley.
-                WorldSign(text: "Board Night is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners.", width: room.width)
+                WorldSign(text: "Tablefolk is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners.", width: room.width)
                     .padding(.top, -WorldSign.ridge * room.width)
             }
         }

@@ -146,7 +146,7 @@ struct PartyCard: View {
     /// The words that go out with the link. They carry the store page too: the link
     /// only opens on a phone that has the app.
     private func invitation(_ link: URL) -> String {
-        String(localized: "Join our Board Night party. Get the app first: \(PartyCard.storePage) Then open this link: \(link.absoluteString)")
+        String(localized: "Join our Tablefolk party. Get the app first: \(PartyCard.storePage) Then open this link: \(link.absoluteString)")
     }
 }
 

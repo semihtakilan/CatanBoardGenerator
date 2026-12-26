@@ -1022,22 +1022,22 @@
         }
       }
     },
-    "Board Night is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners." : {
+    "Tablefolk is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Board Night resmî olmayan bir yardımcı uygulamadır; oyunların yapımcıları tarafından hazırlanmadı ve onaylanmadı. Oyun adları sahiplerine aittir."
+            "value" : "Tablefolk resmî olmayan bir yardımcı uygulamadır; oyunların yapımcıları tarafından hazırlanmadı ve onaylanmadı. Oyun adları sahiplerine aittir."
           }
         }
       }
     },
-    "Board Night party" : {
+    "Tablefolk party" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Board Night partisi"
+            "value" : "Tablefolk partisi"
           }
         }
       }
@@ -2018,12 +2018,12 @@
         }
       }
     },
-    "Join our Board Night party. Get the app first: %@ Then open this link: %@" : {
+    "Join our Tablefolk party. Get the app first: %@ Then open this link: %@" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Board Night partimize katıl. Önce uygulamayı indir: %@ Sonra bu bağlantıyı aç: %@"
+            "value" : "Tablefolk partimize katıl. Önce uygulamayı indir: %@ Sonra bu bağlantıyı aç: %@"
           }
         }
       }
