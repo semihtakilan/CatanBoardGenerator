@@ -9,7 +9,7 @@ hazır: paket kimliği, gizlilik bildirimi, şifreleme beyanı, ikon ve iki dil 
 | Mağazadaki ad | Tablefolk: Board Game Night (en), Tablefolk: Kutu Oyunu Gecesi (tr) |
 | Paket kimliği (Bundle ID) | `com.semihtakilan.boardnight` |
 | SKU | `boardnight-ios` |
-| Ana dil | English (U.S.), ek dil: Turkish |
+| Ana dil | English (U.S.), ek diller: Turkish, English (U.K.) |
 | Cihaz | Yalnızca iPhone, dikey, iOS 17 ve üstü |
 | Sürüm | 1.2 (mağazada 1.1) |
 
@@ -94,11 +94,17 @@ maddesi görsellerin geliştiriciye ait olduğunu söyler.
 
 | Dosya | Ne |
 |---|---|
-| `metadata/en-US/`, `metadata/tr/` | Mağaza metinleri: ad, alt başlık, tanıtım metni, açıklama, anahtar kelimeler, sürüm notu, adresler. Dosya adları fastlane düzeninde. |
+| `metadata/en-US/`, `metadata/en-GB/`, `metadata/tr/` | Mağaza metinleri: ad, alt başlık, tanıtım metni, açıklama, anahtar kelimeler, sürüm notu, adresler. Dosya adları fastlane düzeninde. |
 | `marketing/en-US/`, `marketing/tr/` | Mağazaya yüklenen tanıtım görselleri (1320 × 2868), altışar tane. Manzara bir görselden ötekine devam eder. |
 | `screenshots/en-US/`, `screenshots/tr/` | Uygulamanın ham ekran görüntüleri (1320 × 2868), beşer tane. Tanıtım görsellerindeki telefonların içine bunlar girer. `photos/`: örnek anıların resimleri. |
 | `editor/` | Tanıtım görsellerinin kaynağı ve düzenleyicisi. Nasıl çalıştığı `editor/README.md` içinde. |
 | `review_notes.txt` | İnceleme ekibine notlar (İngilizce). |
+
+**Arama metinleri nasıl seçildi (27 Aralık 2026).** Apple ad, alt başlık ve anahtar kelimeleri birlikte
+arar: bir kelime üçünden yalnızca birinde geçer, anahtar kelimeler 100 baytı aşmaz ("ı", "ş" iki bayttır).
+Alt başlık insanların yazdığı söz öbeğini taşır ("score keeper", "puan sayacı"). `en-GB` metinleri `en-US` ile
+aynıdır; Türkiye, Birleşik Krallık ve Avrupa mağazaları Amerikan İngilizcesini değil bunu kullandığı için vardır.
+Biri değişince öbürünü de değiştir.
 
 Adda, alt başlıkta, açıklamada ve görsellerde hiçbir kutu oyununun ya da yayıncının adı
 geçmez; açıklamanın sonunda bağımsızlık notu vardır. Tek istisna anahtar kelimelerdir:

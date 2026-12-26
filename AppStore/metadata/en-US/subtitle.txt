@@ -1,1 +1,1 @@
-Score keeper & fair island map
+Score keeper & hex island map

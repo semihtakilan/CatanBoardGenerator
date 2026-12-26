@@ -1,1 +1,1 @@
-catan,colonist,masa,harita,rastgele,adil,dengeli,kurulum,skor,sayaç,istatistik,zar,kart,galibiyet
+catan,colonist,skor,tablosu,tutucu,hesaplama,masa,altıgen,dengeli,rastgele,kurulum,zar,kart,adil
