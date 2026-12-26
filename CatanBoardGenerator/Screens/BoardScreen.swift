@@ -138,6 +138,9 @@ struct BoardScreen: View {
             if phase == .setup {
                 ChoicePills(options: [(false, String(localized: "Tile by tile")), (true, String(localized: "Row by row"))], selection: $app.rowByRow, compact: true)
                     .frame(maxWidth: 230)
+                    // It says how the tiles are laid; the tokens and the ports come all at once.
+                    // Its place is kept, so that the island stays below the horizon.
+                    .shown(current < island.tiles.count)
             }
 
             // The board runs from edge to edge of the screen, so the island is as large as it
@@ -577,6 +580,13 @@ private struct StepPanel: View {
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private extension View {
+    /// Out of sight and out of reach, but still taking up its room.
+    @ViewBuilder func shown(_ yes: Bool) -> some View {
+        if yes { self } else { hidden() }
     }
 }
 
