@@ -1,1 +1,1 @@
-catan,colonist,skor,tablosu,tutucu,hesaplama,masa,okey,dengeli,rastgele,kurulum,zar,kart,101
+catan,colonist,skor,tablosu,tutucu,hesaplama,masa,yazboz,okey,dengeli,rastgele,kurulum,zar,kart,101
