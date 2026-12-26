@@ -4,7 +4,8 @@ import BoardCore
 /// Tonight's island's settings, changed without leaving the board: the box, balanced or
 /// random, and the rules. It opens on the island's own settings. Those change nothing until
 /// "Build with these settings"; closing the sheet keeps the island and the settings as
-/// they were. Only the look of the pieces, which leaves the island alone, changes at once.
+/// they were, and once something is changed the button that closes it says so. Only the look
+/// of the pieces, which leaves the island alone, changes at once.
 struct IslandSettingsSheet: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.dismiss) private var dismiss
@@ -15,14 +16,24 @@ struct IslandSettingsSheet: View {
     @State private var shufflePorts: Bool
     @State private var height: CGFloat = 560
     @State private var askRebuild = false
+    private let current: IslandConfig
+    private let clustersAtFirst: Bool
 
     /// `avoidClustersSetting`: where the settings left the rule. A random island has no
     /// rules, so for one the switch starts from there.
     init(current: IslandConfig, avoidClustersSetting: Bool) {
+        self.current = current
+        clustersAtFirst = current.mode == .balanced ? current.avoidClusters : avoidClustersSetting
         _pack = State(initialValue: current.pack)
         _mode = State(initialValue: current.mode)
-        _avoidClusters = State(initialValue: current.mode == .balanced ? current.avoidClusters : avoidClustersSetting)
+        _avoidClusters = State(initialValue: clustersAtFirst)
         _shufflePorts = State(initialValue: current.shufflePorts)
+    }
+
+    /// Something is chosen that this island is not: it takes a new one to have it.
+    private var changed: Bool {
+        pack != current.pack || mode != current.mode || shufflePorts != current.shufflePorts
+            || (mode == .balanced && avoidClusters != clustersAtFirst)
     }
 
     var body: some View {
@@ -35,8 +46,9 @@ struct IslandSettingsSheet: View {
                         .display(22)
                         .foregroundStyle(Theme.text)
                     Spacer()
-                    Button("Done") { dismiss() }
+                    Button(changed ? "Cancel" : "Done") { dismiss() }
                         .buttonStyle(SmallButtonStyle(wide: false))
+                        .accessibilityIdentifier("settings.close")
                 }
                 LookChoice()
                 PackChoice(pack: $pack)
