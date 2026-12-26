@@ -2,14 +2,19 @@ import Foundation
 
 /// One finished game, as the standings need it.
 public struct GameResult: Equatable, Sendable {
-    public let winner: String
-    /// Everyone at the table, the winner included.
+    /// Whoever won: one player, or all who share the win.
+    public let winners: [String]
+    /// Everyone at the table, the winners included.
     public let players: [String]
 
     /// A game recorded with only its winner still counts as a game for the winner.
     public init(winner: String, players: [String] = []) {
-        self.winner = winner
-        self.players = players.contains(winner) ? players : players + [winner]
+        self.init(winners: [winner], players: players)
+    }
+
+    public init(winners: [String], players: [String] = []) {
+        self.winners = winners
+        self.players = players + winners.filter { !players.contains($0) }
     }
 }
 
@@ -46,7 +51,7 @@ public enum Standings {
             for name in Set(game.players) {
                 guard let at = place[name] else { continue }
                 records[at].games += 1
-                if name == game.winner {
+                if game.winners.contains(name) {
                     records[at].wins += 1
                     records[at].streak += 1
                     records[at].bestStreak = max(records[at].bestStreak, records[at].streak)

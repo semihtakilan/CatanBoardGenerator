@@ -38,8 +38,14 @@ struct ScoreRanking: View {
     /// While the game is on nobody has won yet: the leaders are marked, no crown is given.
     var final = true
     /// Who won, where points alone do not say: among players level at the top only the
-    /// winner is crowned, and listed first.
+    /// winner is crowned, and listed first. Those who share a win are all crowned: the scores
+    /// name them.
     var winner: String? = nil
+
+    private func won(_ place: Scoreboard.Place) -> Bool {
+        if let winners = scores.winners { return winners.contains(place.name) }
+        return winner == nil || place.name == winner
+    }
 
     /// The places, with the winner ahead of those level with them.
     private var places: [Scoreboard.Place] {
@@ -55,7 +61,7 @@ struct ScoreRanking: View {
         let played = places.contains { $0.total != 0 }
         VStack(spacing: 0) {
             ForEach(Array(places.enumerated()), id: \.element.name) { index, place in
-                let first = place.rank == 1 && played && (winner == nil || place.name == winner)
+                let first = place.rank == 1 && played && won(place)
                 HStack(spacing: 12) {
                     Text(verbatim: "\(place.rank)")
                         .display(16)

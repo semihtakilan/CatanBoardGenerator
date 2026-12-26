@@ -168,13 +168,23 @@ final class GameMemory {
         set { scoreData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 
+    /// Everyone who won: `winner`, or all who share the win where the scores name them.
+    var winners: [String] {
+        // Only these games can be won by more than one; the others' scores need not be opened.
+        guard scoreData != nil, kind.sharesWins, let all = scores?.winners, all.contains(winner) else { return [winner] }
+        return all
+    }
+
+    /// "Deniz", or "Deniz and Ada".
+    var winnerNames: String { winners.formatted(.list(type: .and)) }
+
     /// The title, or "Deniz won" when none was given.
-    var displayTitle: String { title.isEmpty ? String(localized: "\(winner) won") : title }
+    var displayTitle: String { title.isEmpty ? String(localized: "\(winnerNames) won") : title }
 
     /// Everyone at the table, the winner included: just the winner for older memories.
     var table: [String] { result.players }
 
-    var result: GameResult { GameResult(winner: winner, players: players ?? []) }
+    var result: GameResult { GameResult(winners: winners, players: players ?? []) }
 }
 
 /// A few words under a shared memory, from someone in the party.

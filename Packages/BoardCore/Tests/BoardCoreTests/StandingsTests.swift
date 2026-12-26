@@ -101,4 +101,13 @@ final class StandingsTests: XCTestCase {
         XCTAssertEqual(ranks([record("A", 4, 2), record("B", 2, 2)]), [1, 2])
         XCTAssertEqual(ranks([record("A", 0, 0), record("B", 0, 0)]), [nil, nil])
     }
+
+    func testASharedWinCountsForEachWhoWon() {
+        let games = [GameResult(winners: ["Ada", "Cem"], players: roster), GameResult(winner: "Cem", players: roster)]
+        let records = Standings.records(roster: roster, games: games)
+        XCTAssertEqual(records.map(\.wins), [1, 0, 2])
+        XCTAssertEqual(records.map(\.games), [2, 2, 2])
+        XCTAssertEqual(record("Cem", in: records).bestStreak, 2)
+        XCTAssertEqual(GameResult(winners: ["Ada", "Bora"], players: ["Ada"]).players, ["Ada", "Bora"])
+    }
 }

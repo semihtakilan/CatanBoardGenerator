@@ -105,6 +105,9 @@ enum GameKind: Hashable {
         }
     }
 
+    /// Whether more than one player can win it: partners, or players level to the end.
+    var sharesWins: Bool { false }
+
     /// Short and plain, for test hooks.
     var slug: String {
         switch self {
