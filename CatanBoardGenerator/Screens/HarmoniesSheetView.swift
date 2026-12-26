@@ -112,7 +112,7 @@ struct HarmoniesSheetView: View {
                 }
                     .buttonStyle(SmallButtonStyle(wide: false))
                 Spacer()
-                Button("Done") { keep(); dismiss() }
+                Button("Save") { keep(); dismiss() }
                     .buttonStyle(SmallButtonStyle(strong: true, wide: false))
                     .accessibilityIdentifier("sheet.close")
             }
@@ -340,7 +340,7 @@ struct HarmoniesSheetView: View {
                 Button("Next: \(players[next])") { keep(); move(to: next) }
                     .accessibilityIdentifier("sheet.next")
             } else {
-                Button("Done") { keep(); dismiss() }
+                Button("Save") { keep(); dismiss() }
                     .accessibilityIdentifier("sheet.done")
             }
         }

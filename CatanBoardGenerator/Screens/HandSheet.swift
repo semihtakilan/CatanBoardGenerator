@@ -13,6 +13,8 @@ struct HandSheet: View {
     /// The hand as this seat was opened, to tell whether anything was tapped.
     @State private var opened: Flip7.Hand
     @State private var askLeave = false
+    /// The cards that were picked when "Bust" was tapped, in case it was tapped by mistake.
+    @State private var beforeBust: Flip7.Hand?
 
     init(seat: Int, hand: Flip7.Hand?) {
         _seat = State(initialValue: seat)
@@ -45,6 +47,7 @@ struct HandSheet: View {
                             ForEach(Flip7.numbers, id: \.self) { number in
                                 let on = hand.numbers.contains(number)
                                 CardButton(title: "\(number)", picture: "Flip7Card\(number)", on: on, dimmed: hand.bust || (!on && hand.isFull)) {
+                                    if takeBackBust(), hand.numbers.contains(number) { return }
                                     hand.toggle(number: number)
                                 }
                                 .disabled(!on && hand.isFull)
@@ -57,11 +60,13 @@ struct HandSheet: View {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 11), count: 6), spacing: 10) {
                             ForEach(Flip7.adders, id: \.self) { adder in
                                 CardButton(title: "+\(adder)", picture: "Flip7CardPlus\(adder)", on: hand.adders.contains(adder), dimmed: hand.bust) {
+                                    if takeBackBust(), hand.adders.contains(adder) { return }
                                     hand.toggle(adder: adder)
                                 }
                                 .accessibilityIdentifier("extra.\(adder)")
                             }
                             CardButton(title: String(localized: "Double"), picture: "Flip7CardDouble", on: hand.doubled, dimmed: hand.bust) {
+                                if takeBackBust(), hand.doubled { return }
                                 hand.toggleDoubled()
                             }
                             .accessibilityIdentifier("extra.double")
@@ -100,7 +105,7 @@ struct HandSheet: View {
                 }
                     .buttonStyle(SmallButtonStyle(wide: false))
                 Spacer()
-                Button("Done") { keep(); dismiss() }
+                Button("Save") { keep(); dismiss() }
                     .buttonStyle(SmallButtonStyle(strong: true, wide: false))
                     .accessibilityIdentifier("hand.close")
             }
@@ -160,7 +165,10 @@ struct HandSheet: View {
     /// reach on the smallest screen too.
     private var bust: some View {
         Button {
-            hand = hand.bust ? Flip7.Hand() : .busted
+            if !takeBackBust() {
+                beforeBust = hand
+                hand = .busted
+            }
         } label: {
             VStack(spacing: 2) {
                 Image("Flip7CardBust")
@@ -192,6 +200,14 @@ struct HandSheet: View {
         .accessibilityIdentifier("hand.bust")
     }
 
+    /// A bust taken back brings the cards back that were picked before it.
+    @discardableResult private func takeBackBust() -> Bool {
+        guard hand.bust else { return false }
+        hand = beforeBust ?? Flip7.Hand()
+        beforeBust = nil
+        return true
+    }
+
     /// On to the next player, or back to the table when every hand is in.
     private var footer: some View {
         Group {
@@ -199,7 +215,7 @@ struct HandSheet: View {
                 Button("Next: \(players[next])") { keep(); move(to: next) }
                     .accessibilityIdentifier("hand.next")
             } else {
-                Button("Done") { keep(); dismiss() }
+                Button("Save") { keep(); dismiss() }
                     .accessibilityIdentifier("hand.done")
             }
         }
@@ -218,6 +234,7 @@ struct HandSheet: View {
         seat = other
         hand = counter.game?.current[other] ?? Flip7.Hand()
         opened = hand
+        beforeBust = nil
     }
 }
 
