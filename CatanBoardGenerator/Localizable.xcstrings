@@ -4434,16 +4434,6 @@
         }
       }
     },
-    "The setup is under way, at step %lld. A new island starts it over." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurulum sürüyor, %lld. adımdasın. Yeni ada kurulumu baştan başlatır."
-          }
-        }
-      }
-    },
     "New island" : {
       "localizations" : {
         "tr" : {
@@ -4490,6 +4480,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hemen değişir, ada aynı kalır."
+          }
+        }
+      }
+    },
+    "Tile by tile" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karo karo"
+          }
+        }
+      }
+    },
+    "Row by row" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıra sıra"
+          }
+        }
+      }
+    },
+    "Row %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. sıra"
+          }
+        }
+      }
+    },
+    "Lay them from left to right." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soldan sağa diz."
+          }
+        }
+      }
+    },
+    "%lld tiles" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld karo"
+          }
+        }
+      }
+    },
+    "The setup is under way. A new island starts it over." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulum yarım kaldı. Yeni ada kurulumu baştan başlatır."
           }
         }
       }

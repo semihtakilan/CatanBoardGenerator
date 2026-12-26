@@ -317,6 +317,22 @@ final class JourneyTests: XCTestCase {
         undo.tap()
         expect(app.buttons["Devam et"], "the setup comes back with its island")
 
+        // Row by row: the same place, a whole row at a time, and back again.
+        app.buttons["Sıra sıra"].tap()
+        expect(text("ADIM 3 / 7"))
+        expect(text("3. sıra"))
+        snap("kurulum-sira")
+        app.buttons["Geri"].tap()
+        expect(text("2. sıra"))
+        app.buttons["Sonraki"].tap()
+        app.buttons["Sonraki"].tap()
+        expect(text("ADIM 4 / 7"))
+        app.buttons["Geri"].tap()
+        app.buttons["Karo karo"].tap()
+        expect(text("ADIM 8 / 21"), "the first tile of the row")
+        app.buttons["Sonraki"].tap()
+        expect(text("ADIM 9 / 21"))
+
         // Closing the app half way keeps the place: the app opens on the list of games, and
         // the card opens the same island, ready to go on.
         app.terminate()

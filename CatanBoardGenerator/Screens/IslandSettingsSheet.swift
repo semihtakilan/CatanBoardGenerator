@@ -68,7 +68,7 @@ struct IslandSettingsSheet: View {
         .presentationDetents([.height(height + 76)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.bg)
-        .startOver(isPresented: $askRebuild, step: app.setupStep + 1, action: rebuild)
+        .startOver(isPresented: $askRebuild, action: rebuild)
     }
 
     private func rebuild() {

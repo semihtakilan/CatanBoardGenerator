@@ -117,13 +117,29 @@ struct BoardScreen: View {
     /// The setup runs through every tile, the numbered spiral, then ports.
     private func stage(_ step: Int, _ island: Island) -> SetupStage {
         let tiles = island.tiles.count
-        return step < tiles ? .tile(step) : (step == tiles ? .tokens : .ports)
+        guard step < tiles else { return step == tiles ? .tokens : .ports }
+        return app.rowByRow ? .row(island.geometry.cells[step].row) : .tile(step)
+    }
+
+    /// Where each stop of the setup begins: every tile, or the first one of every row, then
+    /// the tokens and the ports. The place is always kept as a tile, so the way of going
+    /// through them can change half way.
+    private func stops(_ island: Island) -> [Int] {
+        let tiles = island.tiles.count, cells = island.geometry.cells
+        let starts = app.rowByRow ? (0..<tiles).filter { $0 == 0 || cells[$0].row != cells[$0 - 1].row } : Array(0..<tiles)
+        return starts + [tiles, tiles + 1]
     }
 
     private func content(_ island: Island) -> some View {
-        let total = island.tiles.count + 2
-        let current = min(max(step, 0), total - 1)
+        let current = min(max(step, 0), island.tiles.count + 1)
+        let stops = stops(island)
+        let stop = stops.lastIndex { $0 <= current } ?? 0
         return VStack(spacing: 12) {
+            if phase == .setup {
+                ChoicePills(options: [(false, String(localized: "Tile by tile")), (true, String(localized: "Row by row"))], selection: $app.rowByRow, compact: true)
+                    .frame(maxWidth: 230)
+            }
+
             // The board runs from edge to edge of the screen, so the island is as large as it
             // can be; pinching or double-tapping it looks closer.
             ZoomableBoard(island: island, look: app.look, stage: phase == .setup ? stage(current, island) : nil)
@@ -169,18 +185,18 @@ struct BoardScreen: View {
                     .buttonStyle(PrimaryButtonStyle())
                 }
             case .setup:
-                StepPanel(island: island, step: current, look: app.look)
+                StepPanel(island: island, step: current, stop: stop, stops: stops.count, stage: stage(current, island), look: app.look)
                 HStack(spacing: 10) {
-                    Button(current == 0 ? "Cancel" : "Back") {
-                        if current == 0 { phase = .overview } else { step = current - 1 }
+                    Button(stop == 0 ? "Cancel" : "Back") {
+                        if stop == 0 { phase = .overview } else { step = stops[stop - 1] }
                     }
                     .buttonStyle(SecondaryButtonStyle())
-                    Button(current >= total - 1 ? "Done" : "Next") {
-                        if current >= total - 1 {
+                    Button(stop >= stops.count - 1 ? "Done" : "Next") {
+                        if stop >= stops.count - 1 {
                             step = 0
                             phase = .done
                         } else {
-                            step = current + 1
+                            step = stops[stop + 1]
                         }
                     }
                     .buttonStyle(PrimaryButtonStyle())
@@ -208,7 +224,7 @@ struct BoardScreen: View {
         .sheet(isPresented: $showScore) {
             ScoreSheet(island: island)
         }
-        .startOver(isPresented: $askShuffle, step: current + 1) { app.shuffle() }
+        .startOver(isPresented: $askShuffle) { app.shuffle() }
         // The way back to the island before is offered for a moment only. VoiceOver takes its
         // time to get there, so then it stays.
         .task(id: app.before?.island) {
@@ -328,12 +344,12 @@ private struct UndoButton: View {
 
 extension View {
     /// Asks before a new island takes the place of one that is being set up.
-    func startOver(isPresented: Binding<Bool>, step: Int, action: @escaping () -> Void) -> some View {
+    func startOver(isPresented: Binding<Bool>, action: @escaping () -> Void) -> some View {
         alert("Start over with a new island?", isPresented: isPresented) {
             Button("New island", role: .destructive, action: action)
             Button("Keep this one", role: .cancel) {}
         } message: {
-            Text("The setup is under way, at step \(step). A new island starts it over.")
+            Text("The setup is under way. A new island starts it over.")
         }
     }
 }
@@ -423,24 +439,29 @@ private struct ScorePanel: View {
 private struct StepPanel: View {
     let island: Island
     let step: Int
+    /// Which stop of the setup this is, and how many there are.
+    let stop: Int
+    let stops: Int
+    let stage: SetupStage
     let look: Look
 
     var body: some View {
         let count = island.tiles.count
-        let total = count + 2
-        let left = total - step - 1
+        let left = stops - stop - 1
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Step \(step + 1) / \(total)").sectionLabel()
+                Text("Step \(stop + 1) / \(stops)").sectionLabel()
                 Spacer()
                 Text(left > 0 ? "\(left) steps left" : "Last step")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }
-            PrintMeter(share: CGFloat(step + 1) / CGFloat(total))
+            PrintMeter(share: CGFloat(stop + 1) / CGFloat(stops))
             .accessibilityHidden(true)
 
-            if step < count {
+            if case .row(let row) = stage {
+                self.row(row)
+            } else if step < count {
                 let tile = island.tiles[step], cell = island.geometry.cells[step], info = tile.terrain.info
                 HStack(spacing: 14) {
                     TileThumb(tile: tile, look: look)
@@ -466,6 +487,40 @@ private struct StepPanel: View {
         .padding(.top, 14)
         .padding(.bottom, 16)
         .card(radius: 20)
+    }
+
+    /// A whole row, in the order it lies on the table.
+    private func row(_ row: Int) -> some View {
+        let cells = island.geometry.cells
+        let tiles = cells.indices.filter { cells[$0].row == row }
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("Row \(row + 1)")
+                    .font(.display(22))
+                Text("Lay them from left to right.")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.soft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(tiles, id: \.self) { index in
+                    let tile = island.tiles[index]
+                    VStack(spacing: 3) {
+                        TileThumb(tile: tile, look: look)
+                            .aspectRatio(58.0 / 66.0, contentMode: .fit)
+                            .frame(maxWidth: 58)
+                            .accessibilityHidden(true)
+                        Text(tile.terrain.info.name)
+                            .font(.system(size: 12, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
     }
 
     /// The tokens in the order they are laid: A first, along the path on the map.

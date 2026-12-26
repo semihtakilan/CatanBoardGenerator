@@ -52,6 +52,8 @@ final class AppState: ObservableObject {
     @Published private(set) var island: IslandConfig?
     /// The island before this one, with its settings and its setup, while it can be brought back.
     @Published private(set) var before: Before?
+    /// The setup shows a whole row of tiles at a time instead of one tile.
+    @Published var rowByRow: Bool { didSet { save() } }
 
     struct Before {
         let island: IslandConfig, step: Int
@@ -73,6 +75,8 @@ final class AppState: ObservableObject {
         var island: IslandConfig?
         var setupStep = 0
         var counter = 0
+        /// Not in what the versions before 1.2 saved.
+        var rowByRow: Bool?
     }
 
     private let defaults: UserDefaults
@@ -88,13 +92,14 @@ final class AppState: ObservableObject {
         shufflePorts = saved.shufflePorts
         island = saved.island
         setupStep = saved.setupStep
+        rowByRow = saved.rowByRow ?? false
         counter = saved.counter
         if island == nil { makeIsland() }
     }
 
     private func save() {
         let saved = Saved(pack: pack, look: look, mode: mode, avoidClusters: avoidClusters,
-                          shufflePorts: shufflePorts, island: island, setupStep: setupStep, counter: counter)
+                          shufflePorts: shufflePorts, island: island, setupStep: setupStep, counter: counter, rowByRow: rowByRow)
         if let data = try? JSONEncoder().encode(saved) {
             defaults.set(data, forKey: AppState.key)
         }
