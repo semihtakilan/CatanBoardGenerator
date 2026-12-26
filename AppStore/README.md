@@ -30,7 +30,7 @@ Yapılanlar:
 - İnceleme notları girildi (iletişim bilgileri hariç).
 - Derleme yüklendi ve 1.0 sürümüne bağlandı.
 - Content Rights: "üçüncü taraf içerik yok" diye cevaplandı (5. bölüm).
-- Gizlilik ve destek sayfaları yayında (GitHub Pages, dal `initial-import`, klasör `/docs`):
+- Gizlilik ve destek sayfaları yayında (GitHub Pages, dal `main`, klasör `/docs`):
   - Destek: https://semihtakilan.github.io/CatanBoardGenerator/
   - Gizlilik: https://semihtakilan.github.io/CatanBoardGenerator/privacy.html
 
