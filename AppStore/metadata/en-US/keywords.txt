@@ -1,1 +1,1 @@
-catan,colonist,generator,hexagon,random,tiles,tabletop,winner,stats,scoreboard,players,dice,card
+catan,colonist,generator,counter,tracker,scoreboard,scorepad,tally,balanced,random,dice,card,stats
