@@ -8,6 +8,8 @@ struct GamesScreen: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var counter: CounterStore
     @EnvironmentObject private var harmonies: HarmoniesStore
+    @EnvironmentObject private var okey: OkeyStore
+    @EnvironmentObject private var okey101: Okey101Store
 
     /// The height of the question under the title.
     private static let question: CGFloat = 30
@@ -51,10 +53,22 @@ struct GamesScreen: View {
                      about: String(localized: "A score sheet: count what each board holds at the end and the sums are done."),
                      status: harmonies.game == nil ? String(localized: "End-of-game scoring") : String(localized: "Scoring in progress"),
                      isOn: harmonies.game != nil),
+            // Two games with the same tiles share a stop; the counter opens on the one played last.
+            GameStop(kind: .okey, tool: .okey, id: "game.okey", name: String(localized: "Okey and 101"),
+                     what: String(localized: "Score counter"),
+                     about: String(localized: "A score counter: say who finished each hand and the points are written."),
+                     status: handOn ?? String(localized: "Alone or in pairs"),
+                     isOn: handOn != nil),
         ]
     }
 
     private var settingUp: Bool { app.island != nil && app.setupStep > 0 }
+
+    /// The hand a game of Okey or 101 was left in.
+    private var handOn: String? {
+        let hands = [okey.game.flatMap { $0.isOver ? nil : $0.handNumber }, okey101.game.flatMap { $0.isOver ? nil : $0.handNumber }]
+        return hands.compactMap { $0 }.first.map { String(localized: "Hand \($0) in progress") }
+    }
 
     /// The round a game was left in, if one is still being counted.
     private var roundOn: String? {
@@ -68,6 +82,8 @@ private struct GameStop: Identifiable {
     let kind: GameKind
     let tool: GameTool
     let id: String
+    /// On the label, where a stop is for more than one game.
+    var name: String?
     /// What the tool is, in two words.
     let what: String
     /// What it does, for VoiceOver.
@@ -151,7 +167,7 @@ private struct StopView: View {
         .padding(tokenFirst ? .trailing : .leading, 16)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [stop.kind.name, stop.about, stop.status].filter { !$0.isEmpty }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [stop.name ?? stop.kind.name, stop.about, stop.status].filter { !$0.isEmpty }.joined(separator: ". ")))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -178,7 +194,7 @@ private struct StopView: View {
     private var label: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: stop.kind.name)
+                Text(verbatim: stop.name ?? stop.kind.name)
                     .display(21)
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
