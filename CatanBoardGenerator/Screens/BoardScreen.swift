@@ -51,10 +51,10 @@ struct BoardScreen: View {
                 }
             }
         }
-        // The island lies in the open sea; the horizon runs just below the two looks.
+        // The island lies in the open sea, under a strip of sky.
         .background {
             IslandSea()
-                .padding(.top, 55)
+                .padding(.top, 34)
                 .ignoresSafeArea(edges: .bottom)
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -124,11 +124,6 @@ struct BoardScreen: View {
         let total = island.tiles.count + 2
         let current = min(max(step, 0), total - 1)
         return VStack(spacing: 12) {
-            ChoicePills(options: [(Look.set3d, String(localized: "3D set")), (Look.classic, String(localized: "Classic"))], selection: $app.look, compact: true)
-                .frame(maxWidth: 230)
-                .frame(maxWidth: .infinity)
-                .background { sky }
-
             // The board runs from edge to edge of the screen, so the island is as large as it
             // can be; pinching or double-tapping it looks closer.
             ZoomableBoard(island: island, look: app.look, stage: phase == .setup ? stage(current, island) : nil)
@@ -207,6 +202,7 @@ struct BoardScreen: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 14)
+        .background(alignment: .top) { sky }
         .sensoryFeedback(.selection, trigger: current)
         .sensoryFeedback(.impact, trigger: island.config.seed)
         .sheet(isPresented: $showScore) {
@@ -223,15 +219,17 @@ struct BoardScreen: View {
         .onDisappear { if !isPast { app.forgetBefore() } }
     }
 
-    /// The moon and a cloud, either side of the two looks.
+    /// The moon and a cloud over the horizon, either side of the island.
     private var sky: some View {
         HStack {
             Image("WorldMoon").resizable().scaledToFit().frame(width: 30)
             Spacer()
             Image("WorldCloudSmall").resizable().scaledToFit().frame(width: 48)
         }
+        .padding(.horizontal, 18)
         .dusk(0.88)
         .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 
     // MARK: Header

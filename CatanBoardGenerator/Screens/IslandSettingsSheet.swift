@@ -2,9 +2,9 @@ import SwiftUI
 import BoardCore
 
 /// Tonight's island's settings, changed without leaving the board: the box, balanced or
-/// random, and the rules. It opens on the island's own settings. Nothing changes until
+/// random, and the rules. It opens on the island's own settings. Those change nothing until
 /// "Build with these settings"; closing the sheet keeps the island and the settings as
-/// they were.
+/// they were. Only the look of the pieces, which leaves the island alone, changes at once.
 struct IslandSettingsSheet: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.dismiss) private var dismiss
@@ -30,9 +30,15 @@ struct IslandSettingsSheet: View {
         // in reach at the bottom.
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Island settings")
-                    .font(.display(22))
-                    .foregroundStyle(Theme.text)
+                HStack {
+                    Text("Island settings")
+                        .font(.display(22))
+                        .foregroundStyle(Theme.text)
+                    Spacer()
+                    Button("Done") { dismiss() }
+                        .buttonStyle(SmallButtonStyle(wide: false))
+                }
+                LookChoice()
                 PackChoice(pack: $pack)
                 DistributionChoice(mode: $mode, avoidClusters: $avoidClusters, shufflePorts: $shufflePorts)
                 AboutLine()
@@ -109,6 +115,21 @@ struct ChoiceGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 9) {
             Text(title).sectionLabel()
             content
+        }
+    }
+}
+
+/// "Look": the owners' printed set, or flat cardboard.
+private struct LookChoice: View {
+    @EnvironmentObject private var app: AppState
+
+    var body: some View {
+        ChoiceGroup(String(localized: "Look")) {
+            ChoicePills(options: [(Look.set3d, String(localized: "3D set")), (Look.classic, String(localized: "Classic"))], selection: $app.look)
+            Text("Changes right away, the island stays the same.")
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 2)
         }
     }
 }

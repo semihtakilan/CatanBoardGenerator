@@ -132,6 +132,17 @@ final class JourneyTests: XCTestCase {
         expect(text("Ada ayarları"))
         button(startingWith: pack).tap()
         app.buttons["Bu ayarlarla yeni ada kur"].tap()
+        // A setup under way is asked about first.
+        if app.alerts.firstMatch.waitForExistence(timeout: 1) { app.buttons["Yeni ada"].tap() }
+        expectGone(text("Ada ayarları"))
+    }
+
+    /// Changes the look in the island's settings; the island stays.
+    private func choose(_ look: String) {
+        app.buttons["Ada ayarları"].tap()
+        expect(text("Ada ayarları"))
+        app.buttons[look].tap()
+        app.buttons["Bitti"].tap()
         expectGone(text("Ada ayarları"))
     }
 
@@ -271,9 +282,9 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "Karıştır").count, 1)
 
         // The other look.
-        app.buttons["Klasik"].tap()
+        choose("Klasik")
         snap("tahta-temel-klasik")
-        app.buttons["3D set"].tap()
+        choose("3D set")
 
         // Step-by-step setup: leave half way, come back, finish.
         app.buttons["Adım adım kur"].tap()
@@ -565,26 +576,33 @@ final class JourneyTests: XCTestCase {
         for pack in ["Temel oyun", "5–6 genişleme"] {
             expect(text("Bu akşamın adası"))
             buildIsland(pack)
-            app.buttons["3D set"].tap()
+            choose("3D set")
             snap("gorunum-3d")
-            app.buttons["Klasik"].tap()
+            choose("Klasik")
             snap("gorunum-klasik")
             board().pinch(withScale: 3, velocity: 2)
             expect(app.buttons["Haritayı sığdır"])
             snap("gorunum-klasik-yakin")
-            app.buttons["3D set"].tap()
+            choose("3D set")
             expectGone(app.buttons["Haritayı sığdır"])
             snap("gorunum-3d-sigdi")
-            app.buttons["Klasik"].tap()
+            choose("Klasik")
             XCTAssertTrue(app.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Ada haritası. 1. sıra: '")).firstMatch.exists
                 || app.images.matching(NSPredicate(format: "label BEGINSWITH 'Ada haritası. 1. sıra: '")).firstMatch.exists,
                 "the board describes itself to VoiceOver")
 
             // The setup's three kinds of step, in both looks.
-            app.buttons["Adım adım kur"].tap()
+            func setUp() { (app.buttons["Devam et"].exists ? app.buttons["Devam et"] : app.buttons["Adım adım kur"]).tap() }
+            /// The look is chosen in the settings: out of the setup, and back to the same step.
+            func change(_ look: String) {
+                app.buttons["Kurulumdan çık"].tap()
+                choose(look)
+                setUp()
+            }
+            setUp()
             for _ in 0..<3 { app.buttons["Sonraki"].tap() }
             snap("kurulum-karo-klasik")
-            app.buttons["3D set"].tap()
+            change("3D set")
             snap("kurulum-karo-3d")
             let tokens = text("Sayı pulları")
             var taps = 0
@@ -595,12 +613,12 @@ final class JourneyTests: XCTestCase {
             expect(tokens)
             expect(text(pack == "Temel oyun" ? "18 pul" : "28 pul"))
             snap("kurulum-pullar-3d")
-            app.buttons["Klasik"].tap()
+            change("Klasik")
             snap("kurulum-pullar-klasik")
             app.buttons["Sonraki"].tap()
             expect(text("Limanlar"))
             snap("kurulum-limanlar-klasik")
-            app.buttons["3D set"].tap()
+            change("3D set")
             snap("kurulum-limanlar-3d")
             app.buttons["Kurulumdan çık"].tap()
         }
@@ -707,9 +725,9 @@ final class JourneyTests: XCTestCase {
         openIsland()
         Thread.sleep(forTimeInterval: 1)
         XCTAssertLessThan(backgroundBrightness(), 0.25, "the system is dark and the app is not: it should follow the system")
-        app.buttons["3D set"].tap()
+        choose("3D set")
         snap("koyu-tahta-3d")
-        app.buttons["Klasik"].tap()
+        choose("Klasik")
         snap("koyu-tahta-klasik")
         let score = button(startingWith: "Denge puanı")
         score.tap()

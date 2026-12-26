@@ -4473,6 +4473,26 @@
           }
         }
       }
+    },
+    "Look" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görünüm"
+          }
+        }
+      }
+    },
+    "Changes right away, the island stays the same." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemen değişir, ada aynı kalır."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
