@@ -15,12 +15,13 @@ struct RosterPicker: View {
     @Query(sort: \Player.createdAt) private var players: [Player]
     @State private var adding = false
     @State private var newName = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var nameFocused: Bool
 
     var body: some View {
         let photos = players.photos
         VStack(alignment: .leading, spacing: 8) {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 8) {
                 ForEach(names, id: \.self) { name in
                     let on = selection.contains(name)
                     Button {
@@ -29,8 +30,9 @@ struct RosterPicker: View {
                         HStack(spacing: 10) {
                             Avatar(name: name, photo: photos[name], size: 34, highlighted: on)
                             Text(name)
-                                .font(.system(size: 15, weight: .semibold))
+                                .type(15, .semibold)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.65)
                             Spacer(minLength: 0)
                             if on {
                                 PrintDisc(icon: .check, size: 24, flat: true)
@@ -41,7 +43,8 @@ struct RosterPicker: View {
                         }
                         .padding(.leading, 8)
                         .padding(.trailing, 10)
-                        .frame(height: 52)
+                        .padding(.vertical, 4)
+                        .frame(minHeight: 52)
                         .card(face: on ? Theme.selected : Theme.card, ink: on ? Theme.accent : Theme.cardLine, line: on ? 2.4 : 1.6)
                         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
@@ -58,13 +61,16 @@ struct RosterPicker: View {
                         HStack(spacing: 10) {
                             PrintDisc(icon: .plus, size: 34, face: Theme.well, tint: Theme.soft, flat: true)
                             Text("Add player")
-                                .font(.system(size: 15, weight: .semibold))
+                                .type(15, .semibold)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.65)
                             Spacer(minLength: 0)
                         }
                         .foregroundStyle(Theme.soft)
                         .padding(.leading, 8)
                         .padding(.trailing, 12)
-                        .frame(height: 52)
+                        .padding(.vertical, 4)
+                        .frame(minHeight: 52)
                         .emptyPlace()
                         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
@@ -83,7 +89,7 @@ struct RosterPicker: View {
                             if value.count > Player.nameLimit { newName = String(value.prefix(Player.nameLimit)) }
                         }
                         .padding(.horizontal, 14)
-                        .frame(height: 48)
+                        .frame(minHeight: 48)
                         .card(radius: 14)
                         .accessibilityLabel("New player's name")
                     Button("Add", action: addPlayer)

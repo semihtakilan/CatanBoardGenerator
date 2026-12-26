@@ -6,6 +6,7 @@ import BoardCore
 /// Add a memory, or edit one. It starts with the game; only the winner is required, and
 /// who else was at the table comes filled in from the game before.
 struct MemoryFormView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let editing: GameMemory?
     /// The island this memory can carry: its own when editing, otherwise tonight's.
     private let board: IslandConfig?
@@ -137,9 +138,12 @@ struct MemoryFormView: View {
                             .card()
                     }
                     DatePicker("Date", selection: $draft.date, in: ...Date(), displayedComponents: .date)
-                        .font(.system(size: 15, weight: .semibold))
+                        .type(15, .semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .padding(.leading, 14)
                         .padding(.trailing, 8)
+                        .padding(.vertical, 4)
                         .frame(minHeight: 56)
                         .card()
 
@@ -152,9 +156,9 @@ struct MemoryFormView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Attach that night's board")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .type(15, .semibold)
                                     Text(board.label)
-                                        .font(.system(size: 12))
+                                        .type(12)
                                         .foregroundStyle(Theme.muted)
                                 }
                             }
@@ -162,6 +166,7 @@ struct MemoryFormView: View {
                         .toggleStyle(PrintToggleStyle())
                         .padding(.leading, 10)
                         .padding(.trailing, 14)
+                        .padding(.vertical, 8)
                         .frame(minHeight: 64)
                         .card()
                     }
@@ -175,9 +180,9 @@ struct MemoryFormView: View {
                                     .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Share with the party")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .type(15, .semibold)
                                     Text(draft.share ? "Everyone in the party sees it and can comment." : "Stays only on this phone.")
-                                        .font(.system(size: 12))
+                                        .type(12)
                                         .foregroundStyle(Theme.muted)
                                 }
                             }
@@ -185,6 +190,7 @@ struct MemoryFormView: View {
                         .toggleStyle(PrintToggleStyle())
                         .padding(.leading, 10)
                         .padding(.trailing, 14)
+                        .padding(.vertical, 8)
                         .frame(minHeight: 64)
                         .card()
                     }
@@ -197,7 +203,7 @@ struct MemoryFormView: View {
                         .disabled(!canSave)
                         if !canSave {
                             Text(unnamed ? "Write the game's name to save." : "Pick the winner to save.")
-                                .font(.system(size: 13))
+                                .type(13)
                                 .foregroundStyle(Theme.muted)
                         }
                     }
@@ -269,25 +275,24 @@ struct MemoryFormView: View {
     private var header: some View {
         ZStack {
             Text(editing == nil ? "New memory" : "Edit memory")
-                .font(.display(18))
-                .foregroundStyle(Theme.text)
-                .accessibilityAddTraits(.isHeader)
+                .sheetTitle()
             HStack {
                 Button("Cancel") {
                     if dirty { askDiscard = true } else { dismiss() }
                 }
-                .font(.system(size: 17))
+                .type(17)
                 .foregroundStyle(Theme.muted)
                 .frame(minHeight: 44)
                 Spacer()
                 Button("Save", action: save)
-                    .font(.system(size: 17, weight: .bold))
+                    .type(17, .bold)
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44)
                     .opacity(canSave ? 1 : 0.45)
                     .disabled(!canSave)
             }
         }
+            .onPicture()
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 2)
@@ -333,11 +338,11 @@ struct MemoryFormView: View {
                     if photoLoading {
                         ProgressView()
                         Text("Loading photo…")
-                            .font(.system(size: 13))
+                            .type(13)
                     } else {
                         PrintIcon(.photo, size: 30)
                         Text("Game photo")
-                            .font(.system(size: 13))
+                            .type(13)
                     }
                 }
                 .foregroundStyle(Theme.muted)
@@ -348,7 +353,7 @@ struct MemoryFormView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(photoLoading ? "Loading photo" : "No photo added")
 
-                HStack(spacing: 10) {
+                Pair {
                     if UIImagePickerController.isSourceTypeAvailable(.camera) {
                         Button {
                             showCamera = true
@@ -367,7 +372,7 @@ struct MemoryFormView: View {
 
                 if photoFailed {
                     Text("The photo could not be loaded. Try another one.")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.warn)
                 }
             }
@@ -387,12 +392,12 @@ struct MemoryFormView: View {
         return field(String(localized: "Who won?")) {
             if table.isEmpty {
                 Text("Pick who played first.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .card()
             } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
+                LazyVGrid(columns: .faces(typeSize), spacing: 12) {
                     ForEach(table, id: \.self) { name in
                         let on = draft.winner == name
                         Button {

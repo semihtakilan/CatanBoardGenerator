@@ -77,11 +77,11 @@ struct BoardScreen: View {
             ToolbarItem(placement: .principal) {
                 VStack(spacing: 0) {
                     Text(title)
-                        .font(.display(17, weight: .semibold))
+                        .display(17, .semibold)
                         .foregroundStyle(Theme.text)
                     if let config {
                         Text(config.label)
-                            .font(.system(size: 12))
+                            .type(12)
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -219,6 +219,8 @@ struct BoardScreen: View {
         .padding(.top, 8)
         .padding(.bottom, 14)
         .background(alignment: .top) { sky }
+        // The island keeps most of the screen, however large the words.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .sensoryFeedback(.selection, trigger: current)
         .sensoryFeedback(.impact, trigger: island.config.seed)
         .sheet(isPresented: $showScore) {
@@ -299,14 +301,14 @@ private struct ScoreButton: View {
             HStack(spacing: 7) {
                 Text("Balance").sectionLabel()
                 Text(verbatim: "\(island.score)")
-                    .font(.display(19))
+                    .display(19)
                     .foregroundStyle(island.verdict.color)
                 PrintIcon(.forward, size: 12)
                     .rotationEffect(.degrees(-90))
                     .foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 13)
-            .frame(height: 38)
+            .frame(minHeight: 38)
             .background(PrintPlate(face: Theme.card, side: Theme.edge, depth: 3, radius: 12, line: 1.6, ink: Theme.cardLine, seed: 99))
             // A little more to hit than to see.
             .padding(.vertical, 3)
@@ -328,11 +330,11 @@ private struct UndoButton: View {
                 PrintIcon(.undo, size: 16)
                     .foregroundStyle(Theme.accent)
                 Text("Undo")
-                    .font(.system(size: 15, weight: .bold))
+                    .type(15, .bold)
                     .foregroundStyle(Theme.strong)
             }
             .padding(.horizontal, 13)
-            .frame(height: 38)
+            .frame(minHeight: 38)
             .background(PrintPlate(face: Theme.card, side: Theme.edge, depth: 3, radius: 12, line: 1.6, ink: Theme.cardLine, seed: 97))
             .padding(.vertical, 3)
             .contentShape(Rectangle())
@@ -394,14 +396,14 @@ private struct ScorePanel: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Balance").sectionLabel()
                 Text(verbatim: "\(island.score)")
-                    .font(.display(34))
+                    .display(34)
                     .foregroundStyle(color)
                 Text(verbatim: "/100")
-                    .font(.system(size: 15))
+                    .type(15)
                     .foregroundStyle(Theme.muted)
                 Spacer()
                 Text(verdict)
-                    .font(.system(size: 13, weight: .bold))
+                    .type(13, .bold)
                     .foregroundStyle(color)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
@@ -415,7 +417,7 @@ private struct ScorePanel: View {
                     let pips = m.pips[terrain] ?? 0
                     VStack(alignment: .leading, spacing: 5) {
                         (Text(terrain.info.resource).foregroundColor(Theme.soft) + Text(verbatim: " \(pips)").fontWeight(.bold))
-                            .font(.system(size: 13))
+                            .type(13)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                         PrintMeter(share: CGFloat(pips) / CGFloat(top), color: terrain.info.face)
@@ -428,7 +430,7 @@ private struct ScorePanel: View {
 
             Text([String(localized: "Spiral layout"), String(localized: "6 and 8 apart"),
                   m.clumped ? String(localized: "Some clustering") : String(localized: "Little clustering")].joined(separator: " · "))
-                .font(.system(size: 13))
+                .type(13)
                 .foregroundStyle(Theme.muted)
         }
         .foregroundStyle(Theme.text)
@@ -453,7 +455,7 @@ private struct StepPanel: View {
                 Text("Step \(stop + 1) / \(stops)").sectionLabel()
                 Spacer()
                 Text(left > 0 ? "\(left) steps left" : "Last step")
-                    .font(.system(size: 12))
+                    .type(12)
                     .foregroundStyle(Theme.muted)
             }
             PrintMeter(share: CGFloat(stop + 1) / CGFloat(stops))
@@ -496,9 +498,9 @@ private struct StepPanel: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Row \(row + 1)")
-                    .font(.display(22))
+                    .display(22)
                 Text("Lay them from left to right.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.soft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -512,7 +514,7 @@ private struct StepPanel: View {
                             .frame(maxWidth: 58)
                             .accessibilityHidden(true)
                         Text(tile.terrain.info.name)
-                            .font(.system(size: 12, weight: .semibold))
+                            .type(12, .semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -529,14 +531,14 @@ private struct StepPanel: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Number tokens")
-                    .font(.display(22))
+                    .display(22)
                 Text("\(island.tokenCells.count) tokens")
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
             }
             Text(deserts > 1 ? "Start at A, follow the yellow path and lay them in letter order. Skip the deserts."
                  : "Start at A, follow the yellow path and lay them in letter order. Skip the desert.")
-                .font(.system(size: 14))
+                .type(14)
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -545,7 +547,7 @@ private struct StepPanel: View {
                         let tile = island.tiles[cell]
                         VStack(spacing: 3) {
                             Text(verbatim: tile.letter)
-                                .font(.system(size: 12, weight: .heavy))
+                                .type(12, .heavy)
                                 .foregroundStyle(Theme.accent)
                             NumberToken(number: tile.number, size: 32)
                         }
@@ -563,13 +565,13 @@ private struct StepPanel: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(name)
-                    .font(.display(24))
+                    .display(24)
                 Text(detail)
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
             }
             Text(place)
-                .font(.system(size: 14))
+                .type(14)
                 .foregroundStyle(Theme.soft)
         }
         .lineLimit(1)
@@ -590,9 +592,9 @@ private struct DonePanel: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Have a good game!")
-                    .font(.display(24))
+                    .display(24)
                 Text("When the game ends, add the winner and a photo to Memories.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.soft)
             }
             Spacer(minLength: 0)

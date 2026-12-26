@@ -150,10 +150,11 @@ struct GameStamp: View {
         HStack(spacing: small ? 4 : 5) {
             GameSignView(sign: kind.stampSign, size: small ? 9 : 11)
             Text(verbatim: kind.capitals)
-                .font(.system(size: small ? 10 : 12, weight: .heavy))
+                .type(small ? 10 : 12, .heavy)
                 .kerning(small ? 0.9 : 1.3)
                 .lineLimit(1)
         }
+        .onPicture()
         .foregroundStyle(kind.ink)
         .padding(.horizontal, small ? 7 : 10)
         .padding(.vertical, small ? 4 : 6)
@@ -221,7 +222,7 @@ struct GameChips<Value: Hashable>: View {
                         HStack(spacing: 7) {
                             GameSignView(sign: option.sign, size: 13)
                             Text(verbatim: option.title)
-                                .font(.system(size: 15, weight: .semibold))
+                                .type(15, .semibold)
                                 .lineLimit(1)
                         }
                         .foregroundStyle(on ? Theme.onStrong : Theme.soft)

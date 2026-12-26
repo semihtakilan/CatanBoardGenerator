@@ -103,6 +103,8 @@ struct BoardNightApp: App {
                 .environmentObject(harmonies)
                 .environmentObject(party)
                 .tint(Theme.accent)
+                // The words follow the phone's text size, up to well over twice their own.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
         .modelContainer(container)
     }

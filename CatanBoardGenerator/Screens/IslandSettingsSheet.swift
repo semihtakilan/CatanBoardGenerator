@@ -32,7 +32,7 @@ struct IslandSettingsSheet: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
                     Text("Island settings")
-                        .font(.display(22))
+                        .display(22)
                         .foregroundStyle(Theme.text)
                     Spacer()
                     Button("Done") { dismiss() }
@@ -104,7 +104,7 @@ private struct LookChoice: View {
         ChoiceGroup(String(localized: "Look")) {
             ChoicePills(options: [(Look.set3d, String(localized: "3D set")), (Look.classic, String(localized: "Classic"))], selection: $app.look)
             Text("Changes right away, the island stays the same.")
-                .font(.system(size: 13))
+                .type(13)
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 2)
         }
@@ -117,7 +117,7 @@ struct PackChoice: View {
 
     var body: some View {
         ChoiceGroup(String(localized: "Game")) {
-            HStack(spacing: 10) {
+            Pair {
                 PackCard(pack: .base, title: String(localized: "Base game"), detail: String(localized: "3–4 players\n19 tiles"),
                          selected: pack == .base) { pack = .base }
                 PackCard(pack: .ext, title: String(localized: "5–6 extension"), detail: String(localized: "5–6 players\n30 tiles"),
@@ -138,7 +138,7 @@ struct DistributionChoice: View {
             ChoicePills(options: [(Mode.balanced, String(localized: "Balanced")), (Mode.random, String(localized: "Random"))], selection: $mode)
 
             Text(mode == .balanced ? "Resources and luck are spread evenly over the island." : "No rules, pure luck. For those who like chaos.")
-                .font(.system(size: 13))
+                .type(13)
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 2)
 
@@ -174,16 +174,16 @@ private struct PackCard: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.display(17))
+                        .display(17)
                     Text(detail)
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                 }
             }
             .multilineTextAlignment(.leading)
             .foregroundStyle(Theme.text)
             .padding(14)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .card(face: selected ? Theme.selected : Theme.card, ink: selected ? Theme.accent : Theme.cardLine, line: selected ? 2.4 : 1.6)
             .contentShape(Rectangle())
         }
@@ -224,12 +224,13 @@ private struct RuleRow: View {
 
     var body: some View {
         Toggle(title, isOn: locked ? .constant(false) : $isOn)
-            .font(.system(size: 15, weight: .medium))
+            .type(15, .medium)
             .foregroundStyle(Theme.text)
             .toggleStyle(PrintToggleStyle())
             .disabled(locked)
             .opacity(locked ? 0.45 : 1)
             .padding(.horizontal, 14)
+            .padding(.vertical, 4)
             .frame(minHeight: 50)
     }
 }

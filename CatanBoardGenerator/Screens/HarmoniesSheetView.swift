@@ -61,7 +61,7 @@ struct HarmoniesSheetView: View {
                     total
                     tiles
                     Text("A mountain must touch another mountain. A field is two or more yellow together. A building needs 3 different colours around it.")
-                        .font(.system(size: 12))
+                        .type(12)
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     cards
@@ -74,6 +74,8 @@ struct HarmoniesSheetView: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .foregroundStyle(Theme.text)
+        // The whole sheet stays on one screen.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .sensoryFeedback(.selection, trigger: sheet)
         .alert("Another number", isPresented: $askOther) {
             TextField("A card's points", text: $otherText)
@@ -91,11 +93,11 @@ struct HarmoniesSheetView: View {
         ZStack {
             VStack(spacing: 1) {
                 Text(name)
-                    .font(.display(18))
+                    .display(18)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 Text(side == .river ? "Side A · river" : "Side B · islands")
-                    .font(.system(size: 12, weight: .medium))
+                    .type(12, .medium)
                     .foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 92)
@@ -123,7 +125,7 @@ struct HarmoniesSheetView: View {
             .joined(separator: " · ")
         return HStack(spacing: 14) {
             Text(verbatim: "\(points)")
-                .font(.display(40))
+                .display(40)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -136,7 +138,7 @@ struct HarmoniesSheetView: View {
                 .fill(Theme.cardLine.opacity(0.35))
                 .frame(width: 2, height: 38)
             Text(verbatim: lines.isEmpty ? String(localized: "Tap the tokens on the board; the sheet adds them up.") : lines)
-                .font(.system(size: 13, weight: .medium))
+                .type(13, .medium)
                 .foregroundStyle(Theme.soft)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
@@ -188,11 +190,11 @@ struct HarmoniesSheetView: View {
                     .interpolation(.high)
                     .frame(height: 51, alignment: .bottom)
                 Text(verbatim: title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .type(13, .semibold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(verbatim: caption)
-                    .font(.system(size: 11))
+                    .type(11)
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -204,7 +206,7 @@ struct HarmoniesSheetView: View {
             .overlay(alignment: .topTrailing) {
                 if count > 0 {
                     Text(verbatim: "\(count)")
-                        .font(.display(17))
+                        .display(17)
                         .monospacedDigit()
                         .foregroundStyle(Theme.onAccent)
                         .contentTransition(.numericText())
@@ -251,7 +253,7 @@ struct HarmoniesSheetView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Animal cards").sectionLabel()
                     Text("Tap the number on each card's highest emptied space.")
-                        .font(.system(size: 12))
+                        .type(12)
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -264,7 +266,7 @@ struct HarmoniesSheetView: View {
                             sheet.cards.append(points)
                         } label: {
                             Text(verbatim: "\(points)")
-                                .font(.system(size: 16, weight: .bold))
+                                .type(16, .bold)
                                 .monospacedDigit()
                                 .frame(maxWidth: .infinity, minHeight: 38)
                                 .background(PrintPlate(face: Theme.well, side: Theme.edge, depth: 2.5, radius: 9, line: 1.5, ink: Theme.cardLine, seed: points))
@@ -282,7 +284,7 @@ struct HarmoniesSheetView: View {
                         } label: {
                             HStack(spacing: 5) {
                                 Text(verbatim: "\(points)")
-                                    .font(.system(size: 15, weight: .bold))
+                                    .type(15, .bold)
                                     .monospacedDigit()
                                 PrintIcon(.cross, size: 11)
                             }
@@ -300,7 +302,7 @@ struct HarmoniesSheetView: View {
                         askOther = true
                     } label: {
                         PrintLabel("Another number", icon: .plus, size: 12)
-                            .font(.system(size: 13, weight: .semibold))
+                            .type(13, .semibold)
                             .foregroundStyle(Theme.soft)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 34)

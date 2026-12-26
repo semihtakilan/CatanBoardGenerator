@@ -418,7 +418,8 @@ struct WorldPage<Content: View>: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     title
-                        .font(.display(38))
+                        .display(38)
+                        .onPicture()
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -445,7 +446,7 @@ struct WorldPage<Content: View>: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 title
-                    .font(.display(17, weight: .semibold))
+                    .display(17, .semibold)
                     .foregroundStyle(Theme.text)
                     .opacity(passed ? 1 : 0)
                     .accessibilityHidden(true)
@@ -600,7 +601,8 @@ struct WorldSign: View {
                     .minimumScaleFactor(0.7)
                     .frame(height: 40)
                 }
-                    .font(.system(size: 12, weight: .semibold))
+                    .type(12, .semibold)
+                    .onPicture()
                     .foregroundStyle(Theme.ink)
                     .padding(.top, 5)
                     .frame(width: Self.board.width * width, height: Self.board.height * width)

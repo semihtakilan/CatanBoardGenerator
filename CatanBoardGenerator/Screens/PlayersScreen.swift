@@ -34,17 +34,18 @@ struct PlayersScreen: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Games played and games won.")
-                            .font(.system(size: 15))
+                            .type(15)
                             .foregroundStyle(Theme.soft)
                         Spacer(minLength: 8)
                         if !players.isEmpty {
                             Text("\(players.count) players")
-                                .font(.system(size: 13))
+                                .type(13)
                                 .foregroundStyle(Theme.muted)
                         }
                     }
+                    .onPicture()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
                     if mixed {
                         GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, sign: $0.sign, slug: $0.slug) },
                                   selection: Binding(get: { filter }, set: { counted = $0 }))
@@ -129,10 +130,10 @@ struct PlayersScreen: View {
     private var empty: some View {
         VStack(spacing: 8) {
             Text("No players yet")
-                .font(.display(24))
+                .display(24)
                 .foregroundStyle(Theme.text)
             Text("Add the people at your table and give them photos. Who won how many games shows here.")
-                .font(.system(size: 15))
+                .type(15)
                 .foregroundStyle(Theme.soft)
                 .multilineTextAlignment(.center)
             Button("Add the first player") { showForm = true }
@@ -171,10 +172,10 @@ private struct Place: Identifiable {
 private struct MeTag: View {
     var body: some View {
         Text("You")
-            .font(.system(size: 11, weight: .bold))
+            .type(11, .bold)
             .foregroundStyle(Theme.onStrong)
             .padding(.horizontal, 7)
-            .frame(height: 18)
+            .frame(minHeight: 18)
             .background(HandCut(radius: 6, seed: 9, wobble: 0.4).fill(Theme.strong))
     }
 }
@@ -221,7 +222,7 @@ private struct StumpPlace: View {
             VStack(spacing: 1) {
                 HStack(spacing: 4) {
                     Text(place.record.name)
-                        .font(.display(first ? 18 : 16))
+                        .display(first ? 18 : 16)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if place.member && !place.me {
@@ -231,11 +232,11 @@ private struct StumpPlace: View {
                 HStack(spacing: 4) {
                     Crown(size: 13, color: place.record.wins > 0 ? Theme.crown : Theme.edge)
                     Text(verbatim: "\(place.record.wins)")
-                        .font(.display(16))
+                        .display(16)
                         .foregroundStyle(place.record.wins > 0 ? Theme.text : Theme.muted)
                 }
                 Text(place.record.games == 0 ? String(localized: "No games yet") : "\(place.record.gamesText) · \(place.record.rateText)")
-                    .font(.system(size: 11, weight: .medium))
+                    .type(11, .medium)
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -244,11 +245,12 @@ private struct StumpPlace: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .frame(width: label)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .card(radius: 12)
             .overlay(alignment: .topLeading) {
                 if let rank = place.rank {
                     Text(verbatim: "\(rank)")
-                        .font(.display(13, weight: .bold))
+                        .font(.display(13))
                         .foregroundStyle(Theme.onAccent)
                         .frame(width: 22, height: 22)
                         .background(PrintPlate(face: Theme.accent, side: Theme.accentDeep, depth: 2, radius: 11, line: 1.6, seed: 5))
@@ -321,9 +323,9 @@ private struct PlayerRow: View {
         let record = place.record
         HStack(spacing: 12) {
             Text(verbatim: place.rank.map(String.init) ?? "–")
-                .font(.display(16))
+                .display(16)
                 .foregroundStyle(place.leads ? Theme.crown : Theme.muted)
-                .frame(width: 20)
+                .frame(minWidth: 20)
             Avatar(name: record.name, photo: place.photo, size: 50, highlighted: place.leads)
                 .overlay(Circle().strokeBorder(place.leads ? Theme.crown : .clear, lineWidth: 2.5))
                 .overlay(alignment: .top) {
@@ -332,8 +334,9 @@ private struct PlayerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(record.name)
-                        .font(.display(18))
+                        .display(18)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     if place.me {
                         MeTag()
                     } else if place.member {
@@ -343,16 +346,15 @@ private struct PlayerRow: View {
                     }
                 }
                 Text(record.games == 0 ? String(localized: "No games yet") : String(localized: "\(record.gamesText) · \(record.rateText) win rate"))
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .buttonWords(.leading)
             }
             Spacer(minLength: 4)
             HStack(spacing: 4) {
                 Crown(size: 15, color: record.wins > 0 ? Theme.crown : Theme.edge)
                 Text(verbatim: "\(record.wins)")
-                    .font(.display(19))
+                    .display(19)
                     .foregroundStyle(record.wins > 0 ? Theme.text : Theme.muted)
             }
             PrintIcon(.forward, size: 15)
@@ -361,6 +363,7 @@ private struct PlayerRow: View {
         .foregroundStyle(Theme.text)
         .padding(.leading, 12)
         .padding(.trailing, 14)
+        .padding(.vertical, 8)
         .frame(minHeight: 74)
         .card(radius: 18)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -443,13 +446,13 @@ struct PlayerScreen: View {
                         }
                         .padding(.top, 26)
                     Text(player.name)
-                        .font(.display(30))
+                        .display(30)
                     Text(standing(record, rank: rank, leads: leads))
-                        .font(.system(size: 14, weight: .medium))
+                        .type(14, .medium)
                         .foregroundStyle(Theme.muted)
                     if party.inParty && player.isShared && player.ownerID != nil {
                         PrintLabel(party.isMe(player) ? "Your profile in the party" : "In the party", icon: .people, size: 17)
-                            .font(.system(size: 13, weight: .semibold))
+                            .type(13, .semibold)
                             .foregroundStyle(Theme.accent)
                             .padding(.top, 2)
                     }
@@ -474,7 +477,7 @@ struct PlayerScreen: View {
                                 .foregroundStyle(Theme.soft)
                         }
                     }
-                    .font(.system(size: 14, weight: .medium))
+                    .type(14, .medium)
                     .padding(.horizontal, 2)
                 }
 
@@ -532,14 +535,14 @@ private struct Figure: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(value)
-                    .font(.display(28))
+                    .display(28)
                     .foregroundStyle(Theme.text)
                 Spacer(minLength: 4)
                 PrintIcon(icon, size: 24)
                     .foregroundStyle(icon == .crown ? Theme.crown : Theme.accent)
             }
             Text(label)
-                .font(.system(size: 13))
+                .type(13)
                 .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -563,10 +566,10 @@ private struct GameRow: View {
                 .inkFrame(radius: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text(memory.displayTitle)
-                    .font(.system(size: 15, weight: .semibold))
-                    .lineLimit(1)
+                    .type(15, .semibold)
+                    .buttonWords(.leading)
                 Text(memory.date.longDay)
-                    .font(.system(size: 12))
+                    .type(12)
                     .foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 4)
@@ -577,6 +580,7 @@ private struct GameRow: View {
         .foregroundStyle(Theme.text)
         .padding(.leading, 8)
         .padding(.trailing, 14)
+        .padding(.vertical, 8)
         .frame(minHeight: 68)
         .card()
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))

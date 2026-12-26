@@ -72,6 +72,8 @@ struct HandSheet: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .foregroundStyle(Theme.text)
+        // The cards carry their own large numbers; the words leave them their room.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .sensoryFeedback(.selection, trigger: hand)
     }
 
@@ -79,11 +81,11 @@ struct HandSheet: View {
         ZStack {
             VStack(spacing: 1) {
                 Text(name)
-                    .font(.display(18))
+                    .display(18)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 Text("Round \(counter.game?.roundNumber ?? 1)")
-                    .font(.system(size: 12, weight: .medium))
+                    .type(12, .medium)
                     .foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 92)
@@ -106,7 +108,7 @@ struct HandSheet: View {
     private var points: some View {
         HStack(spacing: 10) {
             Text(verbatim: "\(hand.points)")
-                .font(.display(40))
+                .display(40)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -118,7 +120,7 @@ struct HandSheet: View {
                 .accessibilityIdentifier("hand.points")
             HandCut(radius: 1, seed: 9).fill(Theme.edge).frame(width: 2.4, height: 38).accessibilityHidden(true)
             Text(sum)
-                .font(.system(size: 13.5, weight: .medium))
+                .type(13.5, .medium)
                 .foregroundStyle(hand.bust ? Theme.warn : Theme.soft)
                 .lineLimit(3)
                 .minimumScaleFactor(0.75)
@@ -163,7 +165,7 @@ struct HandSheet: View {
                         if hand.bust { PrintDisc(icon: .check, size: 20, face: Theme.card, tint: Theme.warn, flat: true).offset(x: 13, y: 3) }
                     }
                 Text("Bust")
-                    .font(.system(size: 15, weight: .bold))
+                    .type(15, .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

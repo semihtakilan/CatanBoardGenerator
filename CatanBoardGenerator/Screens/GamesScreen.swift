@@ -16,7 +16,10 @@ struct GamesScreen: View {
         WorldPage(title: Text("tab.games"), barred: false) { room in
             VStack(alignment: .leading, spacing: 0) {
                 Text("What are you playing tonight?")
-                    .font(.system(size: 15))
+                    .type(15)
+                    .onPicture()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(Theme.soft)
                     .padding(.horizontal, 20)
                     .frame(height: Self.question, alignment: .top)
@@ -119,6 +122,7 @@ private struct GameRoad: View {
                         .frame(width: width, height: token)
                 }
                 .buttonStyle(StopStyle())
+                .onPicture()
                 .accessibilityIdentifier(stop.id)
                 .offset(y: pace * CGFloat(index))
             }
@@ -171,12 +175,12 @@ private struct StopView: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: stop.kind.name)
-                    .font(.display(21))
+                    .display(21)
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(verbatim: stop.isOn ? stop.status : stop.what)
-                    .font(.system(size: 13.5, weight: stop.isOn ? .semibold : .medium))
+                    .type(13.5, stop.isOn ? .semibold : .medium)
                     .foregroundStyle(stop.isOn ? Theme.accent : Theme.soft)
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)

@@ -265,10 +265,9 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let down = configuration.isPressed
         configuration.label
-            .font(.system(size: 17, weight: .bold))
+            .type(17, .bold)
             .foregroundStyle(Theme.onAccent)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .buttonWords()
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(PrintPlate(face: Theme.accent, side: Theme.accentDeep, depth: down ? 0 : 5, line: 2.4, gouged: true))
@@ -285,10 +284,9 @@ struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let down = configuration.isPressed
         configuration.label
-            .font(.system(size: 17, weight: .semibold))
+            .type(17, .semibold)
             .foregroundStyle(Theme.strong)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .buttonWords()
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(PrintPlate(face: Theme.card, side: Theme.edge, depth: down ? 0 : 4, ink: Theme.cardLine, seed: 11))
@@ -306,9 +304,9 @@ struct SmallButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let down = configuration.isPressed
         configuration.label
-            .font(.system(size: 15, weight: .bold))
+            .type(15, .bold)
             .foregroundStyle(strong ? Theme.onAccent : Theme.strong)
-            .lineLimit(1)
+            .buttonWords()
             .padding(.horizontal, 14)
             .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 42 : 34)
             .background(PrintPlate(face: strong ? Theme.accent : Theme.card, side: strong ? Theme.accentDeep : Theme.edge, depth: down ? 0 : 3,
@@ -323,7 +321,7 @@ struct SmallButtonStyle: ButtonStyle {
 struct WarnButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .semibold))
+            .type(16, .semibold)
             .foregroundStyle(Theme.warn)
             .opacity(configuration.isPressed ? 0.5 : 1)
             .frame(maxWidth: .infinity, minHeight: 48)
@@ -347,7 +345,10 @@ struct ChoicePills<Value: Hashable>: View {
                     withAnimation(.snappy(duration: 0.2)) { selection = option.value }
                 } label: {
                     Text(option.title)
-                        .font(.system(size: compact ? 14 : 15, weight: .semibold))
+                        .type(compact ? 14 : 15, .semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 4)
                         .foregroundStyle(on ? Theme.onStrong : Theme.soft)
                         .frame(maxWidth: .infinity, minHeight: compact ? 34 : 40)
                         .background {

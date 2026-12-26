@@ -64,7 +64,7 @@ struct PlayerFormView: View {
                             .accessibilityLabel("Player's name")
                         if taken {
                             Text("There is already a player with this name.")
-                                .font(.system(size: 13))
+                                .type(13)
                                 .foregroundStyle(Theme.warn)
                         }
                     }
@@ -110,23 +110,22 @@ struct PlayerFormView: View {
     private var header: some View {
         ZStack {
             Text(editing == nil ? "New player" : "Edit player")
-                .font(.display(18))
-                .foregroundStyle(Theme.text)
-                .accessibilityAddTraits(.isHeader)
+                .sheetTitle()
             HStack {
                 Button("Cancel") { dismiss() }
-                    .font(.system(size: 17))
+                    .type(17)
                     .foregroundStyle(Theme.muted)
                     .frame(minHeight: 44)
                 Spacer()
                 Button("Save", action: save)
-                    .font(.system(size: 17, weight: .bold))
+                    .type(17, .bold)
                     .foregroundStyle(Theme.accent)
                     .frame(minHeight: 44)
                     .opacity(canSave ? 1 : 0.45)
                     .disabled(!canSave)
             }
         }
+            .onPicture()
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 2)
@@ -144,7 +143,7 @@ struct PlayerFormView: View {
             }
             .padding(.top, 10)
 
-            HStack(spacing: 10) {
+            Pair {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
                     Button {
                         showCamera = true
@@ -163,13 +162,13 @@ struct PlayerFormView: View {
 
             if photo != nil {
                 Button("Remove photo") { photo = nil }
-                    .font(.system(size: 14, weight: .semibold))
+                    .type(14, .semibold)
                     .foregroundStyle(Theme.warn)
-                    .frame(minHeight: 36)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
             if photoFailed {
                 Text("The photo could not be loaded. Try another one.")
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.warn)
             }
         }

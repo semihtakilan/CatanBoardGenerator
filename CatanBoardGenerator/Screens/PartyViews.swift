@@ -37,9 +37,9 @@ struct PartyCard: View {
                 PrintDisc(icon: .group, size: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Start a party")
-                        .font(.display(17))
+                        .display(17)
                     Text("Share memories with your group and comment on them.")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.leading)
                 }
@@ -67,9 +67,9 @@ struct PartyCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Party")
-                        .font(.display(19))
+                        .display(19)
                     Text("\(members.count) members · \(party.status)")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                 }
                 Spacer(minLength: 8)
@@ -165,6 +165,7 @@ struct ProfileDraft {
 
 /// Faces to pick from and a field for a name that is not among them.
 struct ProfilePicker: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let candidates: [Player]
     /// Names that are already somebody's profile.
     let taken: [String]
@@ -181,7 +182,7 @@ struct ProfilePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !candidates.isEmpty {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
+                LazyVGrid(columns: .faces(typeSize), spacing: 12) {
                     ForEach(candidates) { player in
                         let on = draft.picked?.persistentModelID == player.persistentModelID
                         Button {
@@ -210,7 +211,7 @@ struct ProfilePicker: View {
                 .card()
 
                 Text("Not on the list?")
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 4)
             }
@@ -231,7 +232,7 @@ struct ProfilePicker: View {
 
             if ProfilePicker.clash(draft, taken: taken) {
                 Text("Someone in the party already goes by this name.")
-                    .font(.system(size: 13))
+                    .type(13)
                     .foregroundStyle(Theme.warn)
             }
         }
@@ -256,18 +257,17 @@ struct PartySetupSheet: View {
         VStack(spacing: 0) {
             ZStack {
                 Text("Start a party")
-                    .font(.display(18))
-                    .foregroundStyle(Theme.text)
-                    .accessibilityAddTraits(.isHeader)
+                    .sheetTitle()
                 HStack {
                     Button("Cancel") { dismiss() }
-                        .font(.system(size: 17))
+                        .type(17)
                         .foregroundStyle(Theme.muted)
                         .frame(minHeight: 44)
                         .disabled(working)
                     Spacer()
                 }
             }
+                .onPicture()
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 2)
@@ -295,7 +295,7 @@ struct PartySetupSheet: View {
                             PrintIcon(.cloudAlert, size: 22)
                             Text(PartySetupSheet.reason(availability))
                         }
-                            .font(.system(size: 14, weight: .medium))
+                            .type(14, .medium)
                             .foregroundStyle(Theme.warn)
                     }
 
@@ -310,7 +310,7 @@ struct PartySetupSheet: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!canStart)
                         Text("The party is kept in iCloud, in your own account. Nobody outside the party can read it.")
-                            .font(.system(size: 13))
+                            .type(13)
                             .foregroundStyle(Theme.muted)
                             .multilineTextAlignment(.center)
                     }
@@ -366,7 +366,7 @@ private struct PartyPoint: View {
                 .padding(.top, 2)
                 .accessibilityHidden(true)
             Text(text)
-                .font(.system(size: 15))
+                .type(15)
                 .foregroundStyle(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -388,7 +388,7 @@ struct PartyJoinSheet: View {
                 VStack(spacing: 14) {
                     ProgressView()
                     Text("Joining the party…")
-                        .font(.display(20))
+                        .display(20)
                         .foregroundStyle(Theme.text)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -408,17 +408,16 @@ struct PartyJoinSheet: View {
         return VStack(spacing: 0) {
             ZStack {
                 Text("You are in the party")
-                    .font(.display(18))
-                    .foregroundStyle(Theme.text)
-                    .accessibilityAddTraits(.isHeader)
+                    .sheetTitle()
                 HStack {
                     Button("Later") { party.joining = nil }
-                        .font(.system(size: 17))
+                        .type(17)
                         .foregroundStyle(Theme.muted)
                         .frame(minHeight: 44)
                     Spacer()
                 }
             }
+                .onPicture()
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 2)
@@ -447,7 +446,7 @@ struct PartyJoinSheet: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!ready)
                         Text("Your comments carry this name and photo.")
-                            .font(.system(size: 13))
+                            .type(13)
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -476,7 +475,7 @@ struct ShareMark: View {
                 PrintIcon(.talk, size: 12)
                     .padding(.leading, 2)
                 Text(verbatim: "\(comments)")
-                    .font(.system(size: 12, weight: .bold))
+                    .type(12, .bold)
             }
         }
         .foregroundStyle(Theme.soft)
@@ -511,7 +510,7 @@ struct CommentsSection: View {
             Text("Comments").sectionLabel()
             if comments.isEmpty {
                 Text("No comments yet. Write the first one.")
-                    .font(.system(size: 14))
+                    .type(14)
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .card()
@@ -537,15 +536,15 @@ struct CommentsSection: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(name)
-                        .font(.system(size: 14, weight: .bold))
+                        .type(14, .bold)
                         .lineLimit(1)
                     Text(comment.createdAt.formatted(.relative(presentation: .named)))
-                        .font(.system(size: 12))
+                        .type(12)
                         .foregroundStyle(Theme.muted)
                         .lineLimit(1)
                 }
                 Text(comment.text)
-                    .font(.system(size: 15))
+                    .type(15)
                     .lineSpacing(2)
                     .foregroundStyle(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)

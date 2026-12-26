@@ -85,7 +85,8 @@ struct WinnerBadge: View {
         HStack(spacing: 6) {
             Crown(size: 15, color: Theme.highlight)
             Text("Winner · \(name)")
-                .font(.system(size: 13, weight: .bold))
+                .type(13, .bold)
+                .onPicture()
                 .lineLimit(1)
         }
         .foregroundStyle(Theme.onAccent)
@@ -162,7 +163,10 @@ struct MemoriesScreen: View {
 
     private var about: some View {
         Text("Each game's photo and winner.")
-            .font(.system(size: 15))
+            .type(15)
+            .onPicture()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(Theme.soft)
             .padding(.horizontal, 20)
     }
@@ -184,9 +188,9 @@ struct MemoriesScreen: View {
                 .offset(y: end * unit)
             VStack(spacing: 7) {
                 Text("No memories yet")
-                    .font(.display(25))
+                    .display(25)
                 Text("When the first game ends, add its winner, photo and story here.")
-                    .font(.system(size: 15, weight: .medium))
+                    .type(15, .medium)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Add the first memory") { showForm = true }
@@ -523,6 +527,8 @@ private struct PrintedPhoto: View {
         .padding(1)
         .drawingGroup()
         .padding(-1)
+        // As large as its place on the line allows; its own page follows the text size.
+        .dynamicTypeSize(.large)
         .shadow(color: Color(light: 0x2B180A, dark: 0x000000).opacity(0.34), radius: 5 * unit, x: 2.5 * unit, y: 6 * unit)
         .contentShape(sheet)
         if size == .newest {
@@ -618,6 +624,7 @@ private struct PrintedPhoto: View {
 // MARK: Detail
 
 struct MemoryDetailScreen: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let memory: GameMemory
 
     @EnvironmentObject private var app: AppState
@@ -726,13 +733,13 @@ struct MemoryDetailScreen: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(verbatim: memory.date.longDay)
-                        .font(.system(size: 13, weight: .semibold))
+                        .type(13, .semibold)
                         .foregroundStyle(Theme.muted)
                     Text(memory.displayTitle)
-                        .font(.display(30))
+                        .display(30)
                     if !memory.note.isEmpty {
                         Text(memory.note)
-                            .font(.system(size: 15))
+                            .type(15)
                             .lineSpacing(3)
                             .foregroundStyle(Theme.soft)
                     }
@@ -741,7 +748,7 @@ struct MemoryDetailScreen: View {
                             PrintIcon(memory.isShared ? .people : .lock, size: 16)
                             Text(verbatim: sharing)
                         }
-                            .font(.system(size: 13, weight: .medium))
+                            .type(13, .medium)
                             .foregroundStyle(Theme.muted)
                             .padding(.top, 2)
                     }
@@ -763,7 +770,7 @@ struct MemoryDetailScreen: View {
                     let photos = players.photos
                     VStack(alignment: .leading, spacing: 8) {
                         Text("At the table").sectionLabel()
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 12) {
+                        LazyVGrid(columns: .faces(typeSize), spacing: 12) {
                             ForEach(memory.table, id: \.self) { name in
                                 FaceCell(name: name, photo: photos[name], size: 52, crowned: name == memory.winner)
                                     .accessibilityElement(children: .ignore)
@@ -786,9 +793,9 @@ struct MemoryDetailScreen: View {
                                 .inkFrame(radius: 10)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("That night's board")
-                                    .font(.display(17))
+                                    .display(17)
                                 Text(board.label)
-                                    .font(.system(size: 12))
+                                    .type(12)
                                     .foregroundStyle(Theme.muted)
                             }
                             Spacer()
@@ -797,6 +804,7 @@ struct MemoryDetailScreen: View {
                         }
                         .padding(.leading, 10)
                         .padding(.trailing, 14)
+                        .padding(.vertical, 8)
                         .frame(minHeight: 64)
                         .card()
                     }

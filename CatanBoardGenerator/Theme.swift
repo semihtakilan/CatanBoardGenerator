@@ -108,6 +108,8 @@ enum Theme {
 
 extension Font {
     /// The serif used for titles, like the lettering on a game box.
+    /// At this size whatever the phone's text size: for words that are part of a picture.
+    /// Everything else uses `type` and `display` on the view.
     static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
         .system(size: size, weight: weight, design: .serif)
     }
@@ -175,7 +177,7 @@ extension Date {
 extension View {
     /// The small heading above a group ("Game", "Distribution").
     func sectionLabel() -> some View {
-        self.font(.system(size: 12, weight: .bold))
+        self.type(12, .bold)
             .kerning(1.2)
             .textCase(.uppercase)
             .foregroundStyle(Theme.muted)
@@ -190,5 +192,89 @@ struct Crown: View {
     var body: some View {
         PrintIcon(.crown, size: size * 1.1)
             .foregroundStyle(color)
+    }
+}
+
+// MARK: - Text size
+
+extension View {
+    /// Words at this size, larger or smaller with the phone's text size.
+    func type(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
+        modifier(ScaledType(size: size, weight: weight, design: .default))
+    }
+
+    /// The same for titles, names and numbers, in the app's serif.
+    func display(_ size: CGFloat, _ weight: Font.Weight = .bold) -> some View {
+        modifier(ScaledType(size: size, weight: weight, design: .serif))
+    }
+}
+
+private struct ScaledType: ViewModifier {
+    let size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: scaled, weight: weight, design: design))
+    }
+
+    /// Large words grow less than small ones, as the system's own do.
+    private var scaled: CGFloat {
+        let style: UIFont.TextStyle = size >= 28 ? .largeTitle : size >= 20 ? .title2 : size >= 14 ? .body : .footnote
+        return UIFontMetrics(forTextStyle: style)
+            .scaledValue(for: size, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize)))
+    }
+}
+
+extension View {
+    /// The words on a button, and others with little room: on one line, or on two once they are very large.
+    func buttonWords(_ alignment: TextAlignment = .center) -> some View { modifier(ButtonWords(alignment: alignment)) }
+
+    /// A limit for words that share their place with a picture.
+    func onPicture() -> some View { dynamicTypeSize(...DynamicTypeSize.xxLarge) }
+
+    /// The same for the title of a sheet, between the buttons at its top.
+    func sheetTitle() -> some View {
+        display(18)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 74)
+            .foregroundStyle(Theme.text)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct ButtonWords: ViewModifier {
+    let alignment: TextAlignment
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            .minimumScaleFactor(typeSize > .xLarge ? 0.6 : 0.8)
+            .multilineTextAlignment(alignment)
+    }
+}
+
+/// Side by side, or one under the other once the words are too large for that.
+struct Pair<Content: View>: View {
+    var spacing: CGFloat = 10
+    var alignment: HorizontalAlignment = .center
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: alignment, spacing: spacing)) : AnyLayout(HStackLayout(spacing: spacing))
+        layout { content }
+            // Equally high side by side.
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension Array where Element == GridItem {
+    /// Faces with their names under them: four in a row, or two once the names are very large.
+    static func faces(_ typeSize: DynamicTypeSize) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 4)
     }
 }

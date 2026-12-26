@@ -40,7 +40,7 @@ private struct CounterSetup: View {
     var body: some View {
         LandPage(land: .flip7) {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 14) {
+                Pair(spacing: 14, alignment: .leading) {
                     Image("Flip7Emblem")
                         .resizable()
                         .interpolation(.high)
@@ -49,9 +49,9 @@ private struct CounterSetup: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Score counter")
-                            .font(.display(22))
+                            .display(22)
                         Text("Tap the cards each player turned up. The counter adds them up, round after round, until someone reaches \(Flip7.target).")
-                            .font(.system(size: 14))
+                            .type(14)
                             .foregroundStyle(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -71,7 +71,7 @@ private struct CounterSetup: View {
                         .disabled(table.count < 2)
                     if table.count < 2 {
                         Text("Pick at least two players.")
-                            .font(.system(size: 13))
+                            .type(13)
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -117,14 +117,19 @@ private struct CounterRound: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Round \(game.roundNumber)")
-                        .font(.display(26))
+                        .display(26)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     Text(verbatim: "Flip 7 · \(Flip7.target)")
-                        .font(.system(size: 12, weight: .semibold))
+                        .type(12, .semibold)
                         .foregroundStyle(Theme.muted)
                         .accessibilityHidden(true)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .padding(.bottom, 4)
 
                 ForEach(Array(game.players.enumerated()), id: \.offset) { seat, name in
@@ -155,7 +160,8 @@ private struct CounterRound: View {
                 // Nobody has to enter a hand that scored nothing.
                 if !game.roundIsComplete {
                     Text(game.roundIsEmpty ? String(localized: "Tap a player to enter their cards.") : String(localized: "Players without cards get 0 points."))
-                        .font(.system(size: 14, weight: .semibold))
+                        .type(14, .semibold)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .foregroundStyle(Theme.text)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -235,16 +241,17 @@ private struct SeatRow: View {
         HStack(spacing: 12) {
             if let rank {
                 Text(verbatim: "\(rank)")
-                    .font(.display(16))
+                    .display(16)
                     .foregroundStyle(leads ? Theme.crown : Theme.muted)
-                    .frame(width: 18)
+                    .frame(minWidth: 18)
             }
             Avatar(name: name, photo: photo, size: 44, highlighted: leads)
                 .overlay(Circle().strokeBorder(leads ? Theme.crown : .clear, lineWidth: 2))
             VStack(alignment: .leading, spacing: 6) {
                 Text(name)
-                    .font(.system(size: 16, weight: .semibold))
+                    .type(16, .semibold)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 // How far along to the end of the game.
                 PrintMeter(share: CGFloat(total) / CGFloat(Flip7.target), color: leads ? Theme.crown : Theme.forest)
                 .accessibilityHidden(true)
@@ -252,12 +259,13 @@ private struct SeatRow: View {
             Spacer(minLength: 2)
             chip
             Text(verbatim: "\(total)")
-                .font(.display(24))
+                .display(24)
                 .monospacedDigit()
                 .frame(minWidth: 46, alignment: .trailing)
         }
         .padding(.leading, 10)
         .padding(.trailing, 14)
+        .padding(.vertical, 8)
         .frame(minHeight: 70)
         .card()
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -270,11 +278,11 @@ private struct SeatRow: View {
     @ViewBuilder private var chip: some View {
         if let hand {
             Text(hand.bust ? String(localized: "Bust") : "+\(hand.points)")
-                .font(.system(size: 14, weight: .bold))
+                .type(14, .bold)
                 .monospacedDigit()
                 .foregroundStyle(hand.bust ? Theme.warn : Theme.good)
                 .padding(.horizontal, 10)
-                .frame(height: 32)
+                .frame(minHeight: 32)
                 .background(PrintPlate(face: Theme.well, radius: 9, line: 1.6, ink: hand.bust ? Theme.warn : Theme.good, seed: 65))
         } else {
             PrintDisc(icon: .plus, size: 36)
@@ -313,11 +321,11 @@ private struct CounterResult: View {
                         .padding(.top, 22)
                         .padding(.bottom, 4)
                     Text("\(winner) won")
-                        .font(.display(30))
+                        .display(30)
                         .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
                     Text("\(scores.places.first?.total ?? 0) points in \(game.rounds.count) rounds")
-                        .font(.system(size: 14, weight: .medium))
+                        .type(14, .medium)
                         .foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity)
@@ -337,9 +345,9 @@ private struct CounterResult: View {
                                 .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Share with the party")
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .type(15, .semibold)
                                 Text(share ? "Everyone in the party sees it and can comment." : "Stays only on this phone.")
-                                    .font(.system(size: 12))
+                                    .type(12)
                                     .foregroundStyle(Theme.muted)
                             }
                         }
@@ -347,6 +355,7 @@ private struct CounterResult: View {
                     .toggleStyle(PrintToggleStyle())
                     .padding(.leading, 10)
                     .padding(.trailing, 14)
+                    .padding(.vertical, 8)
                     .frame(minHeight: 64)
                     .card()
                 }
@@ -357,7 +366,7 @@ private struct CounterResult: View {
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     Text("A photo and the story can be added to the memory afterwards.")
-                        .font(.system(size: 13))
+                        .type(13)
                         .foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.center)
                     Button { counter.reopenRound() } label: { PrintLabel("Take back the last round", icon: .undo) }
