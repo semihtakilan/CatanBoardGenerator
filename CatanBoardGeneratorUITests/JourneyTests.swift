@@ -931,6 +931,8 @@ final class JourneyTests: XCTestCase {
         app.swipeDown()
 
         // A game the app has no tool for is named here, and needs its name.
+        // It stands last in a row that is scrolled sideways.
+        for _ in 0..<4 where !app.buttons["pick.new"].isHittable { app.buttons["pick.harmonies"].swipeLeft(velocity: .slow) }
         app.buttons["pick.new"].tap()
         let name = app.textFields["Oyunun adı"]
         expect(name)
@@ -964,6 +966,7 @@ final class JourneyTests: XCTestCase {
         let again = app.buttons.matching(NSPredicate(format: "identifier == 'pick.other' AND label == 'Tabu'")).firstMatch
         expect(again)
         XCTAssertTrue(again.isSelected)
+        XCTAssertTrue(again.isHittable, "the game picked is in sight")
         app.buttons["Vazgeç"].tap()
         expectGone(text("Yeni anı"))
 
@@ -972,6 +975,7 @@ final class JourneyTests: XCTestCase {
         expect(app.buttons["pick.all"])
         let only = app.buttons.matching(NSPredicate(format: "identifier == 'pick.other' AND label == 'Tabu'")).firstMatch
         expect(only)
+        for _ in 0..<4 where !only.isHittable { app.buttons["pick.harmonies"].swipeLeft(velocity: .slow) }
         only.tap()
         XCTAssertTrue(only.isSelected)
         snap("oyuncular-tek-oyun")
