@@ -1,9 +1,11 @@
-Board Night is now Tablefolk: a new name and a new icon, the same app with everything you saved.
+Board Night is now Tablefolk! A new name, a new icon and a freshly drawn app. Everything you saved is still here.
 
-A new Games tab: each game's own tool, one card each. Pick a game and you are in it.
-• Island setup: the map and the step-by-step setup you know, now on its card.
-• Score counter for card games: tap the cards each player turned up; the round is added up for you.
-• Totals and places stay on screen until the game is over; the finished game becomes a memory with its scores.
-• Memories carry a stamp of their game, and a new memory says which game it was.
-• The standings can be seen game by game.
-• The app tells you about a new version when you come back to it, not only when it opens.
+• A new Games tab: one road, with each game's own tool along it.
+• A score counter for card games: tap the cards that were turned up and the round adds itself up.
+• An end-of-game score sheet for token games of trees, mountains and animals.
+• A finished game joins your memories with its scores.
+• Memories now hang like photos on a line. Each carries the stamp of its game, and you can add any other game by name.
+• Players stand on a podium, and you can see the standings game by game.
+• You choose the box and the layout before the island is built.
+
+Have a good game!

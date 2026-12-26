@@ -1,1 +1,1 @@
-Balanced hex map & game log
+Score keeper & fair island map

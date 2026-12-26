@@ -1,39 +1,39 @@
 Bu uygulamayı arkadaşım Yunus için geliştirdim!
 
-Tablefolk, altıgen karolu ada kutu oyununu saniyeler içinde masaya hazırlar, kart oyunlarında puanları sayar ve her oyun gecesini sonradan hatırlamanı sağlar.
+Bu akşam ne oynuyoruz? Tablefolk masanın hazırlığını ve hesabını üstlenir, size oynamak kalır. Adayı kurar, puanları toplar, geceyi hatırlar.
 
-ADA KUR
-• Tek dokunuşla yeni bir ada: 3–4 kişilik temel oyun (19 parça) ya da 5–6 kişilik genişleme (30 parça) için.
-• Dengeli mod kaynakları ve şansı adaya eşit yayar, 6 ve 8'leri birbirinden ayırır. Rastgele mod her şeyi şansa bırakır.
+ADİL ADA, KAVGA YOK
+• Altıgen karolu ada oyunu için tek dokunuşla yeni bir harita: 3–4 kişilik temel oyun (19 karo) ya da 5–6 kişilik genişleme (30 karo).
+• Dengeli dağılım kaynakları ve şansı adaya eşit yayar. Kaos sevenler için rastgele dağılım da var.
 • Denge puanı, adanın ne kadar adil olduğunu kaynak kaynak gösterir.
-• Limanları da karıştır ya da yerlerinde bırak.
+• Kurulum adım adım ilerler: önce karolar, sonra sayı pulları, sonra limanlar. Yarıda bırakırsan kaldığın yerden sürer.
+• Tahta iki görünümde: 3D baskı set ya da klasik karton.
 
-ADIM ADIM DİZ
-• Kurulum her seferinde tek parça gösterir: önce karolar ve yerleri, sonra sayı pulları sırasıyla, sonra limanlar.
-• Uygulamayı yarıda kapatırsan kaldığın yerden açılır.
-• Tahta için iki görünüm: 3D baskı set ve klasik düz tahta. Yakından bakmak için iki parmakla ya da çift dokunarak yakınlaştır.
+KARTI SEN AÇ, HESABI BIRAK
+• Kart oyunu sayacı: her oyuncunun açtığı kartlara dokun, turun puanı kendiliğinden toplansın.
+• Toplamlar ve sıralama oyun bitene kadar gözünün önünde.
 
-PUANLARI SAY
-• Kart oyunları için sayaç: her oyuncunun açtığı kartlara dokun, turun puanını uygulama toplasın.
-• Toplamlar ve sıralama oyun bitene kadar tur tur ekranda durur.
-• Uygulamayı oyunun ortasında kapatırsan sayaç aynı turdan açılır.
-• Biten oyun kazananı ve puanlarıyla anılarına eklenir.
+ORMANI SEN KUR, PUANI BİZ SAYALIM
+• Ağaçlı, dağlı, hayvanlı pul oyunları için oyun sonu puan kâğıdı: her tahtadakileri say, toplamı kâğıt yapsın.
+• Berabere mi bitti? Kazananı belirlemene yardım eder.
+• Uygulamayı kapatsan da girdiğin puanlar yerinde durur.
 
-OYUNU HATIRLA
-• Her oyunu kazananı, masadakiler, bir fotoğraf, bir not ve oynandığı adayla birlikte kaydet.
-• Eski bir oyunun adasını yeniden aç.
+GÜZEL GECELER UNUTULMASIN
+• Her oyunu kazananı, masadakiler, bir fotoğraf ve hikâyesiyle sakla. Hangi oyunu oynadıysanız: adını yazman yeter.
+• Puanlar ve o gece kurulan ada da anıyla birlikte kalır.
+• Anılar ipe asılı fotoğraflar gibi dizilir, istersen oyun oyun bakarsın.
 
-GRUBUNU TANI
-• Oyuncularını fotoğraflarıyla ekle.
-• En çok kimin kazandığını, herkesin kazanma oranını ve en uzun galibiyet serisini gör.
+RÖVANŞ HAFTAYA
+• Masadakileri fotoğraflarıyla ekle. Kim kaç kez kazandı, kazanma oranı ne, kim üst üste kazanıyor: hepsi burada.
+• Kürsüde kimin durduğuna bütün oyunlarda ya da tek bir oyunda bak.
 
-BİRLİKTE OYNA
-• Bir parti kur, grubunu tek bağlantıyla davet et.
-• Parti için kaydedilen anılar herkesin telefonunda görünür, herkes altına yorum yazabilir.
-• Kendine saklamak istediğin oyunlar telefonunda kalır.
+GRUBUNLA PAYLAŞ
+• Bir parti kur, arkadaşlarını bağlantıyla davet et. Partiye kaydedilen anılar herkesin telefonunda görünür, herkes yorum yazabilir.
+• Paylaşmak istemediğin oyunlar sende kalır.
 
-SENİN
-• Üyelik yok, reklam yok, takip yok. Parti kurmadıkça girdiğin her şey telefonunda kalır. Parti iCloud'da saklanır, yalnızca üyeleri görür.
-• Açık ve koyu görünüm, Türkçe ve İngilizce.
+SENİN MASAN, SENİN VERİN
+• Reklam yok, üyelik yok, takip yok.
+• Parti kurmadıkça ya da bir partiye katılmadıkça girdiklerin yalnızca telefonunda durur. Parti iCloud'da saklanır, onu yalnızca üyeleri görür.
+• Türkçe ve İngilizce, açık ve koyu görünüm.
 
-Tablefolk, altıgen karolu ada kutu oyunları ve kart oyunları için bağımsız bir yardımcı uygulamadır. Hiçbir oyun yayıncısıyla bağlantısı, sponsorluğu ya da onayı yoktur. Bir oyun değildir: oynamak için kendi kutu oyununa ya da kartlarına ihtiyacın var.
+Tablefolk bağımsız bir yardımcı uygulamadır; hiçbir oyun yayıncısıyla bağlantısı, sponsorluğu ya da onayı yoktur. Kendisi bir oyun değildir: oynamak için kendi kutu oyununa ya da kartlarına ihtiyacın var.

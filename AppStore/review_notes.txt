@@ -1,30 +1,30 @@
 APP PURPOSE
-Tablefolk (called "Board Night: Island Setup" until this version) is a companion for game nights with board and card games the user already owns. It generates a layout for a hex-tile island board game, shows how to set it up step by step, keeps the score of a card game, and records the games played: who was at the table, who won, a photo and a note. Nothing is played inside the app.
+Tablefolk (called "Board Night: Island Setup" until this version) is a companion for game nights with board and card games the user already owns. It lays out the map of a hex-tile island game and shows how to set it up, keeps the score of two other games, and records each game: who played, who won, a photo and a note. Nothing is played inside the app.
 
 HOW TO REACH EVERYTHING (no account, no sign-in, no purchases)
-1. The Games tab lists the tools, one card each. "Catan" opens tonight's island; "Shuffle" builds another, the slider button opens its settings.
-2. "Set up step by step" walks through tiles, tokens and ports. "Done" leads to "Add a memory".
+1. The Games tab shows a road with one stop per tool. "Catan": choose the box and the layout, then "Build the island". "Shuffle" builds another; the slider button opens its settings, with the board's two looks.
+2. "Set up step by step" walks through tiles, tokens and ports.
 3. The Memories tab lists the recorded games. "+" adds one (who played, who won; photo, title, note optional).
 4. The Players tab lists the group with their wins. "+" adds a player.
-5. The switch above the board changes its look.
 
-COUNTER (new in 1.2)
-"Flip 7" on the Games tab is a score sheet for a card game played with real cards. Pick two or more players (names can be added), "Start counting", tap a player, tap the cards they turned up: the app adds up the round. "End round" closes it. At 200 points the result shows; "Save to memories" records it. The app deals or draws no cards.
+SCORING (new in 1.2)
+"Flip 7" on the Games tab is a score sheet for a card game played with real cards. Pick two or more players, "Start counting", tap a player, tap the cards they turned up: the app adds up the round. "End round" closes it. At 200 points the result shows; "Save to memories" records it. The app deals or draws no cards.
+"Harmonies" is an end-of-game score sheet for a board game: pick two to four players, "Start scoring", tap a player and count what their board holds. "Show the result", then "Save to memories".
 
 PARTIES (optional)
-A group can share its game nights through the members' own iCloud (CloudKit sharing). No sign-up, no developer server.
+A group shares its game nights through iCloud (CloudKit sharing). No sign-up, no developer server.
 1. Players tab > "Start a party": pick which player you are, then "Start the party". Needs iCloud signed in.
 2. "Invite friends" shares a link. A second device with another Apple Account and the app opens the link, joins and picks its player.
-3. Memories recorded in a party have a "Share with the party" switch (on by default). A shared memory appears on every member's phone, with comments at the bottom.
+3. Memories recorded in a party have a "Share with the party" switch (on by default). Shared, it appears on every member's phone with comments below.
 4. Only whoever added a shared memory can edit or delete it; a comment can be deleted by its writer.
 All but step 2 works with one device.
 
 USER-GENERATED CONTENT (guideline 1.2)
-A party is an invitation-only group: no public feed, no search, no contact with people one did not invite.
-- Report: "Report comment" in the "..." menu of another member's comment, and "Report memory" in the "..." menu at the top right of another member's memory. The report (text, author's name, date) opens as an e-mail to the developer, semihtakilan.dev@gmail.com, and is answered within 24 hours.
+A party is invitation-only: no public feed, no search.
+- Report: "Report comment" or "Report memory" in the "..." menu of what another member added. It opens as an e-mail to the developer, semihtakilan.dev@gmail.com, answered within 24 hours.
 - Block: "Hide this member" in the same menus removes that member's comments and memories at once. "Show hidden members" in the party's "..." menu (Players tab) undoes it.
 - Remove: authors can delete their comments and memories for everyone. Any member can leave; the founder can close the party, deleting it from iCloud.
-- The screens for starting and joining a party say that nothing offensive is to be shared.
+- The start and join screens say to share nothing offensive.
 
 PERMISSIONS
 - Camera: asked only on "Take a photo" in a memory or player form.
@@ -32,11 +32,11 @@ PERMISSIONS
 
 DATA AND NETWORK
 - The app collects no data. Without a party everything stays on the device. A party's players, memories and comments are in the founder's private iCloud database, shared with the invited members through CloudKit; the developer cannot read them. No analytics, no advertising.
-- Apart from iCloud for parties, the only network request goes to Apple's lookup (itunes.apple.com/lookup), at launch and on return to the app, to see whether a newer version is out; if so, an alert offers "Update" or "Later".
+- Apart from iCloud for parties, the only network request goes to Apple's lookup (itunes.apple.com/lookup), to see whether a newer version is out; if so, an alert offers "Update" or "Later".
 
 CONTENT
-- The app is not affiliated with or endorsed by any game publisher. Inside the app the names "Catan" and "Flip 7" only say which game a tool or a memory is for, and the Games tab says so; no logo, artwork or card design of a publisher is used.
-- All artwork is the developer's own: the 3D pieces are rendered from the developer's models, the resource pictures come from the developer's cards, the flat tiles were drawn for this app.
+- The app is not affiliated with or endorsed by any game publisher. Inside the app the names "Catan", "Flip 7" and "Harmonies" only say which game a tool or a memory is for, and the Games tab says so; no logo, artwork or card design of a publisher is used.
+- All artwork is the developer's own: the 3D pieces are rendered from the developer's models, the resource pictures come from the developer's cards, the flat tiles, scenes, emblems, cards and pieces were made for this app.
 
 REGIONS
 The same in every region. English and Turkish, by device language.

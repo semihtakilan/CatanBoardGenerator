@@ -1,9 +1,11 @@
-Board Night artık Tablefolk: yeni ad, yeni ikon; uygulama aynı, kaydettiğin her şey yerinde.
+Board Night artık Tablefolk! Yeni ad, yeni ikon, baştan çizilmiş bir uygulama. Kaydettiğin her şey yerinde.
 
-Yeni Oyunlar sekmesi: her oyunun kendi aracı, birer kart. Oyunu seç, içine gir.
-• Ada kurulumu: bildiğin harita ve adım adım dizme, artık kendi kartında.
-• Kart oyunları için puan sayacı: her oyuncunun açtığı kartlara dokun; turun puanı kendiliğinden toplanır.
-• Toplamlar ve sıralama oyun bitene kadar ekranda durur; biten oyun puanlarıyla bir anı olur.
-• Anılar oyunun damgasını taşır; yeni anı eklerken hangi oyun olduğu seçilir.
-• Sıralamaya oyun oyun bakılabilir.
-• Uygulama yeni sürümü yalnızca açılışta değil, geri döndüğünde de haber verir.
+• Yeni Oyunlar sekmesi: bir yol, üstünde her oyunun kendi aracı.
+• Kart oyunları için puan sayacı: açılan kartlara dokun, tur kendiliğinden toplansın.
+• Ağaçlı, dağlı, hayvanlı pul oyunları için oyun sonu puan kâğıdı.
+• Biten oyun, puanlarıyla birlikte anılarına eklenir.
+• Anılar artık ipe asılı fotoğraflar gibi duruyor. Her birinde oyunun damgası var, listede olmayan bir oyunu da adıyla ekleyebilirsin.
+• Oyuncular kürsüde: sıralamaya oyun oyun bakabilirsin.
+• Ada kurulmadan önce kutuyu ve dağılımı sen seçiyorsun.
+
+İyi oyunlar!

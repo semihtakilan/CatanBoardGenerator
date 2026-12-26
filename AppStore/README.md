@@ -6,12 +6,12 @@ hazır: paket kimliği, gizlilik bildirimi, şifreleme beyanı, ikon ve iki dil 
 | Bilgi | Değer |
 |---|---|
 | Telefondaki ad | Tablefolk |
-| Mağazadaki ad | Tablefolk: Board Game Night (iki dilde de aynı) |
+| Mağazadaki ad | Tablefolk: Board Game Night (en), Tablefolk: Kutu Oyunu Gecesi (tr) |
 | Paket kimliği (Bundle ID) | `com.semihtakilan.boardnight` |
 | SKU | `boardnight-ios` |
 | Ana dil | English (U.S.), ek dil: Turkish |
 | Cihaz | Yalnızca iPhone, dikey, iOS 17 ve üstü |
-| Sürüm | 1.0 |
+| Sürüm | 1.2 (mağazada 1.1) |
 
 Paket kimliği ilk yüklemeden sonra değiştirilemez.
 
@@ -19,7 +19,8 @@ Paket kimliği ilk yüklemeden sonra değiştirilemez.
 
 Uygulama 1.1'e kadar "Board Night" adını taşıdı. O ad mağazada başka bir hesapta kullanıldığı için App Store Connect onu
 kabul etmedi; mağazada "Board Night: Island Setup" yazıyordu. Yeni ad 1.2 ile birlikte
-App Store Connect'e girilecek, **orada henüz denenmedi**. Paket kimliği, SKU, iCloud
+App Store Connect'e girilecek, **orada henüz denenmedi**
+(26 Aralık 2026'da ABD, Türkiye, İngiltere ve Almanya mağazalarında aynı adlı bir uygulama görünmüyordu). Paket kimliği, SKU, iCloud
 kapsayıcısı ve imzalama profili eski adla kalır.
 
 Yapılanlar:
@@ -70,8 +71,8 @@ data from this app?" → **No**. Etiket "Data Not Collected" olur. Uygulama hiç
 dışarı göndermez; hesap, analiz ve reklam yoktur. Parti dışındaki tek ağ isteği, açılışta ve arka plandan dönüşte Apple'ın kendi
 servisine yapılan sürüm sorgusudur.
 
-**Age Rating.** Bütün içerik sorularına "None" / "No". Kullanıcıların birbirine içerik
-gönderdiği bir yer, web erişimi, kumar ya da yarışma yok. Sonuç: 4+.
+**Age Rating.** Bütün içerik sorularına "None" / "No"; yalnızca "User-Generated Content"
+ve "Messaging and Chat" partiler yüzünden **evet** (7. bölüm). Sonuç: 4+.
 
 **Kategori.** Primary: Utilities. Secondary: Entertainment. (Uygulama bir oyun değil,
 oyunun yanında kullanılan bir araç; Games kategorisi yanlış olur.)
@@ -102,7 +103,8 @@ maddesi görsellerin geliştiriciye ait olduğunu söyler.
 
 Adda, alt başlıkta, açıklamada ve görsellerde hiçbir kutu oyununun ya da yayıncının adı
 geçmez; açıklamanın sonunda bağımsızlık notu vardır. Tek istisna anahtar kelimelerdir:
-sahibinin isteğiyle `catan` ve `colonist` eklendi (bkz. 5. bölüm).
+sahibinin isteğiyle `catan` ve `colonist` eklendi (bkz. 5. bölüm). Açıklamanın ilk satırı,
+Yunus'a ithaf, sahibinin isteğidir: metin yenilense de yerinde kalır.
 
 ## 4. Derlemeyi yüklemek
 
@@ -232,11 +234,10 @@ tarafı `Party/CloudParty.swift` (`CKSyncEngine`), testlerin sahte partisi
 ## 8. Sürüm 1.2: sayaç
 
 **Oyun adları (sahibinin kararı, 25 Aralık 2026).** Uygulamanın içinde araçlar ve anılar
-oyunun adıyla anılır: "Catan", "Flip 7" (Oyunlar kartları, anı damgaları, oyun seçimi).
+oyunun adıyla anılır: "Catan", "Flip 7", "Harmonies" (Oyunlar kartları, anı damgaları, oyun seçimi).
 Oyunlar sekmesinin altında uygulamanın resmî olmadığını söyleyen bir not durur. Mağaza
-adı, alt başlık ve açıklama genel kalır. Dikkat: Anılar ve Oyunlar ekranlarının mağaza
-ekran görüntülerinde bu adlar görünür; ekran görüntülerini yenilemeden önce buna karar
-verilmeli. Adlar tek yerde durur: `CatanBoardGenerator/Games.swift` (`GameKind.name`).
+adı, alt başlık ve açıklama genel kalır. Mağaza görsellerinde de bu adlar geçmez:
+Oyunlar ekranı kullanılmaz, örnek anıların oyunları "Ada gecesi" ve "Kart gecesi"dir. Adlar tek yerde durur: `CatanBoardGenerator/Games.swift` (`GameKind.name`).
 
 1.2 ilk iki sekmeyi tek bir **Oyunlar** sekmesinde toplar: her oyunun aracı bir karttır
 (ada kurulumu, puan sayacı) ve seçince içine girilir; uygulama her zaman bu listede
