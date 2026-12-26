@@ -90,6 +90,8 @@ final class HarmoniesTests: XCTestCase {
     /// Taps a counter's plus, or its minus, so many times.
     private func step(_ id: String, _ times: Int = 1, down: Bool = false) {
         let button = app.buttons["\(id).\(down ? "minus" : "plus")"]
+        // Back up from the numbers, where the screen is small.
+        for _ in 0..<3 where !button.exists || !button.isHittable { app.swipeDown(velocity: .slow) }
         expect(button)
         for _ in 0..<times { button.tap() }
     }
@@ -97,6 +99,8 @@ final class HarmoniesTests: XCTestCase {
     /// A card worth one of the numbers printed on the animal cards: one tap.
     private func addCard(_ points: Int) {
         let number = app.buttons["card.pick.\(points)"]
+        // On a small phone the last numbers are further down.
+        for _ in 0..<3 where !number.exists || !number.isHittable { app.swipeUp(velocity: .slow) }
         expect(number)
         number.tap()
     }

@@ -220,6 +220,8 @@ final class PartyTests: XCTestCase {
         // A friend's comment is not this phone's to delete; it can be reported.
         expect(commentOptions.firstMatch)
         XCTAssertEqual(commentOptions.count, 1)
+        // On a small phone the comments begin behind the field to write one in.
+        app.swipeUp()
         commentOptions.firstMatch.tap()
         expect(app.buttons["Yorumu bildir"])
         expect(app.buttons["Bu üyeyi gizle"])

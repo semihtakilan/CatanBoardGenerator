@@ -477,6 +477,9 @@ final class JourneyTests: XCTestCase {
         let attach = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'O akşamın tahtasını ekle'")).firstMatch
         expect(attach)
         if !attach.isHittable { app.swipeUp() }
+        XCTAssertEqual(attach.value as? String, "0", "nobody set this island up tonight, so it is only offered")
+        attach.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertEqual(attach.value as? String, "1", "it can be added")
         attach.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         XCTAssertEqual(attach.value as? String, "0", "the board is left out")
         app.buttons["Kaydet"].tap()
