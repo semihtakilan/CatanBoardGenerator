@@ -132,8 +132,8 @@ struct ScoreTable: View {
                     Text(name)
                         .type(12, .bold)
                         .foregroundStyle(Theme.muted)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .wholeName(name)
+                        .multilineTextAlignment(.trailing)
                         .frame(minWidth: column, maxWidth: fits ? .infinity : column, alignment: .trailing)
                 }
             }

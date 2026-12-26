@@ -27,12 +27,11 @@ struct RosterPicker: View {
                     Button {
                         if on { selection.remove(name) } else { selection.insert(name) }
                     } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: 8) {
                             Avatar(name: name, photo: photos[name], size: 34, highlighted: on)
                             Text(name)
                                 .type(15, .semibold)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.65)
+                                .wholeName(name)
                             Spacer(minLength: 0)
                             if on {
                                 PrintDisc(icon: .check, size: 24, flat: true)
@@ -120,5 +119,14 @@ struct RosterPicker: View {
         newName = ""
         adding = false
         nameFocused = false
+    }
+}
+
+extension View {
+    /// A name in a narrow place: two names stand below each other, and a long one gets
+    /// smaller before anything of it is cut off.
+    func wholeName(_ name: String) -> some View {
+        lineLimit(name.contains(" ") ? 2 : 1)
+            .minimumScaleFactor(0.7)
     }
 }
