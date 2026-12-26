@@ -30,6 +30,9 @@ struct BoardNightApp: App {
             fatalError("The app's data could not be opened: \(error)")
         }
         self.container = container
+        #if DEBUG
+        BoardNightApp.hangSamples(in: container.mainContext)
+        #endif
         _party = StateObject(wrappedValue: PartyStore(context: container.mainContext))
 
         // Titles in the serif of a game box, on the app's paper. The colours follow the
@@ -38,10 +41,16 @@ struct BoardNightApp: App {
         bar.configureWithOpaqueBackground()
         bar.backgroundColor = Theme.UI.bg
         bar.shadowColor = .clear
-        bar.largeTitleTextAttributes = [.font: UIFont.display(34), .foregroundColor: Theme.UI.text]
+        bar.largeTitleTextAttributes = [.font: UIFont.display(38), .foregroundColor: Theme.UI.text]
         bar.titleTextAttributes = [.font: UIFont.display(17, weight: .semibold), .foregroundColor: Theme.UI.text]
         UINavigationBar.appearance().standardAppearance = bar
-        UINavigationBar.appearance().scrollEdgeAppearance = bar
+        // At the top of a page the bar is clear, so the sky behind the title shows; once the
+        // page scrolls under it, it turns to paper.
+        let clear = UINavigationBarAppearance(barAppearance: bar)
+        clear.configureWithTransparentBackground()
+        clear.largeTitleTextAttributes = bar.largeTitleTextAttributes
+        clear.titleTextAttributes = bar.titleTextAttributes
+        UINavigationBar.appearance().scrollEdgeAppearance = clear
         UINavigationBar.appearance().compactAppearance = bar
 
         let tabs = UITabBarAppearance()
@@ -62,6 +71,34 @@ struct BoardNightApp: App {
         guard let folder = files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
               let kept = try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { return }
         for file in kept { try? files.removeItem(at: file) }
+    }
+
+    /// For looking at a full memories tab: `SAMPLE_MEMORIES` is how many game nights to make
+    /// up, a week apart, and `SAMPLE_PHOTOS` a folder with photos for some of them.
+    private static func hangSamples(in context: ModelContext) {
+        let wishes = ProcessInfo.processInfo.environment
+        guard let count = wishes["SAMPLE_MEMORIES"].flatMap(Int.init), count > 0 else { return }
+        let photos = wishes["SAMPLE_PHOTOS"].flatMap { folder in
+            try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: folder), includingPropertiesForKeys: nil)
+                .filter { $0.lastPathComponent.hasPrefix("photo") }.sorted { $0.path < $1.path }.compactMap { try? Data(contentsOf: $0) }
+        } ?? []
+        let names = ["Kuzey", "Güney", "Doğu", "Batı"], today = Calendar.current.startOfDay(for: Date())
+        names.forEach { context.insert(Player(name: $0)) }
+        for week in (0..<count).reversed() {
+            let date = Calendar.current.date(byAdding: .day, value: -7 * week, to: today) ?? today
+            let memory = GameMemory(date: date, winner: names[week % 4], players: names)
+            memory.kind = [.catan, .flip7, .harmonies, .flip7, .catan][week % 5]
+            if !photos.isEmpty, week % 4 != 2 {
+                memory.photo = photos[week % photos.count]
+            } else if memory.kind == .catan {
+                memory.board = IslandConfig(pack: .base, mode: .balanced, avoidClusters: true, shufflePorts: true, seed: 40 + week)
+            } else {
+                memory.scores = Scoreboard(players: names, rounds: [names.indices.map { $0 == week % 4 ? 62 + week : 40 + $0 }])
+            }
+            if week == 0 { memory.note = "Son turda uzun yolu kaptı!" }
+            context.insert(memory)
+        }
+        try? context.save()
     }
     #endif
 
@@ -105,7 +142,7 @@ struct RootView: View {
                         }
                     }
             }
-            .tabItem { Label("tab.games", systemImage: "dice.fill") }
+            .tabItem { Label("tab.games", image: "TabGames") }
             .tag(AppTab.games)
 
             NavigationStack(path: $app.memoriesPath) {
@@ -113,7 +150,7 @@ struct RootView: View {
                     .navigationDestination(for: GameMemory.self) { MemoryDetailScreen(memory: $0) }
                     .navigationDestination(for: Route.self) { BoardScreen(route: $0) }
             }
-            .tabItem { Label("Memories", systemImage: "crown.fill") }
+            .tabItem { Label("Memories", image: "TabMemories") }
             .tag(AppTab.memories)
 
             // A player's games open here too, so their page leads on to the memories.
@@ -123,7 +160,7 @@ struct RootView: View {
                     .navigationDestination(for: GameMemory.self) { MemoryDetailScreen(memory: $0) }
                     .navigationDestination(for: Route.self) { BoardScreen(route: $0) }
             }
-            .tabItem { Label("Players", systemImage: "person.2.fill") }
+            .tabItem { Label("Players", image: "TabPlayers") }
             .tag(AppTab.players)
         }
         // As the app opens, and when it comes back to the front after a while: if the

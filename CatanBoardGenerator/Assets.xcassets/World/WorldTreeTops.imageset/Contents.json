@@ -1,0 +1,24 @@
+{
+  "images": [
+    {
+      "filename": "WorldTreeTops.heic",
+      "idiom": "universal",
+      "scale": "3x"
+    },
+    {
+      "filename": "WorldTreeTops-dark.heic",
+      "idiom": "universal",
+      "scale": "3x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

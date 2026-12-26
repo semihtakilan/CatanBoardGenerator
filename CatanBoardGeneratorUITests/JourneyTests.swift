@@ -25,6 +25,8 @@ final class JourneyTests: XCTestCase {
         if fresh { app.launchEnvironment["FRESH_START"] = "1" }
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "tr" ? "tr_TR" : "en_US"]
         app.launchEnvironment["UPDATE_CHECK"] = storeVersion
+        // The drawn world stands still, so the screen comes to rest.
+        app.launchEnvironment["STILL_WORLD"] = "1"
         app.launch()
         // Only this start empties the phone: the test opens the app again later.
         app.launchEnvironment["FRESH_START"] = nil
@@ -110,6 +112,13 @@ final class JourneyTests: XCTestCase {
 
     private func expect(_ element: XCUIElement, _ message: String = "", timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), message.isEmpty ? "missing: \(element)" : message, file: file, line: line)
+    }
+
+    /// How many memories hang between the trees.
+    private func expectMemories(_ count: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let cards = app.buttons.matching(identifier: "memory")
+        let right = expectation(for: NSPredicate(format: "count == %d", count), evaluatedWith: cards)
+        wait(for: [right], timeout: 5)
     }
 
     private func expectGone(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
@@ -368,8 +377,8 @@ final class JourneyTests: XCTestCase {
         // Saved: we land on the memories.
         expect(app.navigationBars["Anılar"])
         expect(text("Son turda en uzun yol"))
-        expect(text("1 oyun"))
-        expect(text("1.si · Deniz"))
+        expectMemories(1)
+        expect(text("Deniz"), "a title of its own does not hide who won")
         snap("anilar-tek")
 
         // Detail, and that night's board (read-only).
@@ -402,7 +411,7 @@ final class JourneyTests: XCTestCase {
         expect(element("Işıl, kazanan"))
         goBack()
         expect(app.navigationBars["Anılar"])
-        expect(text("1.si · Işıl"))
+        expect(text("Işıl"))
 
         // A second memory from the list, without a title or a board.
         app.buttons["Yeni anı ekle"].tap()
@@ -422,8 +431,7 @@ final class JourneyTests: XCTestCase {
         attach.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         XCTAssertEqual(attach.value as? String, "0", "the board is left out")
         app.buttons["Kaydet"].tap()
-        expect(text("2 oyun"))
-        expect(text("DAHA ESKİ"))
+        expectMemories(2)
         snap("anilar-iki")
 
         // The players tab: everyone ranked, with their figures. Işıl and Deniz are level,
@@ -498,8 +506,7 @@ final class JourneyTests: XCTestCase {
         expect(app.buttons["2. Derin: 2 oyun, 1 galibiyet"])
         expect(app.buttons["3. Selin: 0 oyun, 0 galibiyet"])
         tab("Anılar").tap()
-        expect(text("2 oyun"))
-        expect(text("DAHA ESKİ"))
+        expectMemories(2)
 
         // Delete the newest; the other one takes its place.
         expect(text("Derin kazandı"))
@@ -512,7 +519,7 @@ final class JourneyTests: XCTestCase {
         expect(app.buttons["Anıyı sil"])
         deleteOpenMemory()
         expect(app.navigationBars["Anılar"])
-        expect(text("1 oyun"))
+        expectMemories(1)
         expectGone(text("Derin kazandı"))
         expect(text("Son turda en uzun yol"))
 
@@ -586,8 +593,14 @@ final class JourneyTests: XCTestCase {
         add.tap()
         expect(text("Yeni anı"))
         let name = app.textFields["Yeni oyuncunun adı"]
-        if !name.exists { app.buttons["Oyuncu ekle"].tap() }
-        name.tap()
+        // The button opens the field with the keyboard already in it. A tap then would aim
+        // at where the field was before the form moved out of the keyboard's way, and hit a key.
+        if name.exists {
+            name.tap()
+        } else {
+            app.buttons["Oyuncu ekle"].tap()
+            expect(name)
+        }
         name.typeText("Mert\n")
         expect(app.buttons["Oynayan: Mert"])
         app.buttons["Kazanan: Mert"].tap()
@@ -647,7 +660,9 @@ final class JourneyTests: XCTestCase {
         tab("Anılar").tap()
         text("Mert kazandı").tap()
         expect(app.images["Oyun fotoğrafı"])
-        expect(text("MASADAKİLER"))
+        // Who sat at the table is listed only when there was more than one, which depends
+        // on the players already on the phone.
+        expect(app.buttons["Anıyı sil"])
         snap("ani-detayi-fotograf")
     }
 
@@ -747,12 +762,9 @@ final class JourneyTests: XCTestCase {
         snap("en-setup")
         app.buttons["Leave the setup"].tap()
 
-        // One game and one win read as one: "1 game", not "1 games".
         tab("Memories").tap()
-        expect(text("1 game"))
-        expect(heading("Latest game"))
+        expectMemories(1)
         expect(text("Mert won"))
-        expect(text("Winner · Mert"))
         snap("en-memories")
         text("Mert won").tap()
         expect(app.buttons["Delete memory"])
@@ -862,6 +874,7 @@ final class JourneyTests: XCTestCase {
             newPlayer.typeText("Kuzey\n")
         }
         let winner = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kazanan: '")).firstMatch
+        if !winner.waitForExistence(timeout: 3) || !winner.isHittable { app.swipeUp(velocity: .slow) }
         expect(winner)
         winner.tap()
         XCTAssertFalse(app.buttons["Kaydet"].isEnabled)

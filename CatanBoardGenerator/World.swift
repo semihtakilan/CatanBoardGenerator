@@ -1,0 +1,353 @@
+import SwiftUI
+
+/// The app's own world: a small land built from game pieces, under a night-paper sky. It is
+/// printed in the same hand as the games' emblems. The masters are kept in `Design/World`.
+///
+/// Small things in it move, slowly: clouds drift, stars twinkle, the lantern breathes.
+/// With Reduce Motion on, everything stands still.
+
+// MARK: - Light and motion
+
+/// The world's pictures were printed for daylight; on the dark table they are dimmed.
+private struct Dusk: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    let light: Double
+
+    func body(content: Content) -> some View {
+        content.colorMultiply(scheme == .dark ? Color(white: light) : .white)
+    }
+}
+
+extension View {
+    /// Dims a picture of the world when the phone is in its dark appearance.
+    func dusk(_ light: Double = 0.68) -> some View { modifier(Dusk(light: light)) }
+
+    /// Moves a part of the world to and fro, unless the phone asks for less motion.
+    func sway<Moved: View>(every seconds: Double, @ViewBuilder _ moved: @escaping (AnyView, Double) -> Moved) -> some View {
+        Sway(seconds: seconds, still: AnyView(geometryGroup()), moved: moved)
+    }
+}
+
+/// The tests wait for the screen to come to rest, so they switch the motion off.
+private let worldStandsStill = ProcessInfo.processInfo.environment["STILL_WORLD"] != nil
+
+private struct Sway<Moved: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let seconds: Double
+    let still: AnyView
+    @ViewBuilder let moved: (AnyView, Double) -> Moved
+
+    var body: some View {
+        if reduceMotion || worldStandsStill {
+            still
+        } else {
+            PhaseAnimator([0.0, 1.0]) { phase in
+                moved(still, phase)
+                    // Only this movement is slow: where the piece stands is settled at once.
+                    .geometryGroup()
+            } animation: { _ in
+                .easeInOut(duration: seconds / 2)
+            }
+        }
+    }
+}
+
+// MARK: - Sky
+
+/// The paper sky behind a tab: the moon, two clouds and a few stars, kept to the right of
+/// the title and clear of the buttons.
+struct WorldSky: View {
+    /// Under a page with buttons in its bar: the stars that would lie on them stay away.
+    var barred = false
+    @Environment(\.colorScheme) private var scheme
+
+    private static let stars: [(x: CGFloat, y: CGFloat, size: CGFloat, every: Double)] = [
+        (0.07, 65, 10, 3.6), (0.46, 68, 8, 4.7), (0.60, 58, 12, 5.9),
+        (0.87, 68, 8, 4.1), (0.64, 131, 8, 3.9),
+    ]
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            // Before the screen has its size there is nothing to place, and nothing that
+            // could be seen gliding to its place.
+            // A phone without a notch has its title higher, and the moon beside it.
+            if width > 0 { sky(width).offset(y: geo.size.height < 700 ? -32 : 0) }
+        }
+        .background(Theme.bg)
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func sky(_ width: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            if scheme == .dark {
+                RadialGradient(colors: [Color(hex: 0xF3C46A, opacity: 0.26), Color(hex: 0xF3C46A, opacity: 0)],
+                               center: .center, startRadius: 0, endRadius: 74)
+                    .frame(width: 148, height: 148)
+                    .position(x: width * 0.73, y: 81)
+            }
+            ForEach(Self.stars.indices, id: \.self) { index in
+                let star = Self.stars[index]
+                if !(barred && (index == 0 || index == 3)) {
+                Star()
+                    .fill(scheme == .dark ? Color(hex: 0xF3D9A0) : Color(hex: 0x1F3F63))
+                    .frame(width: star.size, height: star.size)
+                    .opacity(0.85)
+                    .sway(every: star.every) { still, phase in still.opacity(1 - 0.7 * phase) }
+                    .position(x: width * star.x, y: star.y)
+                }
+            }
+            piece("WorldMoon", width: 45, light: 0.88)
+                .sway(every: 9) { still, phase in still.rotationEffect(.degrees(-4 * phase)).offset(y: 4 * phase) }
+                .position(x: width * 0.73, y: 81)
+            piece("WorldCloudSmall", width: 48, light: 0.88)
+                .sway(every: 22) { still, phase in still.offset(x: 14 * phase) }
+                .position(x: width * 0.585, y: 95)
+            piece("WorldCloudBig", width: 82, light: 0.88)
+                .sway(every: 27) { still, phase in still.offset(x: -16 * phase) }
+                .position(x: width - 54, y: 119)
+        }
+    }
+
+    private func piece(_ name: String, width: CGFloat, light: Double) -> some View {
+        Image(name).resizable().scaledToFit().frame(width: width).dusk(light)
+    }
+}
+
+/// A four-pointed star, as cut with a gouge.
+private struct Star: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let outer = min(rect.width, rect.height) / 2, inner = outer * 0.28
+        for point in 0..<8 {
+            let angle = Double(point) * .pi / 4 - .pi / 2
+            let radius = point.isMultiple(of: 2) ? outer : inner
+            let spot = CGPoint(x: rect.midX + radius * cos(angle), y: rect.midY + radius * sin(angle))
+            if point == 0 { path.move(to: spot) } else { path.addLine(to: spot) }
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
+// MARK: - Land
+
+/// The valley at the end of the road: four friends at a table, under a lantern that is lit
+/// when the phone is dark.
+struct WorldValley: View {
+    @Environment(\.colorScheme) private var scheme
+
+    static let aspect: CGFloat = 1184.0 / 768.0
+    /// Where the drawn path comes over the hill, as a part of the picture.
+    static let pathStart = UnitPoint(x: 0.355, y: 0.092)
+    private static let lantern = UnitPoint(x: 0.625, y: 0.64)
+
+    var body: some View {
+        Image("WorldValley")
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(Self.aspect, contentMode: .fit)
+            .dusk()
+            .overlay {
+                if scheme == .dark {
+                    GeometryReader { geo in
+                        RadialGradient(colors: [Color(hex: 0xFFCD6E, opacity: 0.6), Color(hex: 0xFFBE5A, opacity: 0.18), Color(hex: 0xFFBE5A, opacity: 0)],
+                                       center: .center, startRadius: 0, endRadius: 64)
+                            .frame(width: 128, height: 128)
+                            .sway(every: 4.5) { still, phase in still.opacity(1 - 0.35 * phase) }
+                            .position(x: geo.size.width * Self.lantern.x, y: geo.size.height * Self.lantern.y)
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// The land the road runs through: whole scenes one below the other, each beginning behind
+/// the last hill of the one before, for as long as the road goes on.
+struct WorldScenes: View {
+    let width: CGFloat
+    /// Where the valley's skyline begins: the scenes run on behind it.
+    let end: CGFloat
+    /// The mountains stand up a little over the road's beginning.
+    var start: CGFloat = -30
+
+    private struct Scene: Identifiable {
+        let id: Int
+        let picture: String
+        let height: CGFloat
+        let y: CGFloat
+        let turned: Bool
+    }
+
+    /// Height, and how deep the skyline cuts into it, for a width of one.
+    private static let drawn: [(picture: String, height: CGFloat, ridge: CGFloat)] = [
+        ("WorldScene1", 1.96706, 0.22804), ("WorldScene2", 2.00760, 0.09375),
+    ]
+
+    private var scenes: [Scene] {
+        var laid: [Scene] = [], y = start
+        while laid.count < 40 {
+            let scene = Self.drawn[laid.count % 2]
+            laid.append(Scene(id: laid.count, picture: scene.picture, height: scene.height * width, y: y, turned: (laid.count / 2).isMultiple(of: 2)))
+            let bottom = y + scene.height * width
+            if bottom > end + 52 { break }
+            y = bottom - Self.drawn[laid.count % 2].ridge * width - 4
+        }
+        return laid
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(scenes) { scene in
+                Image(scene.picture)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: width, height: scene.height)
+                    .scaleEffect(x: scene.turned ? -1 : 1)
+                    .dusk(0.6)
+                    .offset(y: scene.y)
+            }
+        }
+        .frame(width: width, alignment: .topLeading)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
+
+/// Cuts a view off at its lower edge only.
+struct FlatFoot: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX, y: rect.minY - 200, width: rect.width, height: rect.height + 200))
+    }
+}
+
+/// The land of one game, for the foot of its own tool: Harmonies' river valley, Flip 7's
+/// town of cards.
+struct GameLand: View {
+    let picture: String
+    let aspect: CGFloat
+
+    static let harmonies = GameLand(picture: "WorldHarmonies", aspect: 1184.0 / 830.0)
+    static let flip7 = GameLand(picture: "WorldFlip7", aspect: 1184.0 / 920.0)
+
+    var body: some View {
+        Image(picture)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(aspect, contentMode: .fit)
+            .dusk()
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+    }
+}
+
+/// A page that ends in its game's land: the land lies at the foot of the screen, and below
+/// the last line when the page is longer than that.
+struct LandPage<Content: View>: View {
+    let land: GameLand
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { screen in
+            ScrollView {
+                VStack(spacing: 0) {
+                    content
+                    Spacer(minLength: 0)
+                    land
+                }
+                .frame(minHeight: screen.size.height)
+            }
+            .scrollDismissesKeyboard(.interactively)
+        }
+    }
+}
+
+// MARK: - Road
+
+/// Flat stones laid one after another along a line.
+struct SteppingStones: View {
+    /// The stretches of road, each from one point to the next.
+    let stretches: [Stretch]
+
+    struct Stretch {
+        var from: CGPoint
+        var to: CGPoint
+        /// How much of each end lies under a stop and stays empty.
+        var clearStart: CGFloat = 0
+        var clearEnd: CGFloat = 0
+        /// The stones' width where the stretch ends; a road that runs away gets smaller.
+        var endWidth: CGFloat = 30
+    }
+
+    private struct Stone: Identifiable {
+        let id: Int
+        let spot: CGPoint
+        let width: CGFloat
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(stones) { stone in
+                Image("WorldStone\(stone.id % 8 + 1)")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: stone.width)
+                    .dusk()
+                    .rotationEffect(.degrees([-7, 5, -3, 8, -5, 3][stone.id % 6]))
+                    .position(stone.spot)
+            }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    /// Walks each stretch and puts a stone down at every step.
+    private var stones: [Stone] {
+        var laid: [Stone] = []
+        for stretch in stretches {
+            let points = (0...80).map { point(on: stretch, at: CGFloat($0) / 80) }
+            var lengths: [CGFloat] = [0]
+            for index in 1..<points.count {
+                lengths.append(lengths[index - 1] + hypot(points[index].x - points[index - 1].x, points[index].y - points[index - 1].y))
+            }
+            let start = stretch.clearStart, end = (lengths.last ?? 0) - stretch.clearEnd
+            guard end > start else { continue }
+            let steps = max(1, Int(((end - start) / 27).rounded()))
+            for step in 0...steps {
+                let share = CGFloat(step) / CGFloat(steps)
+                let walked = start + (end - start) * share
+                let index = lengths.firstIndex { $0 >= walked } ?? points.count - 1
+                laid.append(Stone(id: laid.count, spot: points[index], width: 30 + (stretch.endWidth - 30) * share))
+            }
+        }
+        return laid
+    }
+
+    /// The road leaves a stop downwards and bends over to the next one.
+    private func point(on stretch: Stretch, at t: CGFloat) -> CGPoint {
+        let a = stretch.from, d = stretch.to
+        let dx = d.x - a.x, dy = d.y - a.y
+        let b = CGPoint(x: a.x + dx * 0.24, y: a.y + dy * 0.56), c = CGPoint(x: a.x + dx * 0.76, y: a.y + dy * 0.44)
+        let s = 1 - t
+        return CGPoint(x: s*s*s*a.x + 3*s*s*t*b.x + 3*s*t*t*c.x + t*t*t*d.x,
+                       y: s*s*s*a.y + 3*s*s*t*b.y + 3*s*t*t*c.y + t*t*t*d.y)
+    }
+}
+
+// MARK: - Paper label
+
+/// A label cut from paper: an inked edge and the hard shadow of a block print.
+struct PaperLabel: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 15, bottomLeadingRadius: 19, bottomTrailingRadius: 14, topTrailingRadius: 20, style: .continuous)
+        content
+            .background(Theme.card, in: shape)
+            .overlay(shape.strokeBorder(scheme == .dark ? Color(hex: 0x8A7055) : Theme.ink, lineWidth: 2))
+            .background(shape.fill(scheme == .dark ? Color.black.opacity(0.45) : Theme.ink.opacity(0.88)).offset(x: 3, y: 4))
+    }
+}

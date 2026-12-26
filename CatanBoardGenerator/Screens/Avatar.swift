@@ -31,6 +31,7 @@ struct Avatar: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Theme.cardLine, lineWidth: size < 30 ? 1.2 : 1.8))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label ?? name)
         .accessibilityAddTraits(.isImage)

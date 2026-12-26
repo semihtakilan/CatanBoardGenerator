@@ -1470,22 +1470,12 @@
         }
       }
     },
-    "Each game's photo, story and winner." : {
+    "Each game's photo and winner." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her oyunun fotoğrafı, hikâyesi ve 1.si."
-          }
-        }
-      }
-    },
-    "Earlier" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha eski"
+            "value" : "Her oyunun fotoğrafı ve 1.si"
           }
         }
       }
@@ -2076,16 +2066,6 @@
         }
       }
     },
-    "Latest game" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son oyun"
-          }
-        }
-      }
-    },
     "Leads the standings" : {
       "localizations" : {
         "tr" : {
@@ -2282,6 +2262,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beylik kulesi"
+          }
+        }
+      }
+    },
+    "Map generator" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harita oluşturucu"
           }
         }
       }
@@ -2672,16 +2662,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yalnızca bu telefonda"
-          }
-        }
-      }
-    },
-    "Open" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aç"
           }
         }
       }

@@ -32,15 +32,17 @@ struct RosterPicker: View {
                                 .font(.system(size: 15, weight: .semibold))
                                 .lineLimit(1)
                             Spacer(minLength: 0)
-                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 19))
-                                .foregroundStyle(on ? Theme.accent : Theme.edge)
+                            if on {
+                                PrintDisc(icon: .check, size: 24, flat: true)
+                            } else {
+                                PrintPlate(face: Theme.well, radius: 12, line: 1.6, ink: Theme.edge, seed: 5)
+                                    .frame(width: 24, height: 24)
+                            }
                         }
                         .padding(.leading, 8)
                         .padding(.trailing, 10)
                         .frame(height: 52)
-                        .background(on ? Theme.selected : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(on ? Theme.accent : Theme.line, lineWidth: on ? 2 : 1))
+                        .card(face: on ? Theme.selected : Theme.card, ink: on ? Theme.accent : Theme.cardLine, line: on ? 2.4 : 1.6)
                         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -54,10 +56,7 @@ struct RosterPicker: View {
                         nameFocused = true
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 14, weight: .bold))
-                                .frame(width: 34, height: 34)
-                                .background(Theme.well, in: Circle())
+                            PrintDisc(icon: .plus, size: 34, face: Theme.well, tint: Theme.soft, flat: true)
                             Text("Add player")
                                 .font(.system(size: 15, weight: .semibold))
                             Spacer(minLength: 0)
@@ -66,7 +65,7 @@ struct RosterPicker: View {
                         .padding(.leading, 8)
                         .padding(.trailing, 12)
                         .frame(height: 52)
-                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.edge, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                        .emptyPlace()
                         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -85,15 +84,10 @@ struct RosterPicker: View {
                         }
                         .padding(.horizontal, 14)
                         .frame(height: 48)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
+                        .card(radius: 14)
                         .accessibilityLabel("New player's name")
                     Button("Add", action: addPlayer)
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Theme.onAccent)
-                        .padding(.horizontal, 18)
-                        .frame(height: 48)
-                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .buttonStyle(SmallButtonStyle(strong: true, wide: false))
                         .opacity(Player.tidy(newName).isEmpty ? 0.45 : 1)
                         .disabled(Player.tidy(newName).isEmpty)
                 }

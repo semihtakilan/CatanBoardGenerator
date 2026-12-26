@@ -50,6 +50,10 @@ enum Theme {
     static let well = Color(light: 0xEADFCB, dark: 0x362A21)
     /// The edge of a button, a dashed outline, a mark that is switched off.
     static let edge = Color(light: 0xCDBB9E, dark: 0x5C4A3B)
+    /// The printed outline of a card, and of a block of wood.
+    static let cardLine = Color(light: 0x3A2015, dark: 0x7E664E)
+    static let blockLine = Color(light: 0x3A2015, dark: 0x120B07)
+    static let cardShadow = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0, alpha: 0.45) : UIColor(red: 0.23, green: 0.125, blue: 0.08, alpha: 0.24) })
 
     // Ink
     static let text = Color(uiColor: UI.text)
@@ -167,39 +171,6 @@ extension Date {
 
 // MARK: Shared styles
 
-struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var enabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 16, weight: .bold))
-            .foregroundStyle(Theme.onAccent)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .background(Theme.accentDeep, in: RoundedRectangle(cornerRadius: 16, style: .continuous).offset(y: configuration.isPressed ? 0 : 3))
-            .offset(y: configuration.isPressed ? 3 : 0)
-            .opacity(enabled ? 1 : 0.4)
-    }
-}
-
-struct SecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Theme.strong)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1.5))
-            .background(Theme.edge, in: RoundedRectangle(cornerRadius: 16, style: .continuous).offset(y: configuration.isPressed ? 0 : 3))
-            .offset(y: configuration.isPressed ? 3 : 0)
-    }
-}
-
 extension View {
     /// The small heading above a group ("Game", "Distribution").
     func sectionLabel() -> some View {
@@ -207,13 +178,6 @@ extension View {
             .kerning(1.2)
             .textCase(.uppercase)
             .foregroundStyle(Theme.muted)
-    }
-
-    /// The standard paper card.
-    func card(radius: CGFloat = 16) -> some View {
-        self.background(Theme.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
-            .shadow(color: Theme.shadow.opacity(0.07), radius: 8, y: 3)
     }
 }
 
@@ -223,38 +187,7 @@ struct Crown: View {
     var color: Color = Theme.crown
 
     var body: some View {
-        Image(systemName: "crown.fill")
-            .font(.system(size: size * 0.8))
+        PrintIcon(.crown, size: size * 1.1)
             .foregroundStyle(color)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Two choices side by side: a warmer stand-in for the system's segmented control.
-struct ChoicePills<Value: Hashable>: View {
-    let options: [(value: Value, title: String)]
-    @Binding var selection: Value
-    var compact = false
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(options, id: \.value) { option in
-                let on = option.value == selection
-                Button {
-                    withAnimation(.snappy(duration: 0.2)) { selection = option.value }
-                } label: {
-                    Text(option.title)
-                        .font(.system(size: compact ? 14 : 15, weight: .semibold))
-                        .foregroundStyle(on ? Theme.onStrong : Theme.soft)
-                        .frame(maxWidth: .infinity, minHeight: compact ? 34 : 40)
-                        .background(on ? Theme.strong : .clear, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .padding(4)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

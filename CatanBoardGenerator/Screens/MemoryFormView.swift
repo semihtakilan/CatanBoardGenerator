@@ -91,12 +91,12 @@ struct MemoryFormView: View {
 
     /// The games to pick from: those with a tool of their own, those the group has
     /// memories of, and one more to name on the spot.
-    private var picks: [(value: Pick, title: String, symbol: String, slug: String)] {
+    private var picks: [(value: Pick, title: String, sign: GameSign, slug: String)] {
         var kinds: Set<GameKind> = [.catan, .flip7, .harmonies]
         for memory in party.visible(memories) { kinds.insert(memory.kind) }
         if case .kind(let chosen) = draft.pick { kinds.insert(chosen) }
-        return GameKind.inOrder(kinds).map { (value: Pick.kind($0), title: $0.name, symbol: $0.symbol, slug: $0.slug) }
-            + [(value: Pick.new, title: String(localized: "Another game"), symbol: "plus", slug: "new")]
+        return GameKind.inOrder(kinds).map { (value: Pick.kind($0), title: $0.name, sign: $0.sign, slug: $0.slug) }
+            + [(value: Pick.new, title: String(localized: "Another game"), sign: .symbol("plus"), slug: "new")]
     }
 
     /// The roster, plus anyone in this memory who is no longer on it.
@@ -158,7 +158,7 @@ struct MemoryFormView: View {
                                 }
                             }
                         }
-                        .tint(Theme.switchOn)
+                        .toggleStyle(PrintToggleStyle())
                         .padding(.leading, 10)
                         .padding(.trailing, 14)
                         .frame(minHeight: 64)
@@ -168,8 +168,7 @@ struct MemoryFormView: View {
                     if party.inParty {
                         Toggle(isOn: $draft.share) {
                             HStack(spacing: 12) {
-                                Image(systemName: draft.share ? "person.2.fill" : "lock.fill")
-                                    .font(.system(size: 16))
+                                PrintIcon(draft.share ? .people : .lock, size: 22)
                                     .foregroundStyle(draft.share ? Theme.accent : Theme.muted)
                                     .frame(width: 44, height: 44)
                                     .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -182,16 +181,16 @@ struct MemoryFormView: View {
                                 }
                             }
                         }
-                        .tint(Theme.switchOn)
+                        .toggleStyle(PrintToggleStyle())
                         .padding(.leading, 10)
                         .padding(.trailing, 14)
                         .frame(minHeight: 64)
                         .card()
                     }
 
-                    VStack(spacing: 8) {
+                    VStack(spacing: 13) {
                         Button(action: save) {
-                            Label("Save memory", systemImage: "crown.fill")
+                            PrintLabel("Save memory", icon: .crown)
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!canSave)
@@ -324,7 +323,7 @@ struct MemoryFormView: View {
                     .frame(height: 196)
                     .frame(maxWidth: .infinity)
                     .overlay(Image(uiImage: image).resizable().scaledToFill())
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .inkFrame()
                     .accessibilityLabel("The chosen game photo")
                 Button("Remove photo") { draft.photo = nil }
                     .buttonStyle(SmallButtonStyle())
@@ -335,8 +334,7 @@ struct MemoryFormView: View {
                         Text("Loading photo…")
                             .font(.system(size: 13))
                     } else {
-                        Image(systemName: "photo")
-                            .font(.system(size: 26))
+                        PrintIcon(.photo, size: 44)
                         Text("Game photo")
                             .font(.system(size: 13))
                     }
@@ -344,8 +342,8 @@ struct MemoryFormView: View {
                 .foregroundStyle(Theme.muted)
                 .frame(height: 196)
                 .frame(maxWidth: .infinity)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.edge, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .emptyPlace()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(photoLoading ? "Loading photo" : "No photo added")
 
@@ -354,12 +352,12 @@ struct MemoryFormView: View {
                         Button {
                             showCamera = true
                         } label: {
-                            Label("Take a photo", systemImage: "camera")
+                            PrintLabel("Take a photo", icon: .camera)
                         }
                         .buttonStyle(SmallButtonStyle())
                     }
                     PhotosPicker(selection: $pickerItem, matching: .images) {
-                        Label("Choose from library", systemImage: "photo.on.rectangle")
+                        PrintLabel("Choose from library", icon: .photo)
                     }
                     .buttonStyle(SmallButtonStyle())
                 }
@@ -447,18 +445,6 @@ struct MemoryFormView: View {
         party.saved(memory, share: draft.share)
         dismiss()
         onSaved()
-    }
-}
-
-struct SmallButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Theme.strong)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1.5))
-            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

@@ -84,6 +84,8 @@ final class StoreScreenshots: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", turkish ? "tr_TR" : "en_US"]
         app.launchEnvironment["UPDATE_CHECK"] = "off"
+        // The drawn world stands still, so the screen comes to rest.
+        app.launchEnvironment["STILL_WORLD"] = "1"
         app.launch()
         openIsland()
 

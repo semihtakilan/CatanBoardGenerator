@@ -70,7 +70,7 @@ struct PlayerFormView: View {
                     }
 
                     Button(action: save) {
-                        Label("Save player", systemImage: "person.fill.checkmark")
+                        PrintLabel("Save player", icon: .me)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!canSave)
@@ -149,12 +149,12 @@ struct PlayerFormView: View {
                     Button {
                         showCamera = true
                     } label: {
-                        Label("Take a photo", systemImage: "camera")
+                        PrintLabel("Take a photo", icon: .camera)
                     }
                     .buttonStyle(SmallButtonStyle())
                 }
                 PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Label("Choose from library", systemImage: "photo.on.rectangle")
+                    PrintLabel("Choose from library", icon: .photo)
                 }
                 .buttonStyle(SmallButtonStyle())
             }

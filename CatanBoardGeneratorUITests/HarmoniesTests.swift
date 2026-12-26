@@ -16,6 +16,8 @@ final class HarmoniesTests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         app.launchEnvironment["UPDATE_CHECK"] = "off"
+        // The drawn world stands still, so the screen comes to rest.
+        app.launchEnvironment["STILL_WORLD"] = "1"
         if fresh { app.launchEnvironment["FRESH_START"] = "1" }
         app.launch()
     }

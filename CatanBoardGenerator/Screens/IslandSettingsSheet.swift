@@ -50,7 +50,7 @@ struct IslandSettingsSheet: View {
                 app.rebuildIsland(pack: pack, mode: mode, avoidClusters: avoidClusters, shufflePorts: shufflePorts)
                 dismiss()
             } label: {
-                Label("Build with these settings", systemImage: "dice.fill")
+                PrintLabel("Build with these settings", icon: .dice)
             }
             .buttonStyle(PrimaryButtonStyle())
             .padding(.horizontal, 20)
@@ -140,7 +140,7 @@ struct DistributionChoice: View {
 
             VStack(spacing: 0) {
                 RuleRow(title: String(localized: "Keep same resources apart"), isOn: $avoidClusters, locked: mode == .random)
-                Divider().overlay(Theme.line)
+                Rectangle().fill(Theme.line).frame(height: 1).padding(.horizontal, 14)
                 RuleRow(title: String(localized: "Shuffle the ports too"), isOn: $shufflePorts, locked: false)
             }
             .card()
@@ -162,10 +162,11 @@ private struct PackCard: View {
                     PackGlyph(pack: pack, color: selected ? Theme.strong : Theme.edge)
                         .frame(width: 54, height: 48)
                     Spacer(minLength: 0)
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 20))
-                        .foregroundStyle(selected ? Theme.accent : Theme.edge)
-                        .accessibilityHidden(true)
+                    if selected {
+                        PrintDisc(icon: .check, size: 26, flat: true)
+                    } else {
+                        PrintPlate(face: Theme.well, radius: 13, line: 1.6, ink: Theme.cardLine, seed: 5).frame(width: 26, height: 26)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
@@ -179,11 +180,10 @@ private struct PackCard: View {
             .foregroundStyle(Theme.text)
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(selected ? Theme.selected : Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(selected ? Theme.accent : Theme.line, lineWidth: selected ? 2 : 1))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .card(face: selected ? Theme.selected : Theme.card, ink: selected ? Theme.accent : Theme.cardLine, line: selected ? 2.4 : 1.6)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -222,7 +222,7 @@ private struct RuleRow: View {
         Toggle(title, isOn: locked ? .constant(false) : $isOn)
             .font(.system(size: 15, weight: .medium))
             .foregroundStyle(Theme.text)
-            .tint(Theme.switchOn)
+            .toggleStyle(PrintToggleStyle())
             .disabled(locked)
             .opacity(locked ? 0.45 : 1)
             .padding(.horizontal, 14)

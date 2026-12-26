@@ -57,7 +57,8 @@ struct BoardScreen: View {
             ToolbarItem(placement: .topBarLeading) {
                 // Out of the setup first, then back to where the island was opened from.
                 Button(action: back) {
-                    Image(systemName: "chevron.left").fontWeight(.semibold)
+                    PrintIcon(.back, size: 20)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(backLabel)
             }
@@ -79,7 +80,8 @@ struct BoardScreen: View {
                     Button {
                         showSettings = true
                     } label: {
-                        Image(systemName: "slider.horizontal.3").fontWeight(.semibold)
+                        PrintIcon(.sliders, size: 24)
+                            .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Island settings")
                 }
@@ -135,7 +137,7 @@ struct BoardScreen: View {
                         Button {
                             app.shuffle()
                         } label: {
-                            Label("Shuffle", systemImage: "shuffle")
+                            PrintLabel("Shuffle", icon: .shuffle)
                         }
                         .buttonStyle(SecondaryButtonStyle())
                     }
@@ -143,7 +145,7 @@ struct BoardScreen: View {
                         step = current
                         phase = .setup
                     } label: {
-                        Label(current > 0 ? "Continue" : "Set up step by step", systemImage: "list.number")
+                        PrintLabel(current > 0 ? "Continue" : "Set up step by step", icon: .steps)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                 }
@@ -172,7 +174,7 @@ struct BoardScreen: View {
                     Button {
                         showForm = true
                     } label: {
-                        Label("Add a memory", systemImage: "crown.fill")
+                        PrintLabel("Add a memory", icon: .crown)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                 }
@@ -241,15 +243,13 @@ private struct ScoreButton: View {
                 Text(verbatim: "\(island.score)")
                     .font(.display(19))
                     .foregroundStyle(island.verdict.color)
-                Image(systemName: "chevron.up")
-                    .font(.system(size: 10, weight: .bold))
+                PrintIcon(.forward, size: 12)
+                    .rotationEffect(.degrees(-90))
                     .foregroundStyle(Theme.muted)
             }
             .padding(.horizontal, 13)
             .frame(height: 38)
-            .background(Theme.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-            .shadow(color: Theme.shadow.opacity(0.10), radius: 6, y: 2)
+            .background(PrintPlate(face: Theme.card, side: Theme.edge, depth: 3, radius: 12, line: 1.6, ink: Theme.cardLine, seed: 99))
             // A little more to hit than to see.
             .padding(.vertical, 3)
             .contentShape(Rectangle())
@@ -311,7 +311,7 @@ private struct ScorePanel: View {
                     .foregroundStyle(color)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
-                    .background(color.opacity(0.13), in: Capsule())
+                    .background(PrintPlate(face: Theme.well, radius: 9, line: 1.6, ink: color, seed: 65))
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Balance score \(island.score) out of 100, \(verdict)")
@@ -324,11 +324,7 @@ private struct ScorePanel: View {
                             .font(.system(size: 13))
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
-                        GeometryReader { geo in
-                            Capsule().fill(Theme.well)
-                            Capsule().fill(terrain.info.face).frame(width: geo.size.width * CGFloat(pips) / CGFloat(top))
-                        }
-                        .frame(height: 8)
+                        PrintMeter(share: CGFloat(pips) / CGFloat(top), color: terrain.info.face)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .ignore)
@@ -363,11 +359,7 @@ private struct StepPanel: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
             }
-            GeometryReader { geo in
-                Capsule().fill(Theme.well)
-                Capsule().fill(Theme.accent).frame(width: geo.size.width * CGFloat(step + 1) / CGFloat(total))
-            }
-            .frame(height: 6)
+            PrintMeter(share: CGFloat(step + 1) / CGFloat(total))
             .accessibilityHidden(true)
 
             if step < count {
@@ -456,11 +448,12 @@ private struct StepPanel: View {
 private struct DonePanel: View {
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Theme.good)
-                .frame(width: 52, height: 52)
-                .background(Theme.good.opacity(0.15), in: Circle())
+            // The game's emblem signs off the set-up.
+            Image("CatanEmblem")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 62, height: 62)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Have a good game!")

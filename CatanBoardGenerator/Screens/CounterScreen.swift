@@ -19,8 +19,8 @@ struct CounterScreen: View {
                 CounterSetup()
             }
         }
-        .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle(Text(verbatim: "Flip 7"))
+        .background(WorldSky(barred: true))
+        .navigationTitle(Text(verbatim: GameKind.flip7.name))
     }
 }
 
@@ -40,14 +40,14 @@ private struct CounterSetup: View {
     private var table: [String] { players.map(\.name).filter(picked.contains) }
 
     var body: some View {
-        ScrollView {
+        LandPage(land: .flip7) {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 14) {
-                    Image(systemName: "square.stack.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(Theme.onAccent)
-                        .frame(width: 52, height: 52)
-                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    Image("Flip7Emblem")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 84, height: 84)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Score counter")
@@ -67,7 +67,7 @@ private struct CounterSetup: View {
                     RosterPicker(names: players.map(\.name), selection: $picked, startsAdding: players.isEmpty)
                 }
 
-                VStack(spacing: 8) {
+                VStack(spacing: 13) {
                     Button("Start counting") { counter.start(players: table) }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(table.count < 2)
@@ -81,9 +81,8 @@ private struct CounterSetup: View {
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 20)
             .padding(.top, 4)
-            .padding(.bottom, 28)
+            .padding(.bottom, 14)
         }
-        .scrollDismissesKeyboard(.interactively)
         .onAppear {
             // The table of the game before: the same group mostly plays again.
             guard !prepared else { return }
@@ -116,7 +115,7 @@ private struct CounterRound: View {
         let totals = game.totals
         let places = Dictionary(game.scoreboard.places.map { ($0.name, $0.rank) }, uniquingKeysWith: { first, _ in first })
         let played = totals.contains { $0 != 0 }
-        ScrollView {
+        LandPage(land: .flip7) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Round \(game.roundNumber)")
@@ -152,8 +151,18 @@ private struct CounterRound: View {
             .padding(.top, 4)
             .padding(.bottom, 20)
         }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 6) {
+        // It stands on the land, which is taller: the last line always clears it.
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 14) {
+                // Nobody has to enter a hand that scored nothing.
+                if !game.roundIsComplete {
+                    Text(game.roundIsEmpty ? String(localized: "Tap a player to enter their cards.") : String(localized: "Players without cards get 0 points."))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .card(radius: 12)
+                }
                 Button("End round") {
                     // With no hand at all the round may be one where everybody bust, or a
                     // slip of the thumb: that one is asked about first.
@@ -164,18 +173,11 @@ private struct CounterRound: View {
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                // Nobody has to enter a hand that scored nothing.
-                if !game.roundIsComplete {
-                    Text(game.roundIsEmpty ? String(localized: "Tap a player to enter their cards.") : String(localized: "Players without cards get 0 points."))
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.muted)
-                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 10)
-            .padding(.bottom, 10)
+            .padding(.bottom, 18)
             .frame(maxWidth: .infinity)
-            .background(Theme.bg)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -193,7 +195,8 @@ private struct CounterRound: View {
                         Label("End the game", systemImage: "xmark")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    PrintIcon(.dots, size: 22)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Game options")
             }
@@ -244,14 +247,7 @@ private struct SeatRow: View {
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(1)
                 // How far along to the end of the game.
-                GeometryReader { bar in
-                    Capsule().fill(Theme.well)
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(leads ? Theme.crown : Theme.forest)
-                                .frame(width: bar.size.width * min(1, CGFloat(total) / CGFloat(Flip7.target)))
-                        }
-                }
-                .frame(height: 5)
+                PrintMeter(share: CGFloat(total) / CGFloat(Flip7.target), color: leads ? Theme.crown : Theme.forest)
                 .accessibilityHidden(true)
             }
             Spacer(minLength: 2)
@@ -279,14 +275,10 @@ private struct SeatRow: View {
                 .monospacedDigit()
                 .foregroundStyle(hand.bust ? Theme.warn : Theme.good)
                 .padding(.horizontal, 10)
-                .frame(height: 30)
-                .background((hand.bust ? Theme.warn : Theme.good).opacity(0.14), in: Capsule())
+                .frame(height: 32)
+                .background(PrintPlate(face: Theme.well, radius: 9, line: 1.6, ink: hand.bust ? Theme.warn : Theme.good, seed: 65))
         } else {
-            Image(systemName: "plus")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 44, height: 30)
-                .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+            PrintDisc(icon: .plus, size: 36)
         }
     }
 
@@ -313,7 +305,7 @@ private struct CounterResult: View {
         let photos = players.photos
         let scores = game.scoreboard
         let winner = game.winner ?? ""
-        ScrollView {
+        LandPage(land: .flip7) {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 6) {
                     Avatar(name: winner, photo: photos[winner], size: 96, highlighted: true)
@@ -340,8 +332,7 @@ private struct CounterResult: View {
                 if party.inParty {
                     Toggle(isOn: $share) {
                         HStack(spacing: 12) {
-                            Image(systemName: share ? "person.2.fill" : "lock.fill")
-                                .font(.system(size: 16))
+                            PrintIcon(share ? .people : .lock, size: 22)
                                 .foregroundStyle(share ? Theme.accent : Theme.muted)
                                 .frame(width: 44, height: 44)
                                 .background(Theme.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -354,26 +345,24 @@ private struct CounterResult: View {
                             }
                         }
                     }
-                    .tint(Theme.switchOn)
+                    .toggleStyle(PrintToggleStyle())
                     .padding(.leading, 10)
                     .padding(.trailing, 14)
                     .frame(minHeight: 64)
                     .card()
                 }
 
-                VStack(spacing: 10) {
+                VStack(spacing: 13) {
                     Button(action: save) {
-                        Label("Save to memories", systemImage: "crown.fill")
+                        PrintLabel("Save to memories", icon: .crown)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     Text("A photo and the story can be added to the memory afterwards.")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.center)
-                    Button("Take back the last round") { counter.reopenRound() }
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.soft)
-                        .frame(minHeight: 44)
+                    Button { counter.reopenRound() } label: { PrintLabel("Take back the last round", icon: .undo) }
+                        .buttonStyle(SecondaryButtonStyle())
                     Button("Close without saving", role: .destructive) { askDiscard = true }
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.warn)
@@ -384,7 +373,7 @@ private struct CounterResult: View {
             }
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 10)
         }
         .alert("Close without saving?", isPresented: $askDiscard) {
             Button("Close", role: .destructive) { counter.clear() }

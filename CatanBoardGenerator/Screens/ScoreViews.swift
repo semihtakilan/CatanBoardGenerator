@@ -81,7 +81,7 @@ struct ScoreRanking: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Place \(place.rank): \(place.name)") + Text(verbatim: ", ") + Text("\(place.total) points"))
                 if index < places.count - 1 {
-                    Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 46)
+                    Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 46).padding(.trailing, 14)
                 }
             }
         }

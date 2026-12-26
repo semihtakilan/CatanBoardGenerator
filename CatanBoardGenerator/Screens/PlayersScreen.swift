@@ -20,7 +20,7 @@ struct PlayersScreen: View {
                 list
             }
         }
-        .background(Theme.bg.ignoresSafeArea())
+        .background(WorldSky(barred: true))
         .navigationTitle("Players")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -28,7 +28,8 @@ struct PlayersScreen: View {
                     Button {
                         showForm = true
                     } label: {
-                        Image(systemName: "plus").fontWeight(.semibold)
+                        PrintIcon(.plus, size: 20)
+                            .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Add a new player")
                 }
@@ -41,11 +42,7 @@ struct PlayersScreen: View {
 
     private var empty: some View {
         VStack(spacing: 12) {
-            Image(systemName: "person.2.fill")
-                .font(.system(size: 36))
-                .foregroundStyle(Theme.crown)
-                .frame(width: 92, height: 92)
-                .background(Theme.wheat.opacity(0.3), in: Circle())
+            PrintDisc(icon: .people, size: 88)
                 .accessibilityHidden(true)
             Text("No players yet")
                 .font(.display(26))
@@ -97,7 +94,7 @@ struct PlayersScreen: View {
                 .padding(.bottom, 6)
 
                 if mixed {
-                    GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, symbol: $0.symbol, slug: $0.slug) },
+                    GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, sign: $0.sign, slug: $0.slug) },
                               selection: Binding(get: { filter }, set: { counted = $0 }))
                         .padding(.bottom, 6)
                 }
@@ -132,10 +129,10 @@ enum GameFilter: Hashable {
         }
     }
 
-    var symbol: String {
+    var sign: GameSign {
         switch self {
-        case .all: return "square.grid.2x2.fill"
-        case .only(let kind): return kind.symbol
+        case .all: return .symbol("square.grid.2x2.fill")
+        case .only(let kind): return kind.sign
         }
     }
 
@@ -199,10 +196,9 @@ private struct PlayerRow: View {
                             .foregroundStyle(Theme.onStrong)
                             .padding(.horizontal, 7)
                             .frame(height: 18)
-                            .background(Theme.strong, in: Capsule())
+                            .background(HandCut(radius: 6, seed: 9, wobble: 0.4).fill(Theme.strong))
                     } else if member {
-                        Image(systemName: "person.2.fill")
-                            .font(.system(size: 11))
+                        PrintIcon(.people, size: 15)
                             .foregroundStyle(Theme.accent)
                             .accessibilityHidden(true)
                     }
@@ -211,6 +207,7 @@ private struct PlayerRow: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 4)
             HStack(spacing: 4) {
@@ -219,8 +216,7 @@ private struct PlayerRow: View {
                     .font(.display(19))
                     .foregroundStyle(record.wins > 0 ? Theme.text : Theme.muted)
             }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
+            PrintIcon(.forward, size: 15)
                 .foregroundStyle(Theme.muted)
         }
         .foregroundStyle(Theme.text)
@@ -313,7 +309,7 @@ struct PlayerScreen: View {
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(Theme.muted)
                     if party.inParty && player.isShared && player.ownerID != nil {
-                        Label(party.isMe(player) ? "Your profile in the party" : "In the party", systemImage: "person.2.fill")
+                        PrintLabel(party.isMe(player) ? "Your profile in the party" : "In the party", icon: .people, size: 17)
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.accent)
                             .padding(.top, 2)
@@ -331,11 +327,11 @@ struct PlayerScreen: View {
                 if record.streak >= 2 || lastWin != nil {
                     VStack(alignment: .leading, spacing: 6) {
                         if record.streak >= 2 {
-                            Label("Won the last \(record.streak) games in a row", systemImage: "flame.fill")
+                            PrintLabel("Won the last \(record.streak) games in a row", icon: .flame, size: 17)
                                 .foregroundStyle(Theme.accent)
                         }
                         if let lastWin {
-                            Label("Last win: \(lastWin.date.longDay)", systemImage: "crown.fill")
+                            PrintLabel("Last win: \(lastWin.date.longDay)", icon: .crown, size: 17)
                                 .foregroundStyle(Theme.soft)
                         }
                     }
@@ -421,7 +417,7 @@ private struct GameRow: View {
         HStack(spacing: 12) {
             MemoryVisual(memory: memory, miniPadding: 5)
                 .frame(width: 52, height: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .inkFrame(radius: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text(memory.displayTitle)
                     .font(.system(size: 15, weight: .semibold))
@@ -432,8 +428,7 @@ private struct GameRow: View {
             }
             Spacer(minLength: 4)
             if won { Crown(size: 18) }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
+            PrintIcon(.forward, size: 15)
                 .foregroundStyle(Theme.muted)
         }
         .foregroundStyle(Theme.text)
