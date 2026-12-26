@@ -55,7 +55,8 @@ struct HarmoniesSheetView: View {
 
     private static let most = 30
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
-    private let numbers = Array(repeating: GridItem(.flexible(), spacing: 6), count: 8)
+    /// Fewer to a row on a narrow phone, so that each is as wide as a fingertip.
+    private let numbers = Array(repeating: GridItem(.flexible(), spacing: 0), count: UIScreen.main.bounds.width < 390 ? 6 : 8)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -267,7 +268,7 @@ struct HarmoniesSheetView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 10) {
-                LazyVGrid(columns: numbers, spacing: 9) {
+                LazyVGrid(columns: numbers, spacing: 0) {
                     ForEach(Harmonies.cardValues, id: \.self) { points in
                         Button {
                             sheet.cards.append(points)
@@ -277,6 +278,9 @@ struct HarmoniesSheetView: View {
                                 .monospacedDigit()
                                 .frame(maxWidth: .infinity, minHeight: 38)
                                 .background(PrintPlate(face: Theme.well, side: Theme.edge, depth: 2.5, radius: 9, line: 1.5, ink: Theme.cardLine, seed: points))
+                                // The space between two numbers belongs to them.
+                                .padding(.horizontal, 3)
+                                .padding(.vertical, 4.5)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle())
@@ -284,6 +288,8 @@ struct HarmoniesSheetView: View {
                         .accessibilityIdentifier("card.pick.\(points)")
                     }
                 }
+                .padding(.horizontal, -3)
+                .padding(.vertical, -4.5)
                 FlowRow(spacing: 8) {
                     ForEach(Array(sheet.cards.enumerated()), id: \.offset) { index, points in
                         Button {
@@ -299,6 +305,7 @@ struct HarmoniesSheetView: View {
                             .padding(.horizontal, 12)
                             .frame(minHeight: 34)
                             .background(PrintPlate(face: Theme.accent, side: Theme.accentDeep, depth: 2.5, radius: 10, line: 1.6, seed: 61 + index))
+                            .contentShape(Rectangle().inset(by: -5))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Remove the card worth \(points)")
@@ -314,7 +321,7 @@ struct HarmoniesSheetView: View {
                             .padding(.horizontal, 12)
                             .frame(minHeight: 34)
                             .emptyPlace(radius: 10)
-                            .contentShape(Rectangle())
+                            .contentShape(Rectangle().inset(by: -5))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("card.other")
