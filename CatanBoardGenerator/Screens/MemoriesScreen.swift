@@ -107,6 +107,8 @@ struct MemoriesScreen: View {
     @Query private var comments: [MemoryComment]
     @Query(sort: \Player.createdAt) private var players: [Player]
     @State private var showForm = false
+    /// Which game's memories are looked at: all of them, or one's.
+    @State private var looked = GameFilter.all
 
     /// On a screen 390 points wide: the newest memory's rope, the first of the lines below
     /// it, and the bare rope over the ground when there are none.
@@ -117,14 +119,29 @@ struct MemoriesScreen: View {
     var body: some View {
         // A hidden member's memories are not shown here, nor counted anywhere.
         let shown = party.visible(memories)
+        // The choice is only offered once there is something to look through.
+        let kinds = GameKind.inOrder(Set(shown.map(\.kind)))
+        let mixed = kinds.count > 1 && shown.count > 3
+        // A game whose last memory was deleted is no longer there to look at.
+        let filter = mixed && GameFilter.choices(kinds).contains(looked) ? looked : .all
         return WorldPage(title: Text("Memories")) { room in
             let unit = room.width / 390
-            Group {
-                if shown.isEmpty {
-                    empty(unit)
-                } else {
-                    grove(shown, unit)
+            if shown.isEmpty {
+                empty(unit)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    about
+                    if mixed {
+                        GameChips(options: GameFilter.choices(kinds).map { (value: $0, title: $0.title, sign: $0.sign, slug: $0.slug) },
+                                  selection: Binding(get: { filter }, set: { looked = $0 }))
+                            .padding(.horizontal, 20)
+                    }
                 }
+                // The treetops stand up behind it.
+                .zIndex(1)
+                grove(shown, filter, unit)
+                    // Its first rope hangs low enough to leave room for the words above.
+                    .padding(.top, -20)
             }
         }
         .toolbar {
@@ -186,33 +203,38 @@ struct MemoriesScreen: View {
 
     // MARK: The lines
 
-    private func grove(_ shown: [GameMemory], _ unit: CGFloat) -> some View {
+    /// Looking at one game only, its newest memory hangs at the top and its others where they
+    /// always do, with lanterns in the places between.
+    private func grove(_ shown: [GameMemory], _ filter: GameFilter, _ unit: CGFloat) -> some View {
         // How many comments each memory has.
         let counts = party.visible(comments).reduce(into: [String: Int]()) { $0[$1.memoryID, default: 0] += 1 }
         // The older ones hang from the oldest up, each on the hook it was given.
         let older = Array(shown.dropFirst().reversed())
         let onLines = Set(older.map(\.persistentModelID))
         let hooks = Lines.hooks(kept: older.map(\.hook), taken: Set(memories.filter { !onLines.contains($0.persistentModelID) }.compactMap(\.hook)))
-        let hanging = Dictionary(uniqueKeysWithValues: zip(hooks, older))
-        let lines = Lines.lines(for: hooks)
+        let newest = shown.first(where: filter.counts)
+        let hanging = Dictionary(uniqueKeysWithValues: zip(hooks, older).filter { filter.counts($0.1) && $0.1 !== newest })
+        let lines = Lines.lines(for: Array(hanging.keys))
         var heights: [CGFloat] = [], end = Self.firstLine
+        // A line says its year where that is not the year of what hangs above it.
+        var years: [Int: Int] = [:], year = newest?.year
         for line in lines {
             heights.append(end)
             end += LinePlan(line).pitch
+            let own = line.hooks.compactMap { $0.flatMap { hanging[$0]?.year } }.max()
+            if let own, own != year { years[line.number] = own }
+            year = own ?? year
         }
         end += Self.gap
         return LazyVStack(alignment: .leading, spacing: 0) {
-            if let newest = shown.first {
-                ZStack(alignment: .topLeading) {
-                    about
-                    NewestOnRope(memory: newest, mark: mark(newest, counts),
-                                 author: party.inParty && newest.isShared ? newest.author(among: players) : nil, unit: unit)
-                        .offset(y: Self.newestRope * unit)
-                }
-                .frame(width: 390 * unit, height: Self.firstLine * unit, alignment: .topLeading)
+            if let newest {
+                NewestOnRope(memory: newest, mark: mark(newest, counts),
+                             author: party.inParty && newest.isShared ? newest.author(among: players) : nil, unit: unit)
+                    .offset(y: Self.newestRope * unit)
+                    .frame(width: 390 * unit, height: Self.firstLine * unit, alignment: .topLeading)
             }
             ForEach(lines, id: \.number) { line in
-                HangingLine(plan: LinePlan(line), memories: hanging, marks: { mark($0, counts) }, unit: unit)
+                HangingLine(plan: LinePlan(line), memories: hanging, marks: { mark($0, counts) }, year: years[line.number], unit: unit)
             }
             BareRope(unit: unit)
                 .offset(y: Self.gap * unit)
@@ -345,6 +367,8 @@ private struct HangingLine: View {
     /// By hook.
     let memories: [Int: GameMemory]
     let marks: (GameMemory) -> MemoryMark?
+    /// Said on the trunk where the year changes.
+    var year: Int?
     let unit: CGFloat
 
     private struct Place: Identifiable {
@@ -358,10 +382,11 @@ private struct HangingLine: View {
     }
 
     var body: some View {
+        let years = places.compactMap { $0.hook.flatMap { memories[$0]?.year } }
         ZStack(alignment: .topLeading) {
             ForEach(places) { place in
                 if let hook = place.hook, let memory = memories[hook] {
-                    Pegged(memory: memory, size: plan.size, mark: marks(memory), rope: plan.rope, x: place.x, number: hook + 1, unit: unit)
+                    Pegged(memory: memory, size: plan.size, mark: marks(memory), dated: memory.year != years.max(), rope: plan.rope, x: place.x, number: hook + 1, unit: unit)
                 }
             }
             RopeLine(rope: plan.rope, unit: unit)
@@ -372,6 +397,10 @@ private struct HangingLine: View {
                     Lantern(rope: plan.rope, x: place.x, drop: place.x < 150 ? 0 : 16, unit: unit)
                 }
             }
+            if let year {
+                YearPlate(year: year, unit: unit)
+                    .offset(x: 1 * unit, y: 34 * unit)
+            }
             // One memory leaves half the line free.
             if plan.line.size == 1 {
                 Lantern(rope: plan.rope, x: plan.line.leansLeft ? 292 : 98, width: 42, drop: 14, unit: unit)
@@ -381,12 +410,35 @@ private struct HangingLine: View {
     }
 }
 
+/// A small board nailed to the trunk: from here down it is this year.
+private struct YearPlate: View {
+    let year: Int
+    let unit: CGFloat
+
+    var body: some View {
+        Text(verbatim: "\(year)")
+            .font(.display(13 * unit))
+            .foregroundStyle(Theme.ink)
+            .frame(width: 41 * unit, height: 24 * unit)
+            .background(PrintPlate(face: Color(light: 0xF3DDB0, dark: 0xCDB07C), side: Color(light: 0xB98B52, dark: 0x8A6436), depth: 2, radius: 5, line: 1.7, seed: 57))
+            .rotationEffect(.degrees(-3))
+            .shadow(color: Color(hex: 0x140A04, opacity: 0.4), radius: 2, y: 2)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private extension GameMemory {
+    var year: Int { Calendar.current.component(.year, from: date) }
+}
+
 /// A memory hanging from a rope: its paper follows the rope between its two pegs.
 private struct Pegged: View {
     let memory: GameMemory
     let size: PrintedPhoto.Size
     var mark: MemoryMark?
     var author: String?
+    /// From another year than the rest of its line: its date says so.
+    var dated = false
     let rope: Rope
     let x: CGFloat
     /// Which one it is, so that no two hang quite alike and each always hangs the same.
@@ -400,7 +452,7 @@ private struct Pegged: View {
             ? atan2(fall, size.grip) * 180 / .pi
             : atan(rope.slope(at: x)) * 90 / .pi + [-1.6, 1.2, 1.9, -1.1][number % 4]
         NavigationLink(value: memory) {
-            PrintedPhoto(memory: memory, size: size, mark: mark, author: author, unit: unit)
+            PrintedPhoto(memory: memory, size: size, mark: mark, author: author, dated: dated, unit: unit)
         }
         .buttonStyle(PressStyle())
         .accessibilityIdentifier("memory")
@@ -447,6 +499,7 @@ private struct PrintedPhoto: View {
     let size: Size
     var mark: MemoryMark?
     var author: String?
+    var dated = false
     let unit: CGFloat
 
     var body: some View {
@@ -550,7 +603,8 @@ private struct PrintedPhoto: View {
                 Text(memory.winner)
                     .font(.system(size: 13 * unit, weight: .bold))
                     .padding(.trailing, 22 * unit)
-                Text(memory.date, format: .dateTime.day().month(.abbreviated))
+                Text(memory.date, format: dated ? .dateTime.day().month(.abbreviated).year() : .dateTime.day().month(.abbreviated))
+                    .minimumScaleFactor(0.8)
                     .font(.system(size: 11 * unit, weight: .medium))
                     .foregroundStyle(Theme.muted)
             }
