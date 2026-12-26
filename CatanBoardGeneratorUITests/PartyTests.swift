@@ -224,6 +224,7 @@ final class PartyTests: XCTestCase {
         expect(app.buttons["Yorumu bildir"])
         expect(app.buttons["Bu üyeyi gizle"])
         XCTAssertFalse(app.buttons["Yorumu sil"].exists, "a friend's comment is not this phone's to delete")
+        snap("menu")
         closeMenu()
         XCTAssertFalse(app.buttons["Anı seçenekleri"].exists, "one's own memory is edited, not reported")
         snap("ani-yorumlar")

@@ -78,13 +78,13 @@ struct PartyCard: View {
                         Button {
                             party.showAll()
                         } label: {
-                            Label("Show hidden members", systemImage: "eye")
+                            MenuLabel("Show hidden members", icon: .eye)
                         }
                     }
                     Button(role: .destructive) {
                         askLeave = true
                     } label: {
-                        Label(info.isOwner ? "Close the party" : "Leave the party", systemImage: "rectangle.portrait.and.arrow.right")
+                        MenuLabel(info.isOwner ? "Close the party" : "Leave the party", icon: .leave)
                     }
                 } label: {
                     PrintIcon(.dots, size: 22)
@@ -291,7 +291,10 @@ struct PartySetupSheet: View {
                     }
 
                     if let availability, availability != .ready {
-                        Label(PartySetupSheet.reason(availability), systemImage: "exclamationmark.icloud")
+                        HStack(spacing: 8) {
+                            PrintIcon(.cloudAlert, size: 22)
+                            Text(PartySetupSheet.reason(availability))
+                        }
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(Theme.warn)
                     }
@@ -556,20 +559,20 @@ struct CommentsSection: View {
                         Button(role: .destructive) {
                             party.delete(comment)
                         } label: {
-                            Label("Delete comment", systemImage: "trash")
+                            MenuLabel("Delete comment", icon: .bin)
                         }
                     } else {
                         Button {
                             moderation = .report(PartyReport(kind: .comment, member: comment.authorID, name: name,
                                                              date: comment.createdAt, text: comment.text))
                         } label: {
-                            Label("Report comment", systemImage: "exclamationmark.bubble")
+                            MenuLabel("Report comment", icon: .talkAlert)
                         }
                         if let author = comment.authorID {
                             Button {
                                 moderation = .hide(member: author, name: name)
                             } label: {
-                                Label("Hide this member", systemImage: "eye.slash")
+                                MenuLabel("Hide this member", icon: .hidden)
                             }
                         }
                     }

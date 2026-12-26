@@ -211,7 +211,7 @@ private struct HarmoniesSheets: View {
                     Button(role: .destructive) {
                         askEnd = true
                     } label: {
-                        Label("End the game", systemImage: "xmark")
+                        MenuLabel("End the game", icon: .cross)
                     }
                 } label: {
                     PrintIcon(.dots, size: 22)

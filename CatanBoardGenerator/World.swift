@@ -173,6 +173,8 @@ struct WorldScenes: View {
     let end: CGFloat
     /// The mountains stand up a little over the road's beginning.
     var start: CGFloat = -30
+    /// A page may open on a scene of its own.
+    var podium = false
 
     private struct Scene: Identifiable {
         let id: Int
@@ -189,6 +191,11 @@ struct WorldScenes: View {
 
     private var scenes: [Scene] {
         var laid: [Scene] = [], y = start
+        if podium {
+            laid.append(Scene(id: 0, picture: "WorldPodium", height: Podium.aspect * width, y: y, turned: false))
+            y += (Podium.aspect - Self.drawn[1].ridge) * width - 4
+            if y > end { return laid }
+        }
         while laid.count < 40 {
             let scene = Self.drawn[laid.count % 2]
             laid.append(Scene(id: laid.count, picture: scene.picture, height: scene.height * width, y: y, turned: (laid.count / 2).isMultiple(of: 2)))
@@ -214,6 +221,83 @@ struct WorldScenes: View {
         .frame(width: width, alignment: .topLeading)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+    }
+}
+
+/// The village green where the players stand: three tree stumps under strings of lanterns, a
+/// camp fire in the grass below. It says where on the picture everything is, for a width of one.
+enum Podium {
+    static let aspect: CGFloat = 1.93243
+
+    struct Stump {
+        /// The middle of its flat top, and where its bark begins below it.
+        let top: CGPoint
+        let bark: CGFloat
+        let label: CGFloat
+    }
+
+    /// For the first, the second and the third.
+    static let stumps = [
+        Stump(top: CGPoint(x: 0.497, y: 0.385), bark: 0.482, label: 0.33),
+        Stump(top: CGPoint(x: 0.172, y: 0.466), bark: 0.549, label: 0.27),
+        Stump(top: CGPoint(x: 0.818, y: 0.566), bark: 0.653, label: 0.28),
+    ]
+    /// Where the grass begins.
+    static let foot: CGFloat = 0.90
+}
+
+/// The lanterns and the camp fire of the green, lit when the phone is dark.
+struct PodiumGlow: View {
+    let width: CGFloat
+    @Environment(\.colorScheme) private var scheme
+
+    private static let lights: [(spot: CGPoint, size: CGFloat, every: Double)] = [
+        (CGPoint(x: 0.19, y: 0.315), 0.42, 5.3), (CGPoint(x: 0.82, y: 0.325), 0.42, 6.1), (CGPoint(x: 0.503, y: 1.19), 0.66, 2.9),
+    ]
+
+    var body: some View {
+        if scheme == .dark {
+            ZStack(alignment: .topLeading) {
+                ForEach(Self.lights.indices, id: \.self) { index in
+                    let light = Self.lights[index], size = light.size * width
+                    RadialGradient(colors: [Color(hex: 0xFFCD6E, opacity: 0.42), Color(hex: 0xFFBE5A, opacity: 0.14), Color(hex: 0xFFBE5A, opacity: 0)],
+                                   center: .center, startRadius: 0, endRadius: size / 2)
+                        .frame(width: size, height: size)
+                        .sway(every: light.every) { still, phase in still.opacity(1 - 0.35 * phase) }
+                        .position(x: light.spot.x * width, y: light.spot.y * width)
+                }
+            }
+            .frame(width: width, height: Podium.aspect * width)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// The open sea round the island: the horizon under the sky, the near shore at the screen's
+/// foot, and as much calm water between them as the phone is tall.
+struct IslandSea: View {
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                water("WorldSeaFar", aspect: 1184.0 / 897.0, geo.size.width)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                water("WorldSeaShore", aspect: 1184.0 / 1550.0, geo.size.width)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func water(_ name: String, aspect: CGFloat, _ width: CGFloat) -> some View {
+        Image(name)
+            .resizable()
+            .interpolation(.high)
+            .frame(width: width, height: width / aspect)
+            .dusk(0.6)
     }
 }
 

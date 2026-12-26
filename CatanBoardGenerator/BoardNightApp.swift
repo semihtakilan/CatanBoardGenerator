@@ -43,11 +43,14 @@ struct BoardNightApp: App {
         bar.shadowColor = .clear
         bar.largeTitleTextAttributes = [.font: UIFont.display(38), .foregroundColor: Theme.UI.text]
         bar.titleTextAttributes = [.font: UIFont.display(17, weight: .semibold), .foregroundColor: Theme.UI.text]
+        let back = PrintIcon.Name.back.picture(17, before: 6)
+        bar.setBackIndicatorImage(back, transitionMaskImage: back)
         UINavigationBar.appearance().standardAppearance = bar
         // At the top of a page the bar is clear, so the sky behind the title shows; once the
         // page scrolls under it, it turns to paper.
         let clear = UINavigationBarAppearance(barAppearance: bar)
         clear.configureWithTransparentBackground()
+        clear.setBackIndicatorImage(back, transitionMaskImage: back)
         clear.largeTitleTextAttributes = bar.largeTitleTextAttributes
         clear.titleTextAttributes = bar.titleTextAttributes
         UINavigationBar.appearance().scrollEdgeAppearance = clear

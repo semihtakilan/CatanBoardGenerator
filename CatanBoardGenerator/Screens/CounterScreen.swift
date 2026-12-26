@@ -186,13 +186,13 @@ private struct CounterRound: View {
                         Button {
                             counter.reopenRound()
                         } label: {
-                            Label("Take back the last round", systemImage: "arrow.uturn.backward")
+                            MenuLabel("Take back the last round", icon: .undo)
                         }
                     }
                     Button(role: .destructive) {
                         askEnd = true
                     } label: {
-                        Label("End the game", systemImage: "xmark")
+                        MenuLabel("End the game", icon: .cross)
                     }
                 } label: {
                     PrintIcon(.dots, size: 22)

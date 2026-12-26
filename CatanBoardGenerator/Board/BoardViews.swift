@@ -180,10 +180,7 @@ struct PortChip: View {
                 Circle().strokeBorder(terrain.info.face, lineWidth: max(1.5, size * 0.085))
             } else if let terrain = type.terrain {
                 Circle().fill(terrain.info.face)
-                Image(systemName: terrain.info.symbol)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size * 0.5, height: size * 0.5)
+                PrintIcon(terrain.info.symbol, size: size * 0.62)
                     .foregroundStyle(terrain.info.ink)
             } else {
                 Circle().fill(Color(hex: 0xFFF8E7))
@@ -289,8 +286,7 @@ private struct ClassicPortShip: View {
                     ResourcePicture(image: picture, side: unit * 0.2)
                         .frame(height: unit * 0.185)
                 } else if let terrain = type.terrain {
-                    Image(systemName: terrain.info.symbol)
-                        .font(.system(size: unit * 0.105, weight: .bold))
+                    PrintIcon(terrain.info.symbol, size: unit * 0.13)
                         .foregroundStyle(ClassicPortShip.ink(terrain))
                         .frame(height: unit * 0.12)
                 } else {

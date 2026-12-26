@@ -58,12 +58,12 @@ enum GameKind: Hashable {
         }
     }
 
-    var symbol: String {
+    var symbol: PrintIcon.Name {
         switch self {
-        case .catan: return "hexagon.fill"
-        case .flip7: return "square.stack.fill"
-        case .harmonies: return "leaf.fill"
-        case .other: return "dice.fill"
+        case .catan: return .hexagon
+        case .flip7: return .sheet
+        case .harmonies: return .pine
+        case .other: return .dice
         }
     }
 
@@ -148,7 +148,7 @@ struct GameStamp: View {
 
     var body: some View {
         HStack(spacing: small ? 4 : 5) {
-            GameSignView(sign: kind.stampSign, size: small ? 9 : 11, weight: .bold)
+            GameSignView(sign: kind.stampSign, size: small ? 9 : 11)
             Text(verbatim: kind.capitals)
                 .font(.system(size: small ? 10 : 12, weight: .heavy))
                 .kerning(small ? 0.9 : 1.3)
@@ -170,19 +170,18 @@ struct GameStamp: View {
 }
 
 /// A small sign beside a game's name: the game's emblem in its own colours, the same
-/// emblem cut for one ink, or a system symbol. The last two take the colour around them.
+/// emblem cut for one ink, or one of the app's signs. The last two take the colour around them.
 enum GameSign: Hashable {
     case drawn(String)
     case inked(String)
-    case symbol(String)
+    case symbol(PrintIcon.Name)
 }
 
 struct GameSignView: View {
     let sign: GameSign
-    /// The size a system symbol would be set in. An emblem is shown larger: it is a
+    /// The size of the words beside it. An emblem is shown larger: it is a
     /// whole picture and needs the room to be read.
     let size: CGFloat
-    var weight: Font.Weight = .semibold
 
     var body: some View {
         switch sign {
@@ -200,8 +199,7 @@ struct GameSignView: View {
                 .scaledToFit()
                 .frame(width: size * 1.8, height: size * 1.8)
         case .symbol(let name):
-            Image(systemName: name)
-                .font(.system(size: size, weight: weight))
+            PrintIcon(name, size: size * 1.35)
         }
     }
 }

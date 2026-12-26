@@ -96,7 +96,7 @@ struct MemoryFormView: View {
         for memory in party.visible(memories) { kinds.insert(memory.kind) }
         if case .kind(let chosen) = draft.pick { kinds.insert(chosen) }
         return GameKind.inOrder(kinds).map { (value: Pick.kind($0), title: $0.name, sign: $0.sign, slug: $0.slug) }
-            + [(value: Pick.new, title: String(localized: "Another game"), sign: .symbol("plus"), slug: "new")]
+            + [(value: Pick.new, title: String(localized: "Another game"), sign: .symbol(.plus), slug: "new")]
     }
 
     /// The roster, plus anyone in this memory who is no longer on it.

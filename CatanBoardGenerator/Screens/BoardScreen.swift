@@ -44,8 +44,17 @@ struct BoardScreen: View {
                 content(IslandStore.shared.island(for: config))
             } else {
                 // Not reached: the app builds an island on its first launch.
-                ContentUnavailableView("No island yet", systemImage: "hexagon")
+                ContentUnavailableView {
+                    PrintIcon(.hexagon, size: 48)
+                    Text("No island yet")
+                }
             }
+        }
+        // The island lies in the open sea; the horizon runs just below the two looks.
+        .background {
+            IslandSea()
+                .padding(.top, 55)
+                .ignoresSafeArea(edges: .bottom)
         }
         .background(Theme.bg.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
@@ -114,6 +123,8 @@ struct BoardScreen: View {
         return VStack(spacing: 12) {
             ChoicePills(options: [(Look.set3d, String(localized: "3D set")), (Look.classic, String(localized: "Classic"))], selection: $app.look, compact: true)
                 .frame(maxWidth: 230)
+                .frame(maxWidth: .infinity)
+                .background { sky }
 
             // The board runs from edge to edge of the screen, so the island is as large as it
             // can be; pinching or double-tapping it looks closer.
@@ -188,6 +199,17 @@ struct BoardScreen: View {
         .sheet(isPresented: $showScore) {
             ScoreSheet(island: island)
         }
+    }
+
+    /// The moon and a cloud, either side of the two looks.
+    private var sky: some View {
+        HStack {
+            Image("WorldMoon").resizable().scaledToFit().frame(width: 30)
+            Spacer()
+            Image("WorldCloudSmall").resizable().scaledToFit().frame(width: 48)
+        }
+        .dusk(0.88)
+        .accessibilityHidden(true)
     }
 
     // MARK: Header

@@ -615,13 +615,13 @@ struct MemoryDetailScreen: View {
                         Button {
                             moderation = .report(report)
                         } label: {
-                            Label("Report memory", systemImage: "exclamationmark.bubble")
+                            MenuLabel("Report memory", icon: .talkAlert)
                         }
                         if let author = memory.authorID, party.canHide(author) {
                             Button {
                                 moderation = .hide(member: author, name: memory.author(among: players) ?? "")
                             } label: {
-                                Label("Hide this member", systemImage: "eye.slash")
+                                MenuLabel("Hide this member", icon: .hidden)
                             }
                         }
                     } label: {

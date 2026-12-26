@@ -126,24 +126,24 @@ struct TerrainInfo {
     /// The terrain's colour in the printed set.
     let face: Color
     let ink: Color
-    let symbol: String
+    let symbol: PrintIcon.Name
 }
 
 extension Terrain {
     var info: TerrainInfo {
         switch self {
         case .forest:
-            return TerrainInfo(name: String(localized: "Forest"), resource: String(localized: "Lumber"), face: Theme.forest, ink: Color(hex: 0xF3F5EA), symbol: "tree.fill")
+            return TerrainInfo(name: String(localized: "Forest"), resource: String(localized: "Lumber"), face: Theme.forest, ink: Color(hex: 0xF3F5EA), symbol: .pine)
         case .hills:
-            return TerrainInfo(name: String(localized: "Hills"), resource: String(localized: "Brick"), face: Theme.brick, ink: Color(hex: 0xFFEFE6), symbol: "rectangle.split.2x2.fill")
+            return TerrainInfo(name: String(localized: "Hills"), resource: String(localized: "Brick"), face: Theme.brick, ink: Color(hex: 0xFFEFE6), symbol: .bricks)
         case .pasture:
-            return TerrainInfo(name: String(localized: "Pasture"), resource: String(localized: "Wool"), face: Theme.grass, ink: Color(hex: 0xF0FAEC), symbol: "cloud.fill")
+            return TerrainInfo(name: String(localized: "Pasture"), resource: String(localized: "Wool"), face: Theme.grass, ink: Color(hex: 0xF0FAEC), symbol: .sheep)
         case .fields:
-            return TerrainInfo(name: String(localized: "Fields"), resource: String(localized: "Grain"), face: Theme.wheat, ink: Color(hex: 0x4A3606), symbol: "laurel.leading")
+            return TerrainInfo(name: String(localized: "Fields"), resource: String(localized: "Grain"), face: Theme.wheat, ink: Color(hex: 0x4A3606), symbol: .wheat)
         case .mountains:
-            return TerrainInfo(name: String(localized: "Mountains"), resource: String(localized: "Ore"), face: Theme.stone, ink: Color(hex: 0xF2F5F9), symbol: "mountain.2.fill")
+            return TerrainInfo(name: String(localized: "Mountains"), resource: String(localized: "Ore"), face: Theme.stone, ink: Color(hex: 0xF2F5F9), symbol: .peaks)
         case .desert:
-            return TerrainInfo(name: String(localized: "Desert"), resource: String(localized: "No number token"), face: Theme.cream, ink: Color(hex: 0x5A4A26), symbol: "sun.max.fill")
+            return TerrainInfo(name: String(localized: "Desert"), resource: String(localized: "No number token"), face: Theme.cream, ink: Color(hex: 0x5A4A26), symbol: .desert)
         }
     }
 }

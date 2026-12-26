@@ -155,8 +155,7 @@ struct ScoreTable: View {
             }
             Rectangle().fill(Theme.line).frame(height: 1)
             GridRow {
-                Image(systemName: "sum")
-                    .font(.system(size: 11, weight: .bold))
+                PrintIcon(.sum, size: 13)
                     .foregroundStyle(Theme.muted)
                     .frame(width: lead, alignment: .leading)
                     .accessibilityHidden(true)

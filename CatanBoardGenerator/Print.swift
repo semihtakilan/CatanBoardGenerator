@@ -17,6 +17,10 @@ struct PrintIcon: View {
         case photo = "IconPhoto", up = "IconUp", share = "IconShare", flame = "IconFlame"
         case eye = "IconEye", hidden = "IconHidden", talk = "IconTalk", me = "IconMe"
         case group = "IconGroup", bin = "IconBin", flag = "IconFlag", leave = "IconLeave"
+        case pine = "IconPine", bricks = "IconBricks", sheep = "IconSheep", wheat = "IconWheat"
+        case peaks = "IconPeaks", desert = "IconDesert", hexagon = "IconHexagon", fit = "IconFit"
+        case sum = "IconSum", cloudAlert = "IconCloudAlert", talkAlert = "IconTalkAlert"
+        case grid = "IconGrid", target = "IconTarget"
         /// The way back, turned round.
         case forward = "IconBack.turned"
     }
@@ -57,6 +61,37 @@ struct PrintLabel: View {
             PrintIcon(icon, size: size)
             Text(title)
         }
+    }
+}
+
+/// A line of a pop-up menu. The system draws those itself and shows a picture at the size it
+/// has, so the sign goes in as a small picture of its own.
+struct MenuLabel: View {
+    let title: LocalizedStringKey
+    let icon: PrintIcon.Name
+
+    init(_ title: LocalizedStringKey, icon: PrintIcon.Name) {
+        self.title = title
+        self.icon = icon
+    }
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(uiImage: icon.picture(22))
+        }
+    }
+}
+
+extension PrintIcon.Name {
+    /// The sign as a picture in one ink, for the places the system draws by itself.
+    func picture(_ side: CGFloat, before: CGFloat = 0) -> UIImage {
+        let size = CGSize(width: side + before, height: side)
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            UIImage(named: rawValue)?.withRenderingMode(.alwaysOriginal).draw(in: CGRect(x: before, y: 0, width: side, height: side))
+        }
+        .withRenderingMode(.alwaysTemplate)
     }
 }
 
