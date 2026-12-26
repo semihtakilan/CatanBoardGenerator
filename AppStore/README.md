@@ -174,7 +174,7 @@ Test uygulamayı boşaltır, dört oyuncu ve sekiz oyun gecesiyle doldurur, sonr
 Olağan test koşusunda atlanır.
 
 Bunlar ham görüntülerdir. Mağazaya yüklenen tanıtım görsellerini yenilemek için ardından
-`AppStore/editor` içinde `pnpm dev --port 3311` ve `pnpm export` çalıştır
+`AppStore/editor` içinde `pnpm export` çalıştır
 (`editor/README.md`), sonra `marketing/` altındaki dosyaları App Store Connect'e yükle.
 
 ## 7. Sürüm 1.1: partiler (iCloud)

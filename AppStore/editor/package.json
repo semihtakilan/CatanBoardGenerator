@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "export": "node scripts/export.mjs",
+    "export": "python3 art/scenes.py",
+    "export:editor": "node scripts/export.mjs",
     "panorama": "python3 art/panorama.py"
   },
   "dependencies": {

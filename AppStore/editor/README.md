@@ -3,48 +3,42 @@
 App Store'daki altı tanıtım görselinin kaynağı. Görseller `../marketing/` klasörüne
 çıkar: `en-US/` ve `tr/`, altışar tane, 1320 × 2868 (6,9 inç iPhone).
 
-Arka plan tek bir geniş resimdir: uygulamanın kendi sahneleri (`Design/World`) tek bir
-ülkede birleşir, gökyüzü soldan sağa akşamdan geceye döner, önünden baştan sona tek bir
-masa geçer. Altı parçaya bölünür, bu yüzden mağazada yan yana duran görsellerde manzara
-birinden ötekine kesilmeden devam eder. `art/panorama.py` çizer. Telefonların içindeki ekranlar uygulamanın gerçek
-görüntüleridir (`../screenshots/`), buradaki `public/screenshots/apple/iphone/en` ve
-`tr` o klasörlere bağlantıdır.
+Altı görsel tek bir oyun gecesidir ve kahramanı telefon değil, oyunlardır: baykuş ne
+oynanacağını sorar, ada ekrandan yükselir, kartlar telefonun çevresine açılır, orman masada
+büyür, gece mandalla ipe asılır, kazanan kütüğe çıkar. `art/scenes.py` sahneleri kurar.
+
+Arkadaki manzara uygulamanın kendi sahnelerinden (`Design/World`) birleştirilir, gökyüzü
+soldan sağa akşamdan geceye döner; onu `art/panorama.py` çizer. Telefonların içindekiler
+uygulamanın gerçek ekranlarıdır (`../screenshots/`).
 
 ## Çalıştırmak
 
-Node 20.9 ya da yenisi gerekir.
+Python 3, Pillow ve numpy ister; çizimi playwright'ın başsız Chrome'u yapar.
 
 ```
 pnpm install
-pnpm dev --port 3311        # http://localhost:3311
-```
-
-Tarayıcıda açılan düzenleyicide başlıklar, telefonların yeri ve boyutu elle
-değiştirilebilir. Her değişiklik `app-store-screenshots.json` dosyasına kaydolur.
-Düzenleyicideki **Export bundle** düğmesi bütün boyutları bir zip olarak indirir.
-
-Mağaza klasörünü tek komutla yenilemek için (düzenleyici açıkken, ikinci bir uçbirimde):
-
-```
 pnpm exec playwright install chromium-headless-shell   # yalnızca ilk sefer
+pnpm panorama                                          # manzara değiştiyse
 pnpm export                                            # ../marketing/ altına yazar
 ```
+
+`pnpm dev --port 3311` ile açılan düzenleyicide telefonların düz dizildiği önceki set durur.
+`pnpm export:editor http://localhost:3311 <klasör>` onu verilen klasöre çıkarır; klasör
+verilmezse mağaza görsellerinin üstüne yazar.
 
 ## Neyi nerede değiştirirsin
 
 | Ne | Nerede |
 |---|---|
-| Başlıklar, etiketler, telefonların yeri | Düzenleyici, ya da `app-store-screenshots.json` |
+| Başlıklar, sahneler, telefonların yeri | `art/scenes.py` |
 | Telefonların içindeki ekranlar | `../screenshots/` (yeniden çekmek için `../README.md`, 6. bölüm) |
 | Arka plan, baykuş | `art/panorama.py`, sonra `pnpm panorama` (Pillow ve numpy ister) |
-| Renkler | `src/lib/constants.ts` içindeki `tablefolk` teması |
 | Yazı tipi | `public/fonts/imported/tablefolkcarved.woff2`: Inknut Antiqua ExtraBold, kenarları `art/carve_font.py` ile oyulmuş (SIL Open Font License) |
 
 ## Notlar
 
 - Telefon çerçevesi: `public/frames/` klasörü depoda yok, çünkü Apple'ın çerçeve
-  görselleri yeniden dağıtılamıyor. Klasör yoksa düzenleyici kendi çizdiği çerçeveyi
-  kullanır. Aynı çerçeveyi isteyen
+  görselleri yeniden dağıtılamıyor. `scenes.py` çerçeve olmadan çalışmaz; kullanacak olan
   `~/.claude/skills/app-store-screenshots/template/public/frames/iphone-portrait.png`
   dosyasını `public/frames/` altına kopyalar.
 - Görsellerde başka bir oyunun adı geçmez: ekranlar buna göre seçildi, örnek anıların
