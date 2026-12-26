@@ -276,7 +276,7 @@ enum GameFilter: Hashable {
 
     var title: String {
         switch self {
-        case .all: return String(localized: "All games")
+        case .all: return String(localized: "All", comment: "The games filter: every game")
         case .only(let kind): return kind.name
         }
     }

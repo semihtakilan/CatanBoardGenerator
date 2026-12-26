@@ -212,22 +212,37 @@ struct GameChips<Value: Hashable>: View {
     @Binding var selection: Value
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        // All of them at a glance, set closer where that is what it takes; more games than fit
+        // are scrolled through.
+        ViewThatFits(in: .horizontal) {
+            row(close: false)
+            row(close: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                row(close: false).padding(.horizontal, 20)
+            }
+            // This row runs to the screen's edges, past the form's margins.
+            .padding(.horizontal, -20)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(close: Bool) -> some View {
+            HStack(spacing: close ? 5 : 8) {
                 ForEach(options, id: \.value) { option in
                     let on = option.value == selection
                     Button {
                         withAnimation(.snappy(duration: 0.2)) { selection = option.value }
                     } label: {
-                        HStack(spacing: 7) {
-                            GameSignView(sign: option.sign, size: 13)
+                        HStack(spacing: close ? 4 : 7) {
+                            // "All" is said by its word alone.
+                            if !close || option.slug != "all" { GameSignView(sign: option.sign, size: close ? 11.5 : 13) }
                             Text(verbatim: option.title)
-                                .type(15, .semibold)
+                                .type(close ? 14 : 15, .semibold)
                                 .lineLimit(1)
                         }
                         .foregroundStyle(on ? Theme.onStrong : Theme.soft)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
+                        .padding(.horizontal, close ? 7 : 14)
+                        .frame(minWidth: 44, minHeight: 44)
                         .background(PrintPlate(face: on ? Theme.strong : Theme.card, side: on ? nil : Theme.edge, depth: on ? 0 : 3, radius: 13, line: 1.7,
                                                ink: Theme.cardLine, seed: 81 + option.slug.count))
                         .offset(y: on ? 3 : 0)
@@ -240,9 +255,6 @@ struct GameChips<Value: Hashable>: View {
                     .accessibilityIdentifier("pick.\(option.slug)")
                 }
             }
-            .padding(.horizontal, 20)
-        }
-        // The row runs to the screen's edges, past the form's margins.
-        .padding(.horizontal, -20)
+            .fixedSize(horizontal: true, vertical: false)
     }
 }

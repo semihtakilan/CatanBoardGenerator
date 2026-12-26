@@ -820,16 +820,6 @@
         }
       }
     },
-    "All games" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm oyunlar"
-          }
-        }
-      }
-    },
     "Ancient tree" : {
       "localizations" : {
         "tr" : {
@@ -4560,6 +4550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ için girdiklerin silinecek."
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsi"
           }
         }
       }
