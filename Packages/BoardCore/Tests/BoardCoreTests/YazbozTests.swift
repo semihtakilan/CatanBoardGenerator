@@ -23,42 +23,49 @@ final class YazbozTests: XCTestCase {
     func testAnyNumberIsPutRight() {
         var game = Game(kind: .okey101, players: four, partners: false)
         written(&game, [-101, 30, 202, 40])
-        game.write(35, line: 0, column: 1)
+        game.write(35, at: .line(0), column: 1)
         XCTAssertEqual(game.totals, [-101, 35, 202, 40])
-        game.write(1, line: 7, column: 1)
+        game.write(1, at: .line(7), column: 1)
         XCTAssertEqual(game.totals, [-101, 35, 202, 40])
     }
 
-    func testAPenaltyIsNotAHand() {
+    func testPenaltiesStandAtTheFootPieceByPiece() {
         var game = Game(kind: .okey101, players: four, partners: false)
         game.write(30, column: 0)
         game.penalize(2)
-        XCTAssertEqual(game.totals, [30, 0, 101, 0])
+        game.penalize(2)
+        XCTAssertEqual(game.pieces, [[], [], [101, 101], []])
+        XCTAssertEqual(game.totals, [30, 0, 202, 0])
         XCTAssertEqual(game.handNumber, 1)
         XCTAssertEqual(game.open[0], 30, "the hand being written stays")
+        game.write(202, at: .piece(1), column: 2)
+        XCTAssertEqual(game.pieces[2], [101, 202])
+        XCTAssertEqual(game.number(at: .piece(1), column: 2), 202)
+        game.write(nil, at: .piece(0), column: 2)
+        XCTAssertEqual(game.pieces[2], [202])
     }
 
-    func testTheTableKeptHasOneLineForEachHand() {
+    func testTheTableKeptPutsThePenaltiesUnderTheHands() {
         var game = Game(kind: .okey101, players: ["Ada", "Bora"], partners: false)
-        game.penalize(0)
-        XCTAssertEqual(game.scoreboard.rounds, [[101, 0]])
         written(&game, [-101, 30])
+        XCTAssertNil(game.scoreboard.rows)
         game.penalize(1)
-        written(&game, [40, -101])
         game.penalize(1)
-        XCTAssertEqual(game.scoreboard.rounds, [[0, 30], [40, 101]])
+        XCTAssertEqual(game.scoreboard.rounds, [[-101, 30], [0, 202]])
+        XCTAssertEqual(game.scoreboard.rows, ["1", "penalties"])
         XCTAssertEqual(game.scoreboard.totals, game.totals)
     }
 
     func testOkeyTakesOneTap() {
         var game = Game(kind: .okey, players: four, partners: false)
         XCTAssertEqual(game.totals, [20, 20, 20, 20])
-        game.take(2, for: 1)
-        game.take(Yazboz.shown, for: 0, aside: true)
+        game.finished(1, taking: 2)
+        game.showed(0)
         XCTAssertEqual(game.totals, [18, 19, 17, 17])
+        XCTAssertEqual(game.pieces, [[], [-1], [-1], [-1]])
         XCTAssertEqual(game.handNumber, 2)
         XCTAssertFalse(game.ranOut)
-        game.take(8, for: 1); game.take(8, for: 1); game.take(8, for: 1)
+        for _ in 0..<3 { game.finished(1, taking: 8) }
         XCTAssertTrue(game.ranOut)
         XCTAssertFalse(game.isOver, "the table says when it ends")
     }
@@ -67,7 +74,7 @@ final class YazbozTests: XCTestCase {
         var game = Game(kind: .okey, players: four, partners: true)
         XCTAssertEqual(game.columns, 2)
         XCTAssertEqual(game.names(1), ["Bora", "Deniz"])
-        game.take(4, for: 1)
+        game.finished(1, taking: 4)
         XCTAssertEqual(game.totals, [16, 20])
         game.finish()
         XCTAssertEqual(game.winners, ["Bora", "Deniz"])
@@ -76,22 +83,23 @@ final class YazbozTests: XCTestCase {
         XCTAssertFalse(Game(kind: .okey101, players: ["Ada", "Bora"], partners: true).partners)
     }
 
-    func testTakingBackStepByStep() {
+    func testTakingBackInTheOrderItWasWritten() {
         var game = Game(kind: .okey101, players: ["Ada", "Bora"], partners: false)
         XCTAssertFalse(game.canUndo)
-        written(&game, [-101, 30])
+        game.write(-101, column: 0)
         game.penalize(0)
+        game.write(30, column: 1)
+        game.write(35, at: .line(0), column: 1)
         game.undo()
-        XCTAssertEqual(game.lines.count, 1, "the penalty")
+        XCTAssertEqual(game.lines, [[-101, 30]], "the correction")
         game.undo()
-        XCTAssertEqual(game.open, [-101, nil], "the last number of the line, not all of it")
+        XCTAssertEqual(game.open, [-101, nil], "the last number, not the whole line")
+        game.undo()
+        XCTAssertEqual(game.pieces, [[], []])
+        XCTAssertEqual(game.open, [-101, nil])
         game.undo()
         XCTAssertTrue(game.isEmpty)
-
-        var okey = Game(kind: .okey, players: four, partners: false)
-        okey.take(2, for: 0)
-        okey.undo()
-        XCTAssertTrue(okey.isEmpty, "one tap wrote it, one takes it back")
+        XCTAssertFalse(game.canUndo)
     }
 
     func testTheLowestTotalWins101() {
@@ -104,7 +112,7 @@ final class YazbozTests: XCTestCase {
         XCTAssertTrue(game.isOver)
         XCTAssertEqual(game.winners, ["Bora"], "a line left half way counts")
         XCTAssertEqual(game.scoreboard.places.first?.name, "Bora")
-        game.write(5, line: 0, column: 0)
+        game.write(5, at: .line(0), column: 0)
         XCTAssertEqual(game.totals[0], -101, "nothing is written after the end")
         game.undo()
         XCTAssertFalse(game.isOver)

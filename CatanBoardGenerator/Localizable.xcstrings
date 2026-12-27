@@ -591,16 +591,6 @@
         }
       }
     },
-    "+%lld penalty" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld ceza"
-          }
-        }
-      }
-    },
     "101 Okey" : {
       "localizations" : {
         "tr" : {
@@ -1270,32 +1260,12 @@
         }
       }
     },
-    "Hand %lld" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld. el"
-          }
-        }
-      }
-    },
     "Hand %lld in progress" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld. el sürüyor"
-          }
-        }
-      }
-    },
-    "Hand %lld of %lld" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld. el / %2$lld"
           }
         }
       }
@@ -1420,26 +1390,6 @@
         }
       }
     },
-    "Nobody" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kimse"
-          }
-        }
-      }
-    },
-    "Okey" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okey"
-          }
-        }
-      }
-    },
     "Okey and 101" : {
       "localizations" : {
         "tr" : {
@@ -1496,16 +1446,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dört oyuncu seç."
-          }
-        }
-      }
-    },
-    "Points" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puan"
           }
         }
       }
@@ -4224,16 +4164,6 @@
         }
       }
     },
-    "Take back" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geri al"
-          }
-        }
-      }
-    },
     "Take back the last round" : {
       "localizations" : {
         "tr" : {
@@ -5164,16 +5094,6 @@
         }
       }
     },
-    "Who gets +%lld?" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld kime?"
-          }
-        }
-      }
-    },
     "Who is playing?" : {
       "localizations" : {
         "tr" : {
@@ -5284,16 +5204,6 @@
         }
       }
     },
-    "with %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "eşi %@"
-          }
-        }
-      }
-    },
     "won" : {
       "localizations" : {
         "tr" : {
@@ -5320,16 +5230,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yün"
-          }
-        }
-      }
-    },
-    "Write" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yaz"
           }
         }
       }
@@ -5480,6 +5380,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçimlere dön"
+          }
+        }
+      }
+    },
+    "Add a penalty of %lld: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ceza yaz: %2$@"
+          }
+        }
+      }
+    },
+    "Indicator" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gösterge"
+          }
+        }
+      }
+    },
+    "Penalties" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cezalar"
           }
         }
       }

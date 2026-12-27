@@ -10,7 +10,7 @@ struct BoardNightApp: App {
     @StateObject private var counter = CounterStore()
     @StateObject private var harmonies = HarmoniesStore()
     @StateObject private var cascadia = CascadiaStore(key: "cascadia.v1")
-    @StateObject private var yazboz = YazbozStore(key: "yazboz.v1")
+    @StateObject private var yazboz = YazbozStore(key: "yazboz.v2")
     @StateObject private var party: PartyStore
     private let container: ModelContainer
 

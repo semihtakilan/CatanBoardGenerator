@@ -116,8 +116,10 @@ final class OkeyTests: XCTestCase {
         app.buttons["loss.4"].tap()
         app.buttons["name.1"].tap()
         expectTotals([16, 18])
+        // The indicator is a piece at the foot, not a hand.
         app.buttons["loss.shown"].tap()
         app.buttons["name.0"].tap()
+        expect(app.buttons["piece.0.1"])
         expectTotals([16, 17])
         app.buttons["name.0"].tap()
         expectTotals([16, 15])
@@ -175,11 +177,20 @@ final class OkeyTests: XCTestCase {
         press("4", "0", "next")
         expectTotals([-101, 30, 202, 40])
 
-        // A penalty in the middle of the next hand leaves the hand alone.
+        // Penalties are written while the hand is played, one tap and one piece each, at the
+        // foot. The hand is left alone.
         press("1", "2", "next")
-        app.buttons["penalty"].tap()
-        snap("penalty")
-        app.buttons["name.1"].tap()
+        app.buttons["penalty.1"].tap()
+        app.buttons["penalty.1"].tap()
+        app.buttons["penalty.3"].tap()
+        expectTotals([-89, 232, 202, 141])
+        XCTAssertGreaterThan(app.buttons["piece.0.1"].frame.minY, app.buttons["piece.1.1"].frame.minY, "they pile up from the line")
+        XCTAssertGreaterThan(app.buttons["piece.1.1"].frame.minY, app.buttons["cell.open.1"].frame.maxY, "below the hands")
+        snap("penalties")
+        // One too many is undone, another rubbed out where it stands.
+        press("undo")
+        app.buttons["piece.1.1"].tap()
+        press("delete")
         expectTotals([-89, 131, 202, 40])
 
         // Two things in one place are added up; a place passed over gets a dash.
@@ -195,8 +206,10 @@ final class OkeyTests: XCTestCase {
         press("3", "5", "next")
         expectTotals([-89, 358, 202, -61])
         press("undo")
-        expectTotals([-89, 358, 202, 40])
-        app.buttons["usual.-101"].tap()
+        expectTotals([-89, 353, 202, -61])
+        app.buttons["cell.0.1"].tap()
+        press("3", "5", "next")
+        expectTotals([-89, 358, 202, -61])
         snap("pad-2")
 
         // The other game has a pad of its own.
@@ -211,6 +224,8 @@ final class OkeyTests: XCTestCase {
         expect(element(containing: "-89 puan · 2 el"))
         snap("result")
         reach(app.buttons["Anılara kaydet"])
+        expect(text("Cezalar"))
+        snap("result-table")
         app.buttons["Anılara kaydet"].tap()
         expect(text("Kuzey kazandı"))
         snap("memory")
