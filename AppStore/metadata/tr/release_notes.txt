@@ -1,6 +1,6 @@
 Masaya üç oyun daha geldi.
 
-• Okey ve 101 için puan sayacı: eli kimin, nasıl bitirdiğini söyle, puanlar yazılsın. Tek ya da eşli oynayın.
+• Okey ve 101 için yazboz: kâğıt kalem kadar hızlı, toplamı kendisi yapar. Tek ya da eşli oynayın.
 • Ormanlı, nehirli, yaban hayvanlı karo oyunları için oyun sonu puan kâğıdı.
 • Eşlerin ya da berabere kalanların galibiyeti artık ikisine de yazılıyor.
 

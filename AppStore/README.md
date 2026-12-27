@@ -284,12 +284,13 @@ bağlıdır: eski anılar ada oyunu sayılır.
 
 ## 9. Sürüm 1.3: Okey, 101 ve Cascadia
 
-- **Okey ve 101** Oyunlar yolunda tek durakta, üstteki seçimle değişir; ikisinin yarım oyunu ayrı
-  saklanır (`okey.v1`, `okey101.v1`). Kurallar `BoardCore/Okey.swift` ve `Okey101.swift` içinde.
-  Yazılı kaynaklar (pagat.com, okey.gg) sıradan elde aynı, özel bitişlerin neyi katladığında
-  farklı. Seçilen: okeyle, çiftle, elden bitiş eli ikiye, ikisi birden dörde katlar; elde
-  kalan okey hep 101'dir. Katlama kurulumda kapatılır, bir oyuncunun el puanı elle yazılabilir.
-  Okey'de çift + okeyin 8 düşürmesi kaynaklarda yok, bizim seçimimizdir.
+- **Okey ve 101** Oyunlar yolunda tek durakta ve kâğıttaki **yazboz** gibidir: oyuncular (eşliyse
+  eşler) sütun, eller satır. İlk hâli her elde "kim bitti, nasıl bitti, elde ne kaldı" diye
+  soruyordu; sahibi "o kadar kimse uğraşmaz" dediği için kaldırıldı (27 Aralık 2026). Okey'de
+  bitirenin adına bir dokunuş eli yazar (−2; −4 ve −8 ayrı tuş), 101'de sayılar peş peşe yazılır.
+  Yazboz kural bilmez: katlamayı, el sayısını, oyunun ne zaman bittiğini masa söyler. Model
+  `BoardCore/Yazboz.swift`, ekran `Screens/YazbozPad.swift`; iki oyunun yazbozu ayrı saklanır
+  (`yazboz.v1`).
 - **Cascadia** oyun sonu puan kâğıdıdır (`cascadia.v1`). Resmî kitapçık okunamadı (dosya büyük);
   A–D ve aile kartlarının puanları birbirini tutan iki ikincil kaynaktan, orta kart tek
   kaynaktan. Tek kişilik oyun ve Landmarks eklentisi yok.

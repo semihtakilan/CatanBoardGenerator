@@ -10,7 +10,7 @@ HOW TO REACH EVERYTHING (no account, no sign-in, no purchases)
 SCORING
 "Flip 7" on the Games tab counts a card game played with real cards: pick two or more players, "Start counting", tap a player, tap the cards they turned up. "End round" closes it. At 200 points the result shows; "Save to memories" records it.
 "Harmonies" and, new in 1.3, "Cascadia" are end-of-game score sheets for board games: pick two to four players, "Start scoring", tap a player and count what their board holds. "Show the result", then "Save to memories".
-New in 1.3: "Okey and 101" counts two traditional games played with real tiles. Pick four players, "Start counting"; "End hand" asks who finished and how. No betting, no money, no prizes.
+New in 1.3: "Okey and 101" is a score pad for two traditional games played with real tiles. Pick four players, "Open the pad"; in Okey tap who finished, in 101 type each player's points. No betting, no money, no prizes.
 The app deals no cards or tiles.
 
 PARTIES (optional)
