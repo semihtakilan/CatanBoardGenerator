@@ -138,6 +138,7 @@ private struct CascadiaSetup: View {
                     ChoicePills(options: [(value: nil, title: String(localized: "A to D")), (value: .family, title: String(localized: "Family")),
                                           (value: .intermediate, title: String(localized: "Intermediate"))],
                                 selection: $shared)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     if shared == nil {
                         cards
                     } else {
