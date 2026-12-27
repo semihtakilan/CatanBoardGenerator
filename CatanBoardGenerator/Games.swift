@@ -7,6 +7,8 @@ enum GameKind: Hashable {
     case catan
     case flip7
     case harmonies
+    case okey
+    case okey101
     /// Any other game, by the name the group gave it.
     case other(String)
 
@@ -21,6 +23,10 @@ enum GameKind: Hashable {
             self = .flip7
         } else if stored == Harmonies.id {
             self = .harmonies
+        } else if stored == Yazboz.Kind.okey.rawValue {
+            self = .okey
+        } else if stored == Yazboz.Kind.okey101.rawValue {
+            self = .okey101
         } else if stored.hasPrefix(GameKind.otherPrefix) {
             self = .other(String(stored.dropFirst(GameKind.otherPrefix.count)))
         } else {
@@ -36,6 +42,8 @@ enum GameKind: Hashable {
         case .catan: return nil
         case .flip7: return Flip7.id
         case .harmonies: return Harmonies.id
+        case .okey: return Yazboz.Kind.okey.rawValue
+        case .okey101: return Yazboz.Kind.okey101.rawValue
         case .other(let name): return GameKind.otherPrefix + name
         }
     }
@@ -45,6 +53,8 @@ enum GameKind: Hashable {
         case .catan: return "Catan"
         case .flip7: return "Flip 7"
         case .harmonies: return "Harmonies"
+        case .okey: return "Okey"
+        case .okey101: return String(localized: "101 Okey")
         case .other(let name): return name.isEmpty ? String(localized: "Another game") : name
         }
     }
@@ -53,7 +63,7 @@ enum GameKind: Hashable {
     /// whatever the phone's language; a name the group typed follows the language.
     var capitals: String {
         switch self {
-        case .catan, .flip7, .harmonies: return name.uppercased(with: Locale(identifier: "en"))
+        case .catan, .flip7, .harmonies, .okey, .okey101: return name.uppercased(with: Locale(identifier: "en"))
         case .other: return name.uppercased(with: .current)
         }
     }
@@ -63,6 +73,7 @@ enum GameKind: Hashable {
         case .catan: return .hexagon
         case .flip7: return .sheet
         case .harmonies: return .pine
+        case .okey, .okey101: return .grid
         case .other: return .dice
         }
     }
@@ -74,6 +85,7 @@ enum GameKind: Hashable {
         case .catan: return "CatanEmblem"
         case .flip7: return "Flip7Emblem"
         case .harmonies: return "HarmoniesEmblem"
+        case .okey, .okey101: return "OkeyEmblem"
         case .other: return nil
         }
     }
@@ -84,6 +96,7 @@ enum GameKind: Hashable {
         case .catan: return "CatanMark"
         case .flip7: return "Flip7Mark"
         case .harmonies: return "HarmoniesMark"
+        case .okey, .okey101: return "OkeyMark"
         case .other: return nil
         }
     }
@@ -101,12 +114,17 @@ enum GameKind: Hashable {
         case .catan: return Theme.accent
         case .flip7: return Color(light: 0x1F5E8C, dark: 0x7DB9E6)
         case .harmonies: return Color(light: 0x7A4E9C, dark: 0xC3A0E0)
+        case .okey: return Color(light: 0x1E6B5C, dark: 0x7CCBB6)
+        case .okey101: return Color(light: 0xA03050, dark: 0xF09AAE)
         case .other: return Theme.good
         }
     }
 
     /// Whether more than one player can win it: partners, or players level to the end.
-    var sharesWins: Bool { false }
+    var sharesWins: Bool { self == .okey || self == .okey101 }
+
+    /// Whether its rounds are called hands.
+    var playsHands: Bool { self == .okey || self == .okey101 }
 
     /// Short and plain, for test hooks.
     var slug: String {
@@ -114,9 +132,14 @@ enum GameKind: Hashable {
         case .catan: return "catan"
         case .flip7: return "flip7"
         case .harmonies: return "harmonies"
+        case .okey: return "okey"
+        case .okey101: return "okey101"
         case .other: return "other"
         }
     }
+
+    /// The games with a tool of their own.
+    static let own: Set<GameKind> = [.catan, .flip7, .harmonies, .okey, .okey101]
 
     /// The games with a tool of their own first, then the others by name.
     static func inOrder(_ kinds: Set<GameKind>) -> [GameKind] {
@@ -126,7 +149,9 @@ enum GameKind: Hashable {
                 case .catan: return 0
                 case .flip7: return 1
                 case .harmonies: return 2
-                case .other: return 3
+                case .okey: return 3
+                case .okey101: return 4
+                case .other: return 5
                 }
             }
             if rank(a) != rank(b) { return rank(a) < rank(b) }
@@ -220,8 +245,12 @@ struct GameChips<Value: Hashable>: View {
         ViewThatFits(in: .horizontal) {
             row(close: false)
             row(close: true)
-            ScrollView(.horizontal, showsIndicators: false) {
-                row(close: false).padding(.horizontal, 20)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    row(close: false).padding(.horizontal, 20)
+                }
+                // The one picked is in sight from the start.
+                .onAppear { proxy.scrollTo(selection, anchor: .center) }
             }
             // This row runs to the screen's edges, past the form's margins.
             .padding(.horizontal, -20)

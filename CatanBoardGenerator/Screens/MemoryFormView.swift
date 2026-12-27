@@ -96,7 +96,7 @@ struct MemoryFormView: View {
     /// The games to pick from: those with a tool of their own, those the group has
     /// memories of, and one more to name on the spot.
     private var picks: [(value: Pick, title: String, sign: GameSign, slug: String)] {
-        var kinds: Set<GameKind> = [.catan, .flip7, .harmonies]
+        var kinds = GameKind.own
         for memory in party.visible(memories) { kinds.insert(memory.kind) }
         if case .kind(let chosen) = draft.pick { kinds.insert(chosen) }
         return GameKind.inOrder(kinds).map { (value: Pick.kind($0), title: $0.name, sign: $0.sign, slug: $0.slug) }

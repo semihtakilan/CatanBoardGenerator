@@ -412,6 +412,16 @@
         }
       }
     },
+    "%lld points · %lld hands" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld puan · %2$lld el"
+          }
+        }
+      }
+    },
     "%lld sheets to go" : {
       "localizations" : {
         "en" : {
@@ -581,6 +591,16 @@
         }
       }
     },
+    "101 Okey" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "101 Okey"
+          }
+        }
+      }
+    },
     "3–4 players\n19 tiles" : {
       "localizations" : {
         "tr" : {
@@ -721,6 +741,16 @@
         }
       }
     },
+    "A score pad: write each hand as on paper, and the totals add themselves up." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazboz: her eli kâğıda yazar gibi yaz, toplamlar kendiliğinden çıksın."
+          }
+        }
+      }
+    },
     "A score sheet: count what each board holds at the end and the sums are done." : {
       "localizations" : {
         "tr" : {
@@ -777,6 +807,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni oyuncu ekle"
+          }
+        }
+      }
+    },
+    "Add a penalty of %lld: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ceza yaz: %2$@"
           }
         }
       }
@@ -838,6 +878,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hepsi"
+          }
+        }
+      }
+    },
+    "Alone or in pairs" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek ya da eşli"
           }
         }
       }
@@ -952,6 +1002,16 @@
         }
       }
     },
+    "Back to the pad" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazboza dön"
+          }
+        }
+      }
+    },
     "Back to the sheets" : {
       "localizations" : {
         "tr" : {
@@ -1018,6 +1078,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temel oyun"
+          }
+        }
+      }
+    },
+    "Each alone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek tek"
+          }
+        }
+      }
+    },
+    "Finish here and see who won" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada bitir, kazananı gör"
+          }
+        }
+      }
+    },
+    "Go to %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yazbozuna geç"
+          }
+        }
+      }
+    },
+    "Hand %lld in progress" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. el sürüyor"
+          }
+        }
+      }
+    },
+    "Hand by hand" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El el puanlar"
+          }
+        }
+      }
+    },
+    "How do you play?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasıl oynuyorsunuz?"
+          }
+        }
+      }
+    },
+    "In pairs" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşli"
+          }
+        }
+      }
+    },
+    "Indicator" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gösterge"
+          }
+        }
+      }
+    },
+    "Indicator −%lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gösterge −%lld"
+          }
+        }
+      }
+    },
+    "Like the pad on paper: type the numbers, the totals are always added up. The lowest total wins." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kâğıttaki gibi: sayıları yaz, toplam hep hazır. En düşük toplam kazanır."
+          }
+        }
+      }
+    },
+    "Okey and 101" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okey ve 101"
+          }
+        }
+      }
+    },
+    "Open the pad" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazbozu aç"
+          }
+        }
+      }
+    },
+    "Pairs need four players; with fewer, each plays alone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşli oyun dört kişiyle olur; daha azında herkes tek oynar."
+          }
+        }
+      }
+    },
+    "Penalties" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cezalar"
+          }
+        }
+      }
+    },
+    "Penalty" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceza"
+          }
+        }
+      }
+    },
+    "Pick four players." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dört oyuncu seç."
+          }
+        }
+      }
+    },
+    "Score pad" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazboz"
+          }
+        }
+      }
+    },
+    "See who won" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kazananı gör"
           }
         }
       }
@@ -3756,6 +3996,16 @@
         }
       }
     },
+    "Tap whoever finished and the hand is written: the others lose their points, starting from %lld." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitirene dokun, el yazılsın: ötekilerin puanı %lld'den düşer."
+          }
+        }
+      }
+    },
     "That night's board" : {
       "localizations" : {
         "tr" : {
@@ -4066,6 +4316,36 @@
         }
       }
     },
+    "Throw away" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At"
+          }
+        }
+      }
+    },
+    "Throw the pad away" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazbozu at"
+          }
+        }
+      }
+    },
+    "Throw the pad away?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazboz atılsın mı?"
+          }
+        }
+      }
+    },
     "Tiebreak" : {
       "localizations" : {
         "tr" : {
@@ -4346,6 +4626,26 @@
         }
       }
     },
+    "Who finished?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kim bitti?"
+          }
+        }
+      }
+    },
+    "Who finished? Tap the name below; the others lose their points." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kim bitti? Aşağıda adına dokun, ötekilerin puanı düşsün."
+          }
+        }
+      }
+    },
     "Who is playing?" : {
       "localizations" : {
         "tr" : {
@@ -4362,6 +4662,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kimler oynadı?"
+          }
+        }
+      }
+    },
+    "Who plays with %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kiminle eş?"
+          }
+        }
+      }
+    },
+    "Who showed the indicator?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göstergeyi kim gösterdi?"
           }
         }
       }

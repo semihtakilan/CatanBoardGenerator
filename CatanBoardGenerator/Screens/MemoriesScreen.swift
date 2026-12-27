@@ -765,7 +765,7 @@ struct MemoryDetailScreen: View {
                         Text("Scores").sectionLabel()
                         ScoreRanking(scores: scores, photos: players.photos, winner: memory.winner)
                         if !scores.rounds.isEmpty {
-                            Text(scores.rows == nil ? "Round by round" : "Line by line").sectionLabel().padding(.top, 8)
+                            Text(memory.kind.playsHands ? "Hand by hand" : scores.rows != nil ? "Line by line" : "Round by round").sectionLabel().padding(.top, 8)
                             ScoreTable(scores: scores, labels: scores.rowTitles)
                         }
                     }

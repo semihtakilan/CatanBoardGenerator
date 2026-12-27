@@ -385,6 +385,7 @@ struct GameLand: View {
     /// The bay the island lies off: drawn from the pictures of its sea.
     static let catan = GameLand(game: .catan, picture: "WorldSeaShore", aspect: 1184.0 / 1040.0)
     static let flip7 = GameLand(game: .flip7, picture: "WorldFlip7", aspect: 1184.0 / 920.0)
+    static let okeyAspect: CGFloat = 1184.0 / 830.0
 
     var body: some View {
         Group {
