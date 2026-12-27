@@ -9,6 +9,7 @@ struct BoardNightApp: App {
     @StateObject private var updates = UpdateCheck()
     @StateObject private var counter = CounterStore()
     @StateObject private var harmonies = HarmoniesStore()
+    @StateObject private var cascadia = CascadiaStore(key: "cascadia.v1")
     @StateObject private var yazboz = YazbozStore(key: "yazboz.v2")
     @StateObject private var party: PartyStore
     private let container: ModelContainer
@@ -113,6 +114,7 @@ struct BoardNightApp: App {
                 .environmentObject(updates)
                 .environmentObject(counter)
                 .environmentObject(harmonies)
+                .environmentObject(cascadia)
                 .environmentObject(yazboz)
                 .environmentObject(party)
                 .tint(Theme.accent)
@@ -148,6 +150,7 @@ struct RootView: View {
                         case .flip7: CounterScreen()
                         case .harmonies: HarmoniesScreen()
                         case .okey: OkeyScreen()
+                        case .cascadia: CascadiaScreen()
                         }
                     }
             }

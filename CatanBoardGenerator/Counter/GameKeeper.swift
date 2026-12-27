@@ -6,6 +6,7 @@ protocol KeptGame: Codable {
     mutating func rename(_ old: String, to new: String)
 }
 
+extension Cascadia.Game: KeptGame {}
 extension Yazboz.Pads: KeptGame {}
 
 /// The game of one kind being scored tonight. Saved on every change, so closing the app
@@ -52,6 +53,7 @@ final class GameKeeper<Game: KeptGame>: ObservableObject {
     func clear() { game = nil }
 }
 
+typealias CascadiaStore = GameKeeper<Cascadia.Game>
 typealias YazbozStore = GameKeeper<Yazboz.Pads>
 
 extension GameKeeper where Game == Yazboz.Pads {

@@ -3,7 +3,7 @@
 same pieces as the app's icon (AppStore/editor/art/lino.py), and puts them into the asset
 catalog.
 
-    python3 Design/draw_games.py okey     (macOS; needs Pillow, numpy and playwright's headless shell)
+    python3 Design/draw_games.py okey cascadia     (macOS; needs Pillow, numpy and playwright's headless shell)
 """
 import glob, json, os, random, subprocess, sys, tempfile
 from pathlib import Path
@@ -131,6 +131,150 @@ def okey_land():
     return 2368, 1660, o
 
 
+# ---------------------------------------------------------------- Cascadia
+
+BROWN = ('#8a5229', '#c07a3c', '#4d2914')
+RUST = ('#c8642c', '#ef9a55', '#7e3413')
+WATER = ('#24557c', '#8fc0dc', '#143a5a')
+STONE = ('#7a7f86', '#b5bac0', '#454a52')
+
+
+def eye(x, y, r=11): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{K}"/><circle cx="{x+r*.3:.0f}" cy="{y-r*.35:.0f}" r="{r*.32:.0f}" fill="#fff6e8"/>'
+
+
+def bear(s=16):
+    o = C(-88, -92, 42, BROWN[0], s) + C(88, -92, 42, BROWN[0], s) + C(-88, -90, 18, BROWN[2], 0) + C(88, -90, 18, BROWN[2], 0)
+    d = 'M0 -128Q112 -128 124 -10Q132 112 0 124Q-132 112 -124 -10Q-112 -128 0 -128Z'
+    o += shape(d, BROWN[0], cuts(-120, -120, -40, 110, 18, BROWN[1], 80, 50, 6, 2) + cuts(40, -110, 120, 110, 18, BROWN[2], 100, 50, 7, 3), s)
+    o += C(0, 52, 58, '#e3b27a', s * .8, 46) + C(0, 30, 24, K, 0, 17)
+    return o + f'<path d="M0 44V66M-24 76Q0 92 24 76" fill="none" stroke="{K}" stroke-width="9" stroke-linecap="round"/>' + eye(-46, -22, 12) + eye(46, -22, 12)
+
+
+def elk(s=16):
+    o = ''
+    for q in (-1, 1):
+        horn = f'M{q*28} -78Q{q*60} -120 {q*104} -118M{q*58} -104Q{q*62} -140 {q*52} -172M{q*92} -118Q{q*128} -132 {q*138} -172M{q*76} -114Q{q*92} -146 {q*92} -180'
+        o += f'<path d="{horn}" fill="none" stroke="{K}" stroke-width="34" stroke-linecap="round"/><path d="{horn}" fill="none" stroke="#e3b27a" stroke-width="13" stroke-linecap="round"/>'
+        o += shape(f'M{q*44} -52Q{q*98} -78 {q*122} -46Q{q*96} -14 {q*50} -18Z', BROWN[1], '', s * .85)
+    d = 'M0 -92Q66 -88 62 -24Q58 40 40 92Q24 128 0 128Q-24 128 -40 92Q-58 40 -62 -24Q-66 -88 0 -92Z'
+    o += shape(d, '#a8632c', cuts(-60, -80, -14, 90, 14, '#d9924e', 88, 50, 6, 4) + cuts(16, -80, 60, 100, 14, BROWN[2], 92, 50, 7, 5), s)
+    return o + C(0, 104, 27, K, 0, 17) + eye(-34, -20) + eye(34, -20)
+
+
+def salmon(s=16):
+    d = 'M-150 6Q-96 -72 10 -62Q72 -54 104 -8L152 -58Q146 0 156 56L104 18Q64 66 0 68Q-98 72 -150 6Z'
+    o = shape('M-30 -62Q0 -108 52 -92L44 -52Z', '#a63b2a', '', s * .85) + shape('M-20 62Q4 104 46 98L34 58Z', '#a63b2a', '', s * .85)
+    o += shape(d, '#d2603a', cuts(-60, -60, 100, 0, 18, '#f0a07c', 4, 44, 7, 6) + cuts(-70, 10, 110, 60, 20, '#8f2f1c', -4, 44, 7, 7) + '<path d="M-160 -80H-84Q-64 0 -88 90H-160Z" fill="#6f8a4a"/>', s)
+    return o + f'<path d="M-84 -46Q-62 6 -88 54M-148 12Q-126 16 -112 26" fill="none" stroke="{K}" stroke-width="10" stroke-linecap="round"/>' + eye(-112, -12, 11)
+
+
+def hawk(s=16):
+    o = ''
+    for q in (-1, 1):
+        wing = f'M{q*20} -40Q{q*78} -112 {q*168} -98Q{q*156} -66 {q*134} -52L{q*146} -30Q{q*120} -14 {q*102} -14L{q*106} 8Q{q*70} 30 {q*24} 40Z'
+        o += shape(wing, BROWN[0], ''.join(g(q * (60 + i * 18), -30 - i * 7, 74, 8, q * 24, BROWN[1] if i % 2 else BROWN[2]) for i in range(6)), s)
+    o += shape('M-22 60L-44 142Q0 160 44 142L22 60Z', '#a8632c', cuts(-40, 70, 40, 150, 9, BROWN[2], 90, 50, 7, 3), s)
+    o += shape('M0 -84Q44 -66 40 10Q36 74 0 92Q-36 74 -40 10Q-44 -66 0 -84Z', '#efcf8c', ''.join(g((i - 1) * 24 + (j % 2) * 10, -4 + j * 22, 20, 7, 90, '#a8632c') for j in range(4) for i in range(3)), s)
+    o += C(0, -72, 36, BROWN[0], s * .9)
+    return o + shape('M-12 -70H12L0 -40Z', '#eab243', '', s * .5) + eye(-17, -80, 8) + eye(17, -80, 8)
+
+
+def fox(s=16):
+    o = ''
+    for q in (-1, 1): o += shape(f'M{q*36} -62L{q*104} -146L{q*122} -26Z', RUST[0], '', s) + P(f'M{q*66} -70L{q*96} -110L{q*102} -50Z', K, 0)
+    d = 'M0 -84Q70 -90 118 -34Q126 20 68 66Q36 92 0 126Q-36 92 -68 66Q-126 20 -118 -34Q-70 -90 0 -84Z'
+    o += shape(d, RUST[0], cuts(-70, -84, 70, -20, 16, RUST[1], 88, 44, 7, 2) + ''.join(P(f'M{q*132} -14Q{q*60} -4 {q*22} 60L0 134L{q*80} 90Z', '#f8ebca', 0) for q in (-1, 1)), s)
+    return o + C(0, 108, 19, K, 0, 15) + eye(-46, -10, 12) + eye(46, -10, 12)
+
+
+ANIMALS = {'Bear': bear, 'Elk': elk, 'Salmon': salmon, 'Hawk': hawk, 'Fox': fox}
+
+
+def token(animal, s=16):
+    """A round wooden token with an animal on it."""
+    rim = C(0, 22, 218, OAK[2], s)
+    top = 'M-218 0A218 218 0 1 1 218 0A218 218 0 1 1 -218 0Z'
+    rings = ''.join(f'<ellipse cx="0" cy="0" rx="{r}" ry="{r}" fill="none" stroke="#cf9850" stroke-width="5" stroke-dasharray="{r*1.7:.0f} {r*.22:.0f}"/>' for r in (202, 184))
+    return rim + shape(top, '#efcf8c', rings + cuts(-200, -200, 200, 200, 26, '#d9ab5c', 0, 80, 5, 9), s) + T(0, 6, 0, f'<g transform="scale(.98)">{ANIMALS[animal](s)}</g>')
+
+
+def ridge(x, y, w, h, s=14, seed=1):
+    """A mountain with snow on it."""
+    d = f'M{x-w/2:.0f} {y}L{x-w*.16:.0f} {y-h*.7:.0f}L{x} {y-h}L{x+w*.2:.0f} {y-h*.62:.0f}L{x+w/2:.0f} {y}Z'
+    snow = f'M{x-w*.2:.0f} {y-h*.62:.0f}L{x} {y-h*1.05:.0f}L{x+w*.24:.0f} {y-h*.56:.0f}L{x+w*.12:.0f} {y-h*.66:.0f}L{x+w*.05:.0f} {y-h*.48:.0f}L{x-w*.04:.0f} {y-h*.66:.0f}L{x-w*.1:.0f} {y-h*.5:.0f}Z'
+    return shape(d, STONE[0], cuts(x-w/2, y-h*.8, x-w*.02, y, 14, STONE[1], -58, h*.24, h*.025, seed) + cuts(x+w*.02, y-h*.8, x+w/2, y, 20, STONE[2], 58, h*.28, h*.03, seed+1) + P(snow, '#fff6e8', s*.6), s)
+
+
+def reeds(x, y, s, w=8):
+    o = ''
+    for dx, h, a in ((-34, 120, -5), (0, 160, 2), (32, 132, 7)):
+        o += T(x+dx*s, y, a, P(f'M0 0V{-h*s:.0f}', 'none', w) + shape(f'M{-9*s:.0f} {-h*s:.0f}V{-(h+44)*s:.0f}Q0 {-(h+58)*s:.0f} {9*s:.0f} {-(h+44)*s:.0f}V{-h*s:.0f}Q0 {-(h-10)*s:.0f} {-9*s:.0f} {-h*s:.0f}Z', BROWN[0], '', w))
+    return o
+
+
+def land_tile(kind, s=14, side=True):
+    """A flat hexagon of one habitat."""
+    r = 220
+    h = hexp(0, 0, r, .92, False)
+    o = ''
+    if side: o += shape(hexp(0, 26, r, .92, False), '#c98743', cuts(-r, 60, r, 240, 16, '#8a5229', 90, 40, 6, 3), s)
+    fill, cut = {'Mountains': ('#a9b18a', STONE[2]), 'Forests': ('#69772b', '#333f15'), 'Prairies': ('#e4bd68', '#b17f28'), 'Wetlands': ('#9aa84a', '#5a6a24'), 'Rivers': (GRASS[0], GRASS[2])}[kind]
+    o += shape(h, fill, cuts(-r, -r, r, r, 40, cut, -6, 60, 6, 5, 14, .7), s)
+    if kind == 'Mountains': body = ridge(-70, 110, 230, 230, s*.8, 3) + ridge(64, 128, 260, 290, s*.8, 6)
+    elif kind == 'Forests': body = pine(-84, 60, 1.05, s*.75) + pine(86, 50, 1.0, s*.75) + pine(2, 142, 1.35, s*.75)
+    elif kind == 'Prairies':
+        body = ''.join(T(x, y, 0, ''.join(g(math.sin(math.radians(a))*46, -math.cos(math.radians(a))*46, 104, 13, a-90, c) for a, c in ((-34, '#8a5229'), (-17, '#f6dc94'), (0, '#8a5229'), (17, '#f6dc94'), (34, '#8a5229')))) for x, y in ((-96, 20), (92, 6), (-4, -46), (-54, 134), (72, 126)))
+    elif kind == 'Wetlands': body = C(0, 46, 146, WATER[0], s*.8, 74) + cuts(-110, 0, 110, 90, 9, WATER[1], 0, 70, 7, 4) + reeds(-84, 34, 1.0, s*.6) + reeds(86, 20, .9, s*.6)
+    else: body = shape('M-60 -230Q90 -120 -10 -30Q-110 60 60 240H-110Q-250 60 -120 -50Q-40 -120 -170 -230Z', WATER[0], cuts(-200, -200, 80, 220, 18, WATER[1], 62, 80, 8, 3), s*.8) + rock(104, 60, .9, 4) + pine(112, -30, .8, s*.7)
+    return o + inside(h, body) + P(h, 'none', s)
+
+
+def cascadia_emblem():
+    o = T(330, 330, 0, f'<g transform="scale(1.12)">{land_tile("Mountains", 20)}</g>') + T(748, 400, 0, f'<g transform="scale(.98)">{land_tile("Forests", 21)}</g>')
+    o += T(520, 700, 0, f'<g transform="scale(1.12)">{token("Bear", 20)}</g>')
+    return 1080, 1010, o
+
+
+def cascadia_land():
+    o = ridge(330, 780, 900, 560, 13, 3) + ridge(2060, 760, 980, 610, 13, 9) + ridge(1180, 800, 1120, 700, 14, 5) + ridge(740, 830, 700, 380, 13, 7) + ridge(1660, 830, 700, 400, 13, 8)
+    # Hawks over the peaks.
+    o += T(560, 170, -8, f'<g transform="scale(.62)">{hawk(20)}</g>') + T(1790, 120, 6, f'<g transform="scale(.44)">{hawk(24)}</g>')
+    o += hill([(-60, 760), (500, 700), (1180, 800), (1850, 700), (2440, 770)], ('#47662a', '#8aa347', '#26390f'), 5, 12, 100)
+    r = random.Random(3)
+    for y, k, s in ((800, 26, .95), (880, 22, 1.2), (980, 16, 1.5)):
+        for i in range(k):
+            x = (i + r.uniform(.1, .9)) * 2368 / k
+            # The river comes down through the gap.
+            if abs(x - 1230) > 110 + (y - 800) * .5: o += pine(x, y + r.uniform(-16, 16), s * r.uniform(.85, 1.15), 11, r.choice(('#47662a', '#3a5a34', '#56702c')))
+    o += hill([(-60, 1010), (560, 960), (1230, 1060), (1850, 960), (2440, 1030)], GRASS, 21, 13, 150)
+    river = 'M1190 800Q1270 900 1180 1000Q1080 1100 1300 1200Q1560 1330 1480 1720H760Q800 1420 960 1300Q1060 1210 1010 1120Q960 1010 1100 930Q1160 880 1150 800Z'
+    o += shape(river, WATER[0], cuts(780, 820, 1540, 1700, 90, WATER[1], 74, 90, 8, 4, 22) + cuts(780, 820, 1540, 1700, 50, WATER[2], 74, 90, 9, 6, 22), 13)
+    # A salmon leaps up the river.
+    o += T(1150, 1330, 34, f'<g transform="scale(.98)">{salmon(15)}</g>')
+    o += f'<path d="M990 1450Q1060 1408 1130 1446M1170 1462Q1240 1424 1300 1466" fill="none" stroke="#fff6e8" stroke-width="12" stroke-linecap="round"/>'
+    # The land is laid out of tiles: a few still show their edge.
+    for x, y, kind, q in ((330, 1290, 'Prairies', .82), (690, 1200, 'Wetlands', .74), (1880, 1240, 'Prairies', .8), (2210, 1330, 'Forests', .78)): o += T(x, y, 0, f'<g transform="scale({q} {q*.62:.2f})">{land_tile(kind, 17)}</g>')
+    o += tufts(16, 60, 1400, 700, 1640, 3) + tufts(16, 1560, 1380, 2320, 1640, 4)
+    o += T(1740, 1430, 0, f'<g transform="scale(.86 .78)">{token("Bear", 15)}</g>') + T(420, 1440, 0, f'<g transform="scale(.8 .72)">{token("Fox", 16)}</g>') + T(2130, 1470, 0, f'<g transform="scale(.7 .63)">{token("Elk", 18)}</g>')
+    o += rock(760, 1500, 1.2, 2) + rock(1540, 1300, .9, 5) + rock(150, 1560, 1.1, 8)
+    return 2368, 1660, o
+
+
+def cascadia_pieces():
+    """What the score sheet shows: the five animals and the five habitats."""
+    for name in ANIMALS: piece('Cascadia', name, T(250, 240, 0, token(name, 20)))
+    for name in ('Mountains', 'Forests', 'Prairies', 'Wetlands', 'Rivers'): piece('Cascadia', name, T(250, 236, 0, land_tile(name, 18)))
+
+
+def piece(game, name, body, side=520, height=52):
+    big = render(side, side, body, 960); big = big.crop(big.getbbox())
+    (ROOT / f"Design/{game}").mkdir(exist_ok=True)
+    big.save(ROOT / f"Design/{game}/{name}.png", optimize=True)
+    folder = ASSETS / game; folder.mkdir(exist_ok=True)
+    (folder / "Contents.json").write_text(json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
+    catalog(folder / f"{game}{name}.imageset", f"{game}{name}", {s: big.resize((round(height * s * big.width / big.height), height * s), Image.LANCZOS) for s in (1, 2, 3)})
+
+
 # ----------------------------------------------------------------
 
 def render(w, h, body, width):
@@ -190,7 +334,8 @@ def put(slug, title, emblem, land):
     catalog(ASSETS / f"World/World{title}.imageset", f"World{title}", {2: big.resize((786, round(786 * h / w)), Image.LANCZOS), 3: big})
 
 
-GAMES = {"okey": lambda: put("okey", "Okey", okey_emblem, okey_land)}
+GAMES = {"okey": lambda: put("okey", "Okey", okey_emblem, okey_land),
+         "cascadia": lambda: (put("cascadia", "Cascadia", cascadia_emblem, cascadia_land), cascadia_pieces())}
 
 if __name__ == "__main__":
     for game in sys.argv[1:] or GAMES: GAMES[game]()

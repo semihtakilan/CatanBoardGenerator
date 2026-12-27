@@ -8,6 +8,7 @@ struct GamesScreen: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var counter: CounterStore
     @EnvironmentObject private var harmonies: HarmoniesStore
+    @EnvironmentObject private var cascadia: CascadiaStore
     @EnvironmentObject private var yazboz: YazbozStore
 
     /// The height of the question under the title.
@@ -52,6 +53,11 @@ struct GamesScreen: View {
                      about: String(localized: "A score sheet: count what each board holds at the end and the sums are done."),
                      status: harmonies.game == nil ? String(localized: "End-of-game scoring") : String(localized: "Scoring in progress"),
                      isOn: harmonies.game != nil),
+            GameStop(kind: .cascadia, tool: .cascadia, id: "game.cascadia",
+                     what: String(localized: "Score sheet"),
+                     about: String(localized: "A score sheet: count what each land holds at the end and the sums are done."),
+                     status: cascadia.game == nil ? String(localized: "End-of-game scoring") : String(localized: "Scoring in progress"),
+                     isOn: cascadia.game != nil),
             // Two games with the same tiles share a stop; the pad opens on the one played last.
             GameStop(kind: .okey, tool: .okey, id: "game.okey", name: String(localized: "Okey and 101"),
                      what: String(localized: "Score pad"),

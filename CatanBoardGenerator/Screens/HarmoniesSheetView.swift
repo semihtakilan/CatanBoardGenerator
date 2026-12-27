@@ -19,7 +19,7 @@ extension Harmonies.Row {
 extension Scoreboard {
     /// The names of the lines, for a game scored line by line and not in rounds.
     var rowTitles: [String]? {
-        rows.map { keys in keys.map { Harmonies.Row(rawValue: $0)?.title ?? Yazboz.title(piece: $0) ?? $0 } }
+        rows.map { keys in keys.map { Harmonies.Row(rawValue: $0)?.title ?? Cascadia.Row(rawValue: $0)?.title ?? Yazboz.title(piece: $0) ?? $0 } }
     }
 }
 
