@@ -8,8 +8,7 @@ struct GamesScreen: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var counter: CounterStore
     @EnvironmentObject private var harmonies: HarmoniesStore
-    @EnvironmentObject private var okey: OkeyStore
-    @EnvironmentObject private var okey101: Okey101Store
+    @EnvironmentObject private var yazboz: YazbozStore
 
     /// The height of the question under the title.
     private static let question: CGFloat = 30
@@ -53,10 +52,10 @@ struct GamesScreen: View {
                      about: String(localized: "A score sheet: count what each board holds at the end and the sums are done."),
                      status: harmonies.game == nil ? String(localized: "End-of-game scoring") : String(localized: "Scoring in progress"),
                      isOn: harmonies.game != nil),
-            // Two games with the same tiles share a stop; the counter opens on the one played last.
+            // Two games with the same tiles share a stop; the pad opens on the one played last.
             GameStop(kind: .okey, tool: .okey, id: "game.okey", name: String(localized: "Okey and 101"),
-                     what: String(localized: "Score counter"),
-                     about: String(localized: "A score counter: say who finished each hand and the points are written."),
+                     what: String(localized: "Score pad"),
+                     about: String(localized: "A score pad: write each hand as on paper, and the totals add themselves up."),
                      status: handOn ?? String(localized: "Alone or in pairs"),
                      isOn: handOn != nil),
         ]
@@ -66,7 +65,7 @@ struct GamesScreen: View {
 
     /// The hand a game of Okey or 101 was left in.
     private var handOn: String? {
-        let hands = [okey.game.flatMap { $0.isOver ? nil : $0.handNumber }, okey101.game.flatMap { $0.isOver ? nil : $0.handNumber }]
+        let hands = Yazboz.Kind.allCases.map { kind in yazboz.game?[kind].flatMap { $0.isOver ? nil : $0.handNumber } }
         return hands.compactMap { $0 }.first.map { String(localized: "Hand \($0) in progress") }
     }
 

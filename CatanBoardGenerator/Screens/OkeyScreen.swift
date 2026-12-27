@@ -2,90 +2,42 @@ import SwiftUI
 import SwiftData
 import BoardCore
 
-/// The two games played with the same tiles.
-enum OkeyVariant: String, CaseIterable {
-    case okey, okey101
-
-    var kind: GameKind { self == .okey ? .okey : .okey101 }
-    var land: GameLand { GameLand(game: kind, picture: "WorldOkey", aspect: GameLand.okeyAspect) }
+extension Yazboz.Kind {
+    var game: GameKind { self == .okey ? .okey : .okey101 }
+    var land: GameLand { GameLand(game: game, picture: "WorldOkey", aspect: GameLand.okeyAspect) }
 }
 
-/// The counter for Okey and 101 Okey: pick the game and who plays, enter each hand as it
-/// ends, and the finished game becomes a memory. Each of the two keeps its own game, so
-/// changing over loses nothing.
+/// The score pad for Okey and 101 Okey: pick the game and who plays, write on the pad, and
+/// the finished game becomes a memory. Each of the two keeps its own pad, so changing over
+/// loses nothing.
 struct OkeyScreen: View {
-    @EnvironmentObject private var okey: OkeyStore
-    @EnvironmentObject private var okey101: Okey101Store
+    @EnvironmentObject private var store: YazbozStore
     /// The one played last is the one it opens on.
-    @AppStorage("okey.variant") private var variant = OkeyVariant.okey
-    @State private var entry: HandEntry?
+    @AppStorage("okey.variant") private var variant = Yazboz.Kind.okey
 
     var body: some View {
-        Group {
-            switch variant {
-            case .okey:
-                if let game = okey.game {
-                    if game.isOver { result(game) } else { OkeyTable(game: game, variant: $variant, entry: $entry) }
-                } else {
-                    OkeySetup(variant: $variant)
-                }
-            case .okey101:
-                if let game = okey101.game {
-                    if game.isOver { result(game) } else { Okey101Table(game: game, variant: $variant, entry: $entry) }
-                } else {
-                    OkeySetup(variant: $variant)
-                }
-            }
-        }
-        // The sheet hangs here: a hand entered in it may end the game, and the table with it.
-        .sheet(item: $entry) { entry in
-            switch entry.variant {
-            case .okey: if let game = okey.game { OkeyHandSheet(game: game, correcting: entry.correcting) }
-            case .okey101: if let game = okey101.game { Okey101HandSheet(game: game, correcting: entry.correcting) }
-            }
+        if let game = store.game?[variant] {
+            if game.isOver { result(game) } else { YazbozPad(game: game, variant: $variant).id(variant) }
+        } else {
+            OkeySetup(variant: $variant)
         }
     }
 
-    private func result(_ game: Okey.Game) -> some View {
+    private func result(_ game: Yazboz.Game) -> some View {
         let scores = game.scoreboard
-        return GameResultPage(kind: .okey, land: variant.land, scores: scores, winners: game.winners,
-                              summary: summary(scores, hands: game.hands.count), tableTitle: "Hand by hand",
-                              back: back(stopped: game.stopped) { okey.change { $0.undo() } },
-                              clear: { okey.clear() }) { EmptyView() }
-    }
-
-    private func result(_ game: Okey101.Game) -> some View {
-        let scores = game.scoreboard
-        return GameResultPage(kind: .okey101, land: variant.land, scores: scores, winners: game.winners,
-                              summary: summary(scores, hands: game.hands.count), tableTitle: "Hand by hand",
-                              back: back(stopped: game.stopped) { okey101.change { $0.undo() } },
-                              clear: { okey101.clear() }) { EmptyView() }
-    }
-
-    private func summary(_ scores: Scoreboard, hands: Int) -> String {
-        String(localized: "\(scores.places.first?.total ?? 0) points · \(hands) hands")
-    }
-
-    /// A game that was stopped goes on; one that ran to its end has its last hand put right.
-    private func back(stopped: Bool, goOn: @escaping () -> Void) -> (title: LocalizedStringKey, icon: PrintIcon.Name, action: () -> Void) {
-        stopped ? ("Keep playing", .undo, goOn)
-                : ("Correct the last hand", .pencil, { entry = HandEntry(variant: variant, correcting: true) })
+        return GameResultPage(kind: variant.game, land: variant.land, scores: scores, winners: game.winners,
+                              summary: String(localized: "\(scores.places.first?.total ?? 0) points · \(game.hands) hands"), tableTitle: "Hand by hand",
+                              back: ("Back to the pad", .undo, { store.edit(variant) { $0.undo() } }),
+                              clear: { store.tearOff(variant) }) { EmptyView() }
     }
 }
 
-/// The hand being entered: a new one, or the last one again.
-struct HandEntry: Identifiable {
-    let variant: OkeyVariant
-    var correcting = false
-    var id: String { "\(variant.rawValue).\(correcting)" }
-}
-
-/// "Okey | 101", at the top of the setup and of the table.
+/// "Okey | 101", at the top of the setup.
 private struct VariantPills: View {
-    @Binding var variant: OkeyVariant
+    @Binding var variant: Yazboz.Kind
 
     var body: some View {
-        ChoicePills(options: OkeyVariant.allCases.map { (value: $0, title: $0.kind.name) }, selection: $variant)
+        ChoicePills(options: Yazboz.Kind.allCases.map { (value: $0, title: $0.game.name) }, selection: $variant)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
@@ -93,10 +45,9 @@ private struct VariantPills: View {
 // MARK: Before the game
 
 private struct OkeySetup: View {
-    @Binding var variant: OkeyVariant
+    @Binding var variant: Yazboz.Kind
 
-    @EnvironmentObject private var okey: OkeyStore
-    @EnvironmentObject private var okey101: Okey101Store
+    @EnvironmentObject private var store: YazbozStore
     @EnvironmentObject private var party: PartyStore
     @Query(sort: \Player.createdAt) private var players: [Player]
     @Query(sort: [SortDescriptor(\GameMemory.date, order: .reverse), SortDescriptor(\GameMemory.createdAt, order: .reverse)])
@@ -107,8 +58,6 @@ private struct OkeySetup: View {
     /// Who plays with the first of those picked.
     @State private var partner: String?
     @AppStorage("okey.partners") private var partners = false
-    @AppStorage("okey101.length") private var length = Okey101.usualLength
-    @AppStorage("okey101.doubling") private var doubling = true
 
     /// Those picked, in the roster's order.
     private var names: [String] { players.map(\.name).filter(picked.contains) }
@@ -142,11 +91,11 @@ private struct OkeySetup: View {
                         .frame(width: 84, height: 84)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Score counter")
+                        Text("Score pad")
                             .display(22)
                         Text(variant == .okey
-                             ? "Everyone starts with \(Okey.start) points. Whoever finishes a hand takes points off the others. When somebody runs out, the highest total wins."
-                             : "Say who finished and what the others had left; the counter does the sums. The lowest total wins.")
+                             ? "Tap whoever finished and the hand is written: the others lose their points, starting from \(Yazboz.Kind.okey.start)."
+                             : "Like the pad on paper: type the numbers, the totals are always added up. The lowest total wins.")
                             .type(14)
                             .foregroundStyle(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
@@ -168,10 +117,8 @@ private struct OkeySetup: View {
                     if partners { pairs }
                 }
 
-                if variant == .okey101 { rules }
-
                 VStack(spacing: 13) {
-                    Button("Start counting", action: start)
+                    Button("Open the pad", action: start)
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!ready)
                     if !ready {
@@ -222,338 +169,7 @@ private struct OkeySetup: View {
         }
     }
 
-    private var rules: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 6) {
-                Text("Hands to play")
-                    .type(15, .semibold)
-                Spacer(minLength: 4)
-                CountStep(value: $length, range: Okey101.lengths, id: "length", name: String(localized: "Hands to play"))
-            }
-            .padding(.leading, 14)
-            .padding(.trailing, 8)
-            .frame(minHeight: 60)
-            Rectangle().fill(Theme.line).frame(height: 1).padding(.horizontal, 14)
-            Toggle(isOn: $doubling) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Doubling")
-                        .type(15, .semibold)
-                    Text("Finishing with the okey, with pairs or straight from the hand doubles the hand.")
-                        .type(12)
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .toggleStyle(PrintToggleStyle())
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-        }
-        .card()
-    }
-
     private func start() {
-        switch variant {
-        case .okey: okey.start(Okey.Game(players: seated, partners: paired))
-        case .okey101: okey101.start(Okey101.Game(players: seated, partners: paired, length: length, doubling: doubling))
-        }
-    }
-}
-
-/// A number with a minus and a plus beside it.
-struct CountStep: View {
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    let id: String
-    let name: String
-
-    var body: some View {
-        HStack(spacing: 0) {
-            step(.minus, by: -1)
-            Text(verbatim: "\(value)")
-                .display(20)
-                .monospacedDigit()
-                .frame(minWidth: 30)
-                .accessibilityLabel(Text(verbatim: "\(name): \(value)"))
-                .accessibilityIdentifier("\(id).value")
-            step(.plus, by: 1)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
-
-    private func step(_ icon: PrintIcon.Name, by change: Int) -> some View {
-        let enabled = range.contains(value + change)
-        return Button {
-            value += change
-        } label: {
-            PrintDisc(icon: icon, size: 34, face: Theme.card, side: Theme.edge, tint: enabled ? Theme.accent : Theme.edge)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .accessibilityLabel(Text(verbatim: change > 0 ? String(localized: "One more: \(name)") : String(localized: "One fewer: \(name)")))
-        .accessibilityIdentifier("\(id).\(change > 0 ? "plus" : "minus")")
-    }
-}
-
-// MARK: During the game
-
-/// What both tables share: the change-over, the hand's number, the players, the hands so far
-/// and the way to end the hand.
-private struct HandsTable<Rows: View>: View {
-    @Binding var variant: OkeyVariant
-    @Binding var entry: HandEntry?
-    let title: String
-    /// Beside the title: how the game is played.
-    let note: String
-    let hint: String
-    let scores: Scoreboard
-    let undo: () -> Void
-    let stop: () -> Void
-    let clear: () -> Void
-    @ViewBuilder let rows: Rows
-
-    @State private var askEnd = false
-    @State private var askUndo = false
-
-    var body: some View {
-        LandPage(land: variant.land) {
-            VStack(alignment: .leading, spacing: 10) {
-                VariantPills(variant: $variant)
-                    .padding(.bottom, 6)
-                HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: title)
-                        .display(26)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    Text(verbatim: note)
-                        .type(12, .semibold)
-                        .foregroundStyle(Theme.muted)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-
-                // Said while the first hand is played; by the second they know.
-                if scores.rounds.isEmpty {
-                    Text(verbatim: hint)
-                        .type(14)
-                        .foregroundStyle(Theme.soft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                rows
-                    .padding(.top, 2)
-
-                if !scores.rounds.isEmpty {
-                    Text("Hands so far").sectionLabel().padding(.top, 10)
-                    ScoreTable(scores: scores)
-                }
-            }
-            .foregroundStyle(Theme.text)
-            .padding(.horizontal, 20)
-            .padding(.top, 4)
-            .padding(.bottom, 20)
-        }
-        // It stands on the land, which is taller: the last line always clears it.
-        .overlay(alignment: .bottom) {
-            Button("End hand") { entry = HandEntry(variant: variant) }
-            .buttonStyle(PrimaryButtonStyle())
-            .padding(.horizontal, 20)
-            .padding(.top, 10)
-            .padding(.bottom, 18)
-            .frame(maxWidth: .infinity)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    if !scores.rounds.isEmpty {
-                        Button {
-                            entry = HandEntry(variant: variant, correcting: true)
-                        } label: {
-                            MenuLabel("Correct the last hand", icon: .pencil)
-                        }
-                        Button {
-                            askUndo = true
-                        } label: {
-                            MenuLabel("Take back the last hand", icon: .undo)
-                        }
-                        Button(action: stop) {
-                            MenuLabel("Finish here and see who won", icon: .crown)
-                        }
-                    }
-                    Button(role: .destructive) {
-                        askEnd = true
-                    } label: {
-                        MenuLabel("End the game", icon: .cross)
-                    }
-                } label: {
-                    PrintIcon(.dots, size: 22)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Game options")
-            }
-        }
-        .staysAwake()
-        .alert("Take back the last hand?", isPresented: $askUndo) {
-            Button("Take back", role: .destructive, action: undo)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Its points will be gone.")
-        }
-        .alert("End the game?", isPresented: $askEnd) {
-            Button("End the game", role: .destructive, action: clear)
-            Button("Keep playing", role: .cancel) {}
-        } message: {
-            Text("The points so far are not saved.")
-        }
-    }
-}
-
-/// One player at the table: place, face, name with a line under it, and total.
-private struct HandsRow<Under: View, Beside: View>: View {
-    let name: String
-    let photo: Data?
-    let total: Int
-    let leads: Bool
-    @ViewBuilder let under: Under
-    @ViewBuilder let beside: Beside
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Avatar(name: name, photo: photo, size: 44, highlighted: leads)
-                .overlay(Circle().strokeBorder(leads ? Theme.crown : .clear, lineWidth: 2))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(name)
-                    .type(16, .semibold)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                under
-            }
-            Spacer(minLength: 2)
-            beside
-            Text(verbatim: "\(total)")
-                .display(24)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(minWidth: 46, alignment: .trailing)
-                .accessibilityLabel(Text(verbatim: name + ": ") + Text("\(total) points"))
-        }
-        .padding(.leading, 10)
-        .padding(.trailing, 14)
-        .padding(.vertical, 8)
-        .frame(minHeight: 70)
-        .card()
-    }
-}
-
-/// "with Deniz", under the name of someone who plays in a pair.
-private struct PartnerLine: View {
-    let name: String
-
-    var body: some View {
-        Text("with \(name)")
-            .type(12, .medium)
-            .foregroundStyle(Theme.muted)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-    }
-}
-
-private struct OkeyTable: View {
-    let game: Okey.Game
-    @Binding var variant: OkeyVariant
-    @Binding var entry: HandEntry?
-
-    @EnvironmentObject private var store: OkeyStore
-    @Query(sort: \Player.createdAt) private var players: [Player]
-
-    var body: some View {
-        let photos = players.photos, totals = game.totals, best = totals.max()
-        HandsTable(variant: $variant, entry: $entry,
-                   title: String(localized: "Hand \(game.handNumber)"),
-                   note: game.partners ? String(localized: "In pairs") : String(localized: "Each alone"),
-                   hint: String(localized: "When a hand ends, say who finished it."),
-                   scores: game.scoreboard,
-                   undo: { store.change { $0.undo() } }, stop: { withAnimation(.snappy(duration: 0.25)) { store.change { $0.stop() } } },
-                   clear: { store.clear() }) {
-            ForEach(Array(game.players.enumerated()), id: \.offset) { seat, name in
-                let leads = !game.hands.isEmpty && totals[seat] == best
-                HandsRow(name: name, photo: photos[name], total: totals[seat], leads: leads) {
-                    if game.partners { PartnerLine(name: game.players[Partners.across(seat)]) }
-                    // What is left of the points they began with.
-                    PrintMeter(share: CGFloat(totals[seat]) / CGFloat(Okey.start), color: leads ? Theme.crown : Theme.forest)
-                        .accessibilityHidden(true)
-                } beside: { EmptyView() }
-            }
-        }
-    }
-}
-
-private struct Okey101Table: View {
-    let game: Okey101.Game
-    @Binding var variant: OkeyVariant
-    @Binding var entry: HandEntry?
-
-    @EnvironmentObject private var store: Okey101Store
-    @Query(sort: \Player.createdAt) private var players: [Player]
-
-    var body: some View {
-        let photos = players.photos, totals = game.totals, best = totals.min()
-        HandsTable(variant: $variant, entry: $entry,
-                   title: String(localized: "Hand \(game.handNumber) of \(game.length)"),
-                   note: game.partners ? String(localized: "In pairs") : String(localized: "Each alone"),
-                   hint: String(localized: "A playable tile or an okey thrown away, a wrong opening: tap +101 beside the player."),
-                   scores: game.scoreboard,
-                   undo: { store.change { $0.undo() } }, stop: { withAnimation(.snappy(duration: 0.25)) { store.change { $0.stop() } } },
-                   clear: { store.clear() }) {
-            ForEach(Array(game.players.enumerated()), id: \.offset) { seat, name in
-                HandsRow(name: name, photo: photos[name], total: totals[seat], leads: !game.hands.isEmpty && totals[seat] == best) {
-                    if game.partners { PartnerLine(name: game.players[Partners.across(seat)]) }
-                } beside: { mistakes(seat, name: name) }
-            }
-        }
-        .sensoryFeedback(.selection, trigger: game.mistakes)
-    }
-
-    /// The mistakes of this hand: a tap writes 101, the small minus takes one back.
-    private func mistakes(_ seat: Int, name: String) -> some View {
-        let count = game.mistakes[seat]
-        return HStack(spacing: 0) {
-            if count > 0 {
-                Button {
-                    store.change { $0.addMistake(-1, for: seat) }
-                } label: {
-                    PrintDisc(icon: .minus, size: 28, face: Theme.card, side: Theme.edge, tint: Theme.accent)
-                        .frame(width: 40, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Take back a penalty: \(name)")
-                .accessibilityIdentifier("mistake.\(seat).minus")
-            }
-            Button {
-                store.change { $0.addMistake(1, for: seat) }
-            } label: {
-                Text(verbatim: "+\(max(1, count) * Okey101.base)")
-                    .type(14, .bold)
-                    .monospacedDigit()
-                    .fixedSize()
-                    .foregroundStyle(count > 0 ? Theme.onAccent : Theme.soft)
-                    .padding(.horizontal, 9)
-                    .frame(minHeight: 32)
-                    .background(PrintPlate(face: count > 0 ? Theme.accent : Theme.well, side: count > 0 ? Theme.accentDeep : Theme.edge, depth: 2.5,
-                                           radius: 9, line: 1.6, ink: Theme.cardLine, seed: 65))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressStyle())
-            .accessibilityLabel("Add a penalty of 101: \(name)")
-            .accessibilityValue(Text(verbatim: "\(count * Okey101.base)"))
-            .accessibilityIdentifier("mistake.\(seat).plus")
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        store.put(Yazboz.Game(kind: variant, players: seated, partners: paired))
     }
 }

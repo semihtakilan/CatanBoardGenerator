@@ -6,8 +6,7 @@ protocol KeptGame: Codable {
     mutating func rename(_ old: String, to new: String)
 }
 
-extension Okey.Game: KeptGame {}
-extension Okey101.Game: KeptGame {}
+extension Yazboz.Pads: KeptGame {}
 
 /// The game of one kind being scored tonight. Saved on every change, so closing the app
 /// half way loses nothing.
@@ -53,5 +52,24 @@ final class GameKeeper<Game: KeptGame>: ObservableObject {
     func clear() { game = nil }
 }
 
-typealias OkeyStore = GameKeeper<Okey.Game>
-typealias Okey101Store = GameKeeper<Okey101.Game>
+typealias YazbozStore = GameKeeper<Yazboz.Pads>
+
+extension GameKeeper where Game == Yazboz.Pads {
+    /// Lays a new pad on the table.
+    func put(_ pad: Yazboz.Game) {
+        var pads = game ?? Yazboz.Pads()
+        pads[pad.kind] = pad
+        start(pads)
+    }
+
+    func edit(_ kind: Yazboz.Kind, _ write: (inout Yazboz.Game) -> Void) {
+        change { pads in
+            guard var pad = pads[kind] else { return }
+            write(&pad)
+            pads[kind] = pad
+        }
+    }
+
+    /// The pad is saved or given up.
+    func tearOff(_ kind: Yazboz.Kind) { change { $0[kind] = nil } }
+}

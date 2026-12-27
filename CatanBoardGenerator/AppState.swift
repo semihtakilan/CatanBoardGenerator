@@ -15,7 +15,7 @@ enum GameTool: Hashable {
     case flip7
     /// The end-of-game score sheet for Harmonies.
     case harmonies
-    /// The counter for Okey and 101 Okey.
+    /// The score pad for Okey and 101 Okey.
     case okey
 }
 
