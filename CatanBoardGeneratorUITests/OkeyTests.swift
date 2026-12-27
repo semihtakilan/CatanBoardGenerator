@@ -76,99 +76,82 @@ final class OkeyTests: XCTestCase {
     }
 
     /// What a player's hand is worth, as the sheet says it.
-    private func expectPoints(_ points: Int, seat: Int, file: StaticString = #filePath, line: UInt = #line) {
-        let shown = app.buttons["points.\(seat)"]
-        expect(shown, file: file, line: line)
-        let right = expectation(for: NSPredicate(format: "label ENDSWITH %@", ": \(points) puan"), evaluatedWith: shown)
-        wait(for: [right], timeout: 3)
-    }
-
     // MARK: Okey
+
+    private func press(_ keys: String...) { for key in keys { app.buttons["key.\(key)"].tap() } }
+
+    private func expectTotals(_ totals: [Int], file: StaticString = #filePath, line: UInt = #line) {
+        for (column, total) in totals.enumerated() {
+            let shown = app.descendants(matching: .any)["total.\(column)"]
+            expect(shown, file: file, line: line)
+            let right = expectation(for: NSPredicate(format: "label ENDSWITH %@", ": \(total) puan"), evaluatedWith: shown)
+            wait(for: [right], timeout: 3)
+        }
+    }
 
     func testOkeyInPairs() {
         launch(fresh: true)
         reach(app.buttons["game.okey"])
         snap("games")
         app.buttons["game.okey"].tap()
-        expect(app.navigationBars["Okey"])
-        addPlayers(["Kuzey", "Güney", "Doğu"])
+        addPlayers(["Kuzey", "Güney", "Doğu", "Batı"])
         app.buttons["Eşli"].tap()
-        XCTAssertFalse(app.buttons["Saymaya başla"].isEnabled)
-        addPlayers(["Batı"])
         // Kuzey plays with Batı; the other two are a pair by themselves.
-        expect(text("Kuzey kiminle eş?"))
         let west = app.descendants(matching: .any)["partner"].buttons["Batı"]
         reach(west)
         west.tap()
         expect(text("Kuzey + Batı  ·  Güney + Doğu"))
         snap("setup")
-        reach(app.buttons["Saymaya başla"])
-        app.buttons["Saymaya başla"].tap()
+        reach(app.buttons["Yazbozu aç"])
+        app.buttons["Yazbozu aç"].tap()
 
-        // Kuzey finishes with the okey: 4 off the other pair. Güney showed the indicator: 1 off Kuzey's.
-        expect(text("1. el"))
-        snap("table")
-        app.buttons["Eli bitir"].tap()
-        expect(app.buttons["finisher.0"])
-        XCTAssertFalse(app.buttons["hand.save"].isEnabled)
-        app.buttons["finisher.0"].tap()
-        app.buttons["finish.okey"].tap()
-        app.buttons["shower.1"].tap()
-        snap("hand")
-        app.buttons["hand.save"].tap()
-        expect(text("2. el"))
-        expect(text("Kuzey: 19 puan"))
-        expect(text("Batı: 19 puan"))
-        expect(text("Güney: 16 puan"))
-        expect(text("Doğu: 16 puan"))
-        snap("table-2")
+        // One tap for an ordinary hand, two for a dearer one.
+        expectTotals([20, 20])
+        for key in ["loss.2", "loss.4", "loss.8", "loss.shown", "key.undo"] {
+            XCTAssertGreaterThanOrEqual(app.buttons[key].frame.width, 44, "\(key) is wide enough for a thumb")
+        }
+        snap("pad")
+        app.buttons["name.0"].tap()
+        expectTotals([20, 18])
+        app.buttons["loss.4"].tap()
+        app.buttons["name.1"].tap()
+        expectTotals([16, 18])
+        app.buttons["loss.shown"].tap()
+        app.buttons["name.0"].tap()
+        expectTotals([16, 17])
+        app.buttons["name.0"].tap()
+        expectTotals([16, 15])
+        app.buttons["key.undo"].tap()
+        expectTotals([16, 17])
 
-        // It was with pairs too: the last hand is put right.
-        menu("Son eli düzelt")
-        expect(app.buttons["finish.pairsOkey"])
-        XCTAssertTrue(app.buttons["finish.okey"].isSelected)
-        app.buttons["finish.pairsOkey"].tap()
-        app.buttons["hand.save"].tap()
-        expect(text("Güney: 12 puan"))
+        // A number that is wrong is tapped and typed over.
+        app.buttons["cell.1.0"].tap()
+        press("8", "next")
+        expectTotals([12, 17])
+        expect(app.buttons["name.0"])
+        snap("pad-2")
 
-        // 101 keeps a game of its own.
-        app.buttons["101 Okey"].tap()
-        expect(app.buttons["Saymaya başla"])
-        app.navigationBars.buttons["Oyunlar"].tap()
-        reach(app.buttons["game.okey"])
-        XCTAssertTrue(app.buttons["game.okey"].label.contains("2. el sürüyor"), app.buttons["game.okey"].label)
+        // Closing the app loses nothing, and the road says a hand is on.
         app.terminate()
         launch(fresh: false)
         reach(app.buttons["game.okey"])
+        XCTAssertTrue(app.buttons["game.okey"].label.contains("3. el sürüyor"), app.buttons["game.okey"].label)
         app.buttons["game.okey"].tap()
-        app.buttons["Okey"].firstMatch.tap()
-        expect(text("Güney: 12 puan"))
-
-        // Two more hands and the other pair has nothing left.
-        for finish in ["finish.pairsOkey", "finish.pairs"] {
-            app.buttons["Eli bitir"].tap()
-            expect(app.buttons["finisher.2"])
-            app.buttons["finisher.2"].tap()
-            app.buttons[finish].tap()
-            app.buttons["hand.save"].tap()
+        expectTotals([12, 17])
+        for _ in 0..<3 {
+            app.buttons["loss.8"].tap()
+            app.buttons["name.0"].tap()
         }
+        expectTotals([12, -7])
+        snap("ran-out")
+        app.buttons["Kazananı gör"].tap()
         expect(text("Kuzey ve Batı kazandı"))
-        expect(element(containing: "19 puan · 3 el"))
+        expect(element(containing: "12 puan · 5 el"))
         snap("result")
         reach(app.buttons["Anılara kaydet"])
         app.buttons["Anılara kaydet"].tap()
         expect(text("Kuzey ve Batı kazandı"))
         snap("memory")
-
-        // The win counts for both.
-        // The memory's page has no tab bar: back to the list first.
-        let back = app.buttons["BackButton"]
-        if back.exists { back.tap() } else { app.buttons.matching(NSPredicate(format: "label IN {'Anılar', 'Geri'}")).firstMatch.tap() }
-        let inBar = app.tabBars.buttons["Oyuncular"]
-        (inBar.waitForExistence(timeout: 3) ? inBar : app.buttons["Oyuncular"].firstMatch).tap()
-        expect(element(containing: "Kuzey"))
-        XCTAssertEqual(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Batı' AND label CONTAINS '1 galibiyet'")).firstMatch.waitForExistence(timeout: 5), true)
-        snap("players")
     }
 
     // MARK: 101
@@ -178,72 +161,54 @@ final class OkeyTests: XCTestCase {
         reach(app.buttons["game.okey"])
         app.buttons["game.okey"].tap()
         app.buttons["101 Okey"].tap()
-        expect(app.navigationBars["101 Okey"])
         addPlayers(["Kuzey", "Güney", "Doğu", "Batı"])
-        reach(app.buttons["length.minus"])
-        for _ in 0..<9 { app.buttons["length.minus"].tap() }
-        XCTAssertEqual(app.staticTexts["length.value"].label, "El sayısı: 2")
         snap("setup")
-        reach(app.buttons["Saymaya başla"])
-        app.buttons["Saymaya başla"].tap()
+        reach(app.buttons["Yazbozu aç"])
+        app.buttons["Yazbozu aç"].tap()
 
-        // Güney throws a playable tile away twice, once by mistake of the thumb.
-        expect(text("1. el / 2"))
-        app.buttons["mistake.1.plus"].tap()
-        app.buttons["mistake.1.plus"].tap()
-        app.buttons["mistake.1.minus"].tap()
-        snap("table")
+        // A whole hand without leaving the keys.
+        expectTotals([0, 0, 0, 0])
+        app.buttons["usual.-101"].tap()
+        press("3", "0", "next")
+        snap("pad")
+        app.buttons["usual.202"].tap()
+        press("4", "0", "next")
+        expectTotals([-101, 30, 202, 40])
 
-        // Kuzey finishes; Güney has 30 left, Doğu opened with pairs and has 20, Batı never opened.
-        app.buttons["Eli bitir"].tap()
-        expect(app.buttons["finisher.0"])
-        app.buttons["finisher.0"].tap()
-        expectPoints(-101, seat: 0)
-        expectPoints(303, seat: 1)
-        reach(app.buttons["points.1"])
-        app.descendants(matching: .any)["opening.1"].buttons["Açtı"].tap()
-        XCTAssertFalse(app.buttons["hand.save"].isEnabled)
-        app.textFields["tiles.1"].tap()
-        app.textFields["tiles.1"].typeText("30")
-        expectPoints(131, seat: 1)
-        snap("hand")
-        app.buttons["hand.typed"].tap()
-        reach(app.buttons["points.2"])
-        app.descendants(matching: .any)["opening.2"].buttons["Çift"].tap()
-        reach(app.textFields["tiles.2"])
-        app.textFields["tiles.2"].tap()
-        app.textFields["tiles.2"].typeText("20")
-        app.buttons["hand.typed"].tap()
-        expectPoints(40, seat: 2)
-        reach(app.buttons["points.3"])
-        expectPoints(202, seat: 3)
-        snap("hand-all")
-        app.buttons["hand.save"].tap()
-        expect(text("2. el / 2"))
-        expect(text("Kuzey: -101 puan"))
-        expect(text("Güney: 131 puan"))
-        snap("table-2")
+        // A penalty in the middle of the next hand leaves the hand alone.
+        press("1", "2", "next")
+        app.buttons["penalty"].tap()
+        snap("penalty")
+        app.buttons["name.1"].tap()
+        expectTotals([-89, 131, 202, 40])
 
-        // Straight from the hand: everybody else writes 404, unless the group says otherwise.
-        app.buttons["Eli bitir"].tap()
-        expect(app.buttons["finisher.3"])
-        app.buttons["finisher.3"].tap()
-        app.buttons["finish.straight"].tap()
-        expectPoints(404, seat: 0)
-        expectPoints(-202, seat: 3)
-        reach(app.buttons["points.0"])
-        app.buttons["points.0"].tap()
-        let field = app.alerts.textFields.firstMatch
-        expect(field)
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "50")
-        app.alerts.buttons["Yaz"].tap()
-        expectPoints(50, seat: 0)
-        app.buttons["hand.save"].tap()
+        // Two things in one place are added up; a place passed over gets a dash.
+        press("2", "0", "plus")
+        app.buttons["usual.202"].tap()
+        expectTotals([-89, 353, 202, 40])
+        press("next")
+        app.buttons["usual.-101"].tap()
+        expectTotals([-89, 353, 202, -61])
 
-        // −101 + 50 is the lowest total.
+        // Any number can be put right, and the last ones taken back.
+        app.buttons["cell.0.1"].tap()
+        press("3", "5", "next")
+        expectTotals([-89, 358, 202, -61])
+        press("undo")
+        expectTotals([-89, 358, 202, 40])
+        app.buttons["usual.-101"].tap()
+        snap("pad-2")
+
+        // The other game has a pad of its own.
+        menu("Okey yazbozuna geç")
+        expect(app.buttons["Yazbozu aç"])
+        app.buttons["101 Okey"].tap()
+        expectTotals([-89, 358, 202, -61])
+
+        menu("Burada bitir, kazananı gör")
         expect(text("Kuzey kazandı"))
-        expect(element(containing: "1. sıra: Kuzey, -51 puan"))
-        expect(element(containing: "2. sıra: Batı, 0 puan"))
+        expect(element(containing: "1. sıra: Kuzey, -89 puan"))
+        expect(element(containing: "-89 puan · 2 el"))
         snap("result")
         reach(app.buttons["Anılara kaydet"])
         app.buttons["Anılara kaydet"].tap()
