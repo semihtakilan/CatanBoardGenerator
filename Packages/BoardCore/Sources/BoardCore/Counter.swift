@@ -10,15 +10,27 @@ public struct Scoreboard: Codable, Hashable, Sendable {
     /// What each entry of `rounds` is, for a game scored by kind of points and not by
     /// round: one key per entry ("trees", "fields"). Nil for a game played in rounds.
     public var rows: [String]?
+    // Optional, all of them: scores kept by the versions before 1.3 say nothing of these,
+    // and those versions read past them.
 
-    public init(players: [String], rounds: [[Int]], rows: [String]? = nil) {
+    /// The points everyone began with. Nil is none.
+    public var start: Int?
+    /// The lowest total wins. Nil counts as no.
+    public var lowestWins: Bool?
+    /// Everyone who won, where more than one did: partners, or players level to the end.
+    public var winners: [String]?
+
+    public init(players: [String], rounds: [[Int]], rows: [String]? = nil, start: Int? = nil, lowestWins: Bool? = nil, winners: [String]? = nil) {
         self.players = players
         self.rounds = rounds
         self.rows = rows
+        self.start = start
+        self.lowestWins = lowestWins
+        self.winners = winners
     }
 
     public func total(of index: Int) -> Int {
-        rounds.reduce(0) { $0 + ($1.indices.contains(index) ? $1[index] : 0) }
+        rounds.reduce(start ?? 0) { $0 + ($1.indices.contains(index) ? $1[index] : 0) }
     }
 
     public var totals: [Int] { players.indices.map(total(of:)) }
@@ -30,10 +42,10 @@ public struct Scoreboard: Codable, Hashable, Sendable {
         public let rank: Int
     }
 
-    /// Highest total first; players level on points keep the order they sat in.
+    /// The best total first; players level on points keep the order they sat in.
     public var places: [Place] {
-        let sums = totals
-        let order = players.indices.sorted { sums[$0] != sums[$1] ? sums[$0] > sums[$1] : $0 < $1 }
+        let sums = totals, low = lowestWins ?? false
+        let order = players.indices.sorted { sums[$0] != sums[$1] ? (sums[$0] > sums[$1]) != low : $0 < $1 }
         var result: [Place] = []
         for (position, index) in order.enumerated() {
             let level = result.last.map { $0.total == sums[index] } ?? false
@@ -45,6 +57,7 @@ public struct Scoreboard: Codable, Hashable, Sendable {
     /// A player was renamed: the board follows.
     public mutating func rename(_ old: String, to new: String) {
         players = players.map { $0 == old ? new : $0 }
+        winners = winners?.map { $0 == old ? new : $0 }
     }
 }
 

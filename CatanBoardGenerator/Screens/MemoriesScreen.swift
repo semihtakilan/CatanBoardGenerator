@@ -540,7 +540,7 @@ private struct PrintedPhoto: View {
         } else {
             paper
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: memory.kind.name + ", ") + Text("\(memory.date.longDay), winner \(memory.winner)") + Text(verbatim: mark.map { ", " + $0.spoken } ?? ""))
+                .accessibilityLabel(Text(verbatim: memory.kind.name + ", ") + Text("\(memory.date.longDay), winner \(memory.winnerNames)") + Text(verbatim: mark.map { ", " + $0.spoken } ?? ""))
         }
     }
 
@@ -572,7 +572,7 @@ private struct PrintedPhoto: View {
                     // A title of its own does not say who won.
                     if !memory.title.isEmpty {
                         Crown(size: 13 * unit)
-                        Text(memory.winner)
+                        Text(memory.winnerNames)
                             .fontWeight(.semibold)
                             .foregroundStyle(Theme.text)
                         Text(verbatim: "·")
@@ -597,7 +597,7 @@ private struct PrintedPhoto: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5 * unit) {
                     Crown(size: 13 * unit)
-                    Text(memory.winner)
+                    Text(memory.winnerNames)
                         .font(.system(size: 14.5 * unit, weight: .bold))
                 }
                 Text(verbatim: memory.date.longDay)
@@ -610,7 +610,7 @@ private struct PrintedPhoto: View {
             .padding(.bottom, 9 * unit)
         case .three:
             VStack(alignment: .leading, spacing: 0) {
-                Text(memory.winner)
+                Text(memory.winnerNames)
                     .font(.system(size: 13 * unit, weight: .bold))
                     .padding(.trailing, 22 * unit)
                 Text(memory.date, format: dated ? .dateTime.day().month(.abbreviated).year() : .dateTime.day().month(.abbreviated))
@@ -729,7 +729,7 @@ struct MemoryDetailScreen: View {
                     .frame(maxWidth: .infinity)
                     .inkFrame()
                     .overlay(alignment: .bottomLeading) {
-                        WinnerBadge(name: memory.winner).padding(12)
+                        WinnerBadge(name: memory.winnerNames).padding(12)
                     }
                     .overlay(alignment: .bottomTrailing) {
                         GameStamp(kind: memory.kind).padding(14)
@@ -776,9 +776,9 @@ struct MemoryDetailScreen: View {
                         Text("At the table").sectionLabel()
                         LazyVGrid(columns: .faces(typeSize), spacing: 12) {
                             ForEach(memory.table, id: \.self) { name in
-                                FaceCell(name: name, photo: photos[name], size: 52, crowned: name == memory.winner)
+                                FaceCell(name: name, photo: photos[name], size: 52, crowned: memory.winners.contains(name))
                                     .accessibilityElement(children: .ignore)
-                                    .accessibilityLabel(name == memory.winner ? String(localized: "\(name), winner") : name)
+                                    .accessibilityLabel(memory.winners.contains(name) ? String(localized: "\(name), winner") : name)
                             }
                         }
                         .padding(.horizontal, 8)

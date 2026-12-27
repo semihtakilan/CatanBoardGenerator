@@ -440,7 +440,7 @@ struct PlayerScreen: View {
         let rank = Standings.places(records).first { $0.record.name == player.name }?.rank ?? 1
         let leads = Standings.leaders(records).contains(player.name)
         let games = memories.filter { $0.table.contains(player.name) }
-        let lastWin = games.first { $0.winner == player.name }
+        let lastWin = games.first { $0.winners.contains(player.name) }
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(spacing: 8) {
@@ -492,7 +492,7 @@ struct PlayerScreen: View {
                     VStack(spacing: 8) {
                         ForEach(games) { memory in
                             NavigationLink(value: memory) {
-                                GameRow(memory: memory, won: memory.winner == player.name)
+                                GameRow(memory: memory, won: memory.winners.contains(player.name))
                             }
                             .buttonStyle(.plain)
                         }
