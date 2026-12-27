@@ -917,6 +917,16 @@ final class JourneyTests: XCTestCase {
         func labelled(_ label: String) -> XCUIElement {
             app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
         }
+        // Asking whether a button beside the screen can be tapped is itself an error.
+        func inSight(_ button: XCUIElement) -> Bool {
+            let screen = app.windows.firstMatch.frame
+            return button.frame.midX > screen.minX && button.frame.midX < screen.maxX
+        }
+        func slideGames() {
+            let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'pick.'")).firstMatch.frame.midY
+            let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 300, dy: row))
+            start.press(forDuration: 0.02, thenDragTo: start.withOffset(CGVector(dx: -240, dy: 0)))
+        }
         tab("Anılar").tap()
         app.buttons["Yeni anı ekle"].tap()
         expect(text("Yeni anı"))
@@ -932,7 +942,7 @@ final class JourneyTests: XCTestCase {
 
         // A game the app has no tool for is named here, and needs its name.
         // It stands last in a row that is scrolled sideways.
-        for _ in 0..<4 where !app.buttons["pick.new"].isHittable { app.buttons["pick.harmonies"].swipeLeft(velocity: .slow) }
+        for _ in 0..<4 where !inSight(app.buttons["pick.new"]) { slideGames() }
         app.buttons["pick.new"].tap()
         let name = app.textFields["Oyunun adı"]
         expect(name)
@@ -966,7 +976,7 @@ final class JourneyTests: XCTestCase {
         let again = app.buttons.matching(NSPredicate(format: "identifier == 'pick.other' AND label == 'Tabu'")).firstMatch
         expect(again)
         XCTAssertTrue(again.isSelected)
-        XCTAssertTrue(again.isHittable, "the game picked is in sight")
+        XCTAssertTrue(inSight(again), "the game picked is in sight")
         app.buttons["Vazgeç"].tap()
         expectGone(text("Yeni anı"))
 
@@ -975,7 +985,7 @@ final class JourneyTests: XCTestCase {
         expect(app.buttons["pick.all"])
         let only = app.buttons.matching(NSPredicate(format: "identifier == 'pick.other' AND label == 'Tabu'")).firstMatch
         expect(only)
-        for _ in 0..<4 where !only.isHittable { app.buttons["pick.harmonies"].swipeLeft(velocity: .slow) }
+        for _ in 0..<4 where !inSight(only) { slideGames() }
         only.tap()
         XCTAssertTrue(only.isSelected)
         snap("oyuncular-tek-oyun")
