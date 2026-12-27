@@ -7,6 +7,17 @@ extension Yazboz.Kind {
     var land: GameLand { GameLand(game: game, picture: "WorldOkey", aspect: GameLand.okeyAspect) }
 }
 
+extension Yazboz {
+    /// The name of the line under the hands, in the table of a memory.
+    static func title(piece: String) -> String? {
+        switch piece {
+        case Kind.okey.pieces: return String(localized: "Indicator")
+        case Kind.okey101.pieces: return String(localized: "Penalties")
+        default: return nil
+        }
+    }
+}
+
 /// The score pad for Okey and 101 Okey: pick the game and who plays, write on the pad, and
 /// the finished game becomes a memory. Each of the two keeps its own pad, so changing over
 /// loses nothing.

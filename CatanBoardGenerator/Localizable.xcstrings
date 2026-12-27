@@ -591,16 +591,6 @@
         }
       }
     },
-    "+%lld penalty" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld ceza"
-          }
-        }
-      }
-    },
     "101 Okey" : {
       "localizations" : {
         "tr" : {
@@ -817,6 +807,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni oyuncu ekle"
+          }
+        }
+      }
+    },
+    "Add a penalty of %lld: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ceza yaz: %2$@"
           }
         }
       }
@@ -1112,32 +1112,12 @@
         }
       }
     },
-    "Hand %lld" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld. el"
-          }
-        }
-      }
-    },
     "Hand %lld in progress" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld. el sürüyor"
-          }
-        }
-      }
-    },
-    "Hand %lld of %lld" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld. el / %2$lld"
           }
         }
       }
@@ -1172,6 +1152,16 @@
         }
       }
     },
+    "Indicator" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gösterge"
+          }
+        }
+      }
+    },
     "Indicator −%lld" : {
       "localizations" : {
         "tr" : {
@@ -1188,26 +1178,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kâğıttaki gibi: sayıları yaz, toplam hep hazır. En düşük toplam kazanır."
-          }
-        }
-      }
-    },
-    "Nobody" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kimse"
-          }
-        }
-      }
-    },
-    "Okey" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okey"
           }
         }
       }
@@ -1242,6 +1212,16 @@
         }
       }
     },
+    "Penalties" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cezalar"
+          }
+        }
+      }
+    },
     "Penalty" : {
       "localizations" : {
         "tr" : {
@@ -1258,16 +1238,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dört oyuncu seç."
-          }
-        }
-      }
-    },
-    "Points" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puan"
           }
         }
       }
@@ -3936,16 +3906,6 @@
         }
       }
     },
-    "Take back" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geri al"
-          }
-        }
-      }
-    },
     "Take back the last round" : {
       "localizations" : {
         "tr" : {
@@ -4686,16 +4646,6 @@
         }
       }
     },
-    "Who gets +%lld?" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld kime?"
-          }
-        }
-      }
-    },
     "Who is playing?" : {
       "localizations" : {
         "tr" : {
@@ -4796,16 +4746,6 @@
         }
       }
     },
-    "with %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "eşi %@"
-          }
-        }
-      }
-    },
     "won" : {
       "localizations" : {
         "tr" : {
@@ -4832,16 +4772,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yün"
-          }
-        }
-      }
-    },
-    "Write" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yaz"
           }
         }
       }
