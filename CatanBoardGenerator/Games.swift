@@ -24,9 +24,9 @@ enum GameKind: Hashable {
             self = .flip7
         } else if stored == Harmonies.id {
             self = .harmonies
-        } else if stored == Okey.id {
+        } else if stored == Yazboz.Kind.okey.rawValue {
             self = .okey
-        } else if stored == Okey101.id {
+        } else if stored == Yazboz.Kind.okey101.rawValue {
             self = .okey101
         } else if stored == Cascadia.id {
             self = .cascadia
@@ -45,9 +45,9 @@ enum GameKind: Hashable {
         case .catan: return nil
         case .flip7: return Flip7.id
         case .harmonies: return Harmonies.id
-        case .okey: return Okey.id
-        case .okey101: return Okey101.id
         case .cascadia: return Cascadia.id
+        case .okey: return Yazboz.Kind.okey.rawValue
+        case .okey101: return Yazboz.Kind.okey101.rawValue
         case .other(let name): return GameKind.otherPrefix + name
         }
     }
