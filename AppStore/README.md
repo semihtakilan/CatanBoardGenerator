@@ -288,9 +288,11 @@ bağlıdır: eski anılar ada oyunu sayılır.
   eşler) sütun, eller satır. İlk hâli her elde "kim bitti, nasıl bitti, elde ne kaldı" diye
   soruyordu; sahibi "o kadar kimse uğraşmaz" dediği için kaldırıldı (27 Aralık 2026). Okey'de
   bitirenin adına bir dokunuş eli yazar (−2; −4 ve −8 ayrı tuş), 101'de sayılar peş peşe yazılır.
-  Yazboz kural bilmez: katlamayı, el sayısını, oyunun ne zaman bittiğini masa söyler. Model
+  Eller üstten aşağı, cezalar altta parça parça durur; toplam ikisinin altındadır. Ceza el
+  sürerken sütunundaki +101'e dokunarak yazılır, dokunup düzeltilir ya da silinir. Okey'de
+  gösterge de aynı yere yazılır. Yazboz kural bilmez: katlamayı, el sayısını, oyunun ne zaman bittiğini masa söyler. Model
   `BoardCore/Yazboz.swift`, ekran `Screens/YazbozPad.swift`; iki oyunun yazbozu ayrı saklanır
-  (`yazboz.v1`).
+  (`yazboz.v2`).
 - **Cascadia** oyun sonu puan kâğıdıdır (`cascadia.v1`). Resmî kitapçık okunamadı (dosya büyük);
   A–D ve aile kartlarının puanları birbirini tutan iki ikincil kaynaktan, orta kart tek
   kaynaktan. Tek kişilik oyun ve Landmarks eklentisi yok.
