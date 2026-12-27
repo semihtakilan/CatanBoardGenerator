@@ -1,11 +1,7 @@
-Board Night artık Tablefolk! Yeni ad, yeni ikon, baştan çizilmiş bir uygulama. Kaydettiğin her şey yerinde.
+Masaya üç oyun daha geldi.
 
-• Yeni Oyunlar sekmesi: bir yol, üstünde her oyunun kendi aracı.
-• Kart oyunları için puan sayacı: açılan kartlara dokun, tur kendiliğinden toplansın.
-• Ağaçlı, dağlı, hayvanlı pul oyunları için oyun sonu puan kâğıdı.
-• Biten oyun, puanlarıyla birlikte anılarına eklenir.
-• Anılar artık ipe asılı fotoğraflar gibi duruyor. Her birinde oyunun damgası var, listede olmayan bir oyunu da adıyla ekleyebilirsin.
-• Oyuncular kürsüde: sıralamaya oyun oyun bakabilirsin.
-• Ada kurulmadan önce kutuyu ve dağılımı sen seçiyorsun.
+• Okey ve 101 için yazboz: kâğıt kalem kadar hızlı, toplamı kendisi yapar. Tek ya da eşli oynayın.
+• Ormanlı, nehirli, yaban hayvanlı karo oyunları için oyun sonu puan kâğıdı.
+• Eşlerin ya da berabere kalanların galibiyeti artık ikisine de yazılıyor.
 
 İyi oyunlar!

@@ -281,3 +281,24 @@ anlatır.
 ekranlar `Screens/CounterScreen.swift` ve `Screens/HandSheet.swift`; anıdaki puan
 görünümleri `Screens/ScoreViews.swift`. Anının `game` ve `scoreData` alanları isteğe
 bağlıdır: eski anılar ada oyunu sayılır.
+
+## 9. Sürüm 1.3: Okey, 101 ve Cascadia
+
+- **Okey ve 101** Oyunlar yolunda tek durakta ve kâğıttaki **yazboz** gibidir: oyuncular (eşliyse
+  eşler) sütun, eller satır. İlk hâli her elde "kim bitti, nasıl bitti, elde ne kaldı" diye
+  soruyordu; sahibi "o kadar kimse uğraşmaz" dediği için kaldırıldı (27 Aralık 2026). Okey'de
+  bitirenin adına bir dokunuş eli yazar (−2; −4 ve −8 ayrı tuş), 101'de sayılar peş peşe yazılır.
+  Eller üstten aşağı, cezalar altta parça parça durur; toplam ikisinin altındadır. Ceza el
+  sürerken sütunundaki +101'e dokunarak yazılır, dokunup düzeltilir ya da silinir. Okey'de
+  gösterge de aynı yere yazılır. Yazboz kural bilmez: katlamayı, el sayısını, oyunun ne zaman bittiğini masa söyler. Model
+  `BoardCore/Yazboz.swift`, ekran `Screens/YazbozPad.swift`; iki oyunun yazbozu ayrı saklanır
+  (`yazboz.v2`).
+- **Cascadia** oyun sonu puan kâğıdıdır (`cascadia.v1`). Resmî kitapçık okunamadı (dosya büyük);
+  A–D ve aile kartlarının puanları birbirini tutan iki ikincil kaynaktan, orta kart tek
+  kaynaktan. Tek kişilik oyun ve Landmarks eklentisi yok.
+- **Paylaşılan galibiyet.** Eşler ve sonuna kadar eşit kalanlar birlikte kazanır. Adlar anının
+  `scores` alanındaki `winners` listesindedir: yeni CloudKit alanı yoktur. 1.2 kullanan bir parti
+  üyesi yalnızca ilk kazananı görür, 101'de sıralamayı da yüksekten düşüğe dizer.
+- **Görseller** `Design/draw_games.py` ile çizilir.
+- **Adlar.** Cascadia adı mağaza metinlerinde ve görsellerinde geçmez. Okey ve 101 geleneksel
+  oyunlardır, adları geçer.

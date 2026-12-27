@@ -13,8 +13,14 @@ KARTI SEN AÇ, HESABI BIRAK
 • Kart oyunu sayacı: her oyuncunun açtığı kartlara dokun, turun puanı kendiliğinden toplansın.
 • Toplamlar ve sıralama oyun bitene kadar gözünün önünde.
 
+OKEY VE 101 İÇİN YAZBOZ
+• Kâğıt kalem arama: oyuncular yan yana, eller alt alta, toplam hep üstte. Tek ya da eşli.
+• Okey'de bitirene dokun, el yazılsın. 101'de sayıları peş peşe yaz; cezalar tek dokunuşla altta birikir, toplam hep hazır.
+• Yanlış mı yazdın? Sayıya dokun, düzelt. Kurallar sizin masanın kuralları.
+
 ORMANI SEN KUR, PUANI BİZ SAYALIM
 • Ağaçlı, dağlı, hayvanlı pul oyunları için oyun sonu puan kâğıdı: her tahtadakileri say, toplamı kâğıt yapsın.
+• Ormanlı, nehirli, yaban hayvanlı karo oyunları için de bir kâğıt: o akşamın puan kartlarını seç, en büyük arazileri kendisi karşılaştırsın.
 • Berabere mi bitti? Kazananı belirlemene yardım eder.
 • Uygulamayı kapatsan da girdiğin puanlar yerinde durur.
 
