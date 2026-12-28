@@ -1,0 +1,95 @@
+{
+  "game": "flip7",
+  "summary": "Şansını zorlama üzerine bir kart oyunu. Sayı kartlarını birer birer açarsın; aynı sayı ikinci kez gelmeden durman gerekir, yoksa o turu kaybedersin.",
+  "facts": [
+    { "kind": "players", "text": "3 ve üzeri" },
+    { "kind": "time", "text": "20 dakika" },
+    { "kind": "goal", "text": "200 puan" }
+  ],
+  "sections": [
+    {
+      "id": "idea",
+      "title": "Oyunun özü",
+      "blocks": [
+        { "kind": "text", "text": "Her tur, önünde açık kartlar biriktirirsin. Her **farklı** sayı kendi değeri kadar puandır. Önünde zaten olan bir sayı yeniden gelirse **batarsın**: o turdan hiç puan alamazsın. Zamanında durursan önündekiler senindir." },
+        { "kind": "text", "text": "Bütün turların puanları toplanır. Biri **200** puana ulaştığında o tur, oyunun son turudur." },
+        { "kind": "text", "text": "Destede 94 kart var:" },
+        { "kind": "points", "items": [
+          "**79 sayı kartı.** Sayı büyüdükçe adedi de artar: on iki tane 12, on bir tane 11 ve böyle devam eder; iki tane 2, tek bir 1 ve tek bir 0 vardır. Büyük kartlar en çok puanı getirir, ama en sık tekrar gelenler de onlardır.",
+          "**6 puan kartı:** +2, +4, +6, +8, +10 ve ×2; her birinden bir tane.",
+          "**9 aksiyon kartı:** Freeze, Flip Three ve Second Chance; her birinden üçer tane."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "Kurulum",
+      "blocks": [
+        { "kind": "steps", "items": [
+          "Bütün kartları iyice karıştırın ve tur için bir dağıtıcı seçin.",
+          "Dağıtıcı, kendisi dahil herkese sırayla birer kart açar.",
+          "Dağıtım sırasında bir aksiyon kartı çıkarsa dağıtım durur ve kart hemen uygulanır. Sonra herkese bir kart dağıtılana kadar devam edilir."
+        ] },
+        { "kind": "text", "text": "Dağıtımdan sonra herkesin önünde bir sayı kartı olmayabilir. Bir aksiyon kartı yüzünden birinin önünde birkaç kart, bir başkasının önünde hiç kart kalmamış olabilir." }
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Bir tur",
+      "blocks": [
+        { "kind": "text", "text": "Dağıtıcı masayı tekrar tekrar dolaşır ve turda kalan her oyuncuya sorar:" },
+        { "kind": "points", "items": [
+          "**Kart iste (Hit):** önüne bir kart daha açılır.",
+          "**Dur (Stay):** turdan çıkarsın ve puanların senindir. Önünde tek bir kart bile varsa durabilirsin."
+        ] },
+        { "kind": "text", "text": "Sayı kartları tek sıra hâlinde dizilir. Puan kartları ve aksiyon kartları bu sıranın üstüne konur." },
+        { "kind": "term", "title": "Battı", "cards": ["Bust"], "text": "Önünde olan bir sayı yeniden geldi. Önünde ne olursa olsun turdan **puansız** çıkarsın." },
+        { "kind": "cards", "cards": ["0", "2", "4", "5", "8", "10", "12"], "text": "**Flip 7:** yedi farklı sayı. Tur **herkes için o anda** biter ve 15 puan daha alırsın." },
+        { "kind": "text", "text": "Bunun dışında tur, içinde kimse kalmayınca biter: herkes durmuş, batmış ya da dondurulmuştur." }
+      ]
+    },
+    {
+      "id": "cards",
+      "title": "Özel kartlar",
+      "blocks": [
+        { "kind": "term", "title": "+2 · +4 · +6 · +8 · +10", "cards": ["Plus4"], "text": "Tur sonunda puanına eklenir. Sayı kartı değildir: seni batırmaz ve yedi karta sayılmaz." },
+        { "kind": "term", "title": "×2", "cards": ["Double"], "text": "Sayı kartlarının toplamını ikiye katlar, başka hiçbir şeyi değil." },
+        { "kind": "term", "title": "Freeze (Dondur)", "text": "Kime verilirse o oyuncu elindeki puanı alır ve hemen **turdan çıkar**." },
+        { "kind": "term", "title": "Flip Three (Üç kart aç)", "text": "Kime verilirse sıradaki üç kartı birer birer almak **zorundadır**. Batarsa ya da yedi farklı sayıya ulaşırsa üç kart dolmadan durulur." },
+        { "kind": "term", "title": "Second Chance (İkinci şans)", "text": "Önünde tut. Bir sayı ikinci kez geldiğinde o kartı Second Chance ile birlikte at: **batmazsın**." },
+        { "kind": "text", "text": "**Aksiyon kartı kime gider?** Kart kime dağıtıldıysa o karar verir: turda kalan herhangi bir oyuncuya ya da kendine. Turda yalnızca kendisi kaldıysa kendine oynamak zorundadır." }
+      ]
+    },
+    {
+      "id": "scoring",
+      "title": "Puanlama",
+      "blocks": [
+        { "kind": "steps", "items": [
+          "Sayı kartlarını topla.",
+          "×2 kartın varsa bu toplamı ikiye katla.",
+          "+ kartlarını ekle.",
+          "Yedi farklı sayın varsa 15 ekle."
+        ] },
+        { "kind": "cards", "cards": ["3", "7", "12", "Double", "Plus6"], "text": "(3 + 7 + 12) × 2 + 6 = **50**" },
+        { "kind": "text", "text": "Batan oyuncu o tur 0 puan alır." },
+        { "kind": "text", "text": "**Sonraki tur.** Turun bütün kartları kenara ayrılır; desteye geri **karıştırılmaz**. Destenin kalanı soldaki oyuncuya geçer, sonraki turu o dağıtır. Kenara ayrılan kartlar ancak deste bitince karıştırılıp yeni deste yapılır." },
+        { "kind": "text", "text": "**Oyun sonu.** Birinin 200'e ulaştığı tur sonuna kadar oynanır. Sonra toplamı en yüksek olan kazanır." }
+      ]
+    },
+    {
+      "id": "mistakes",
+      "title": "En çok karıştırılanlar",
+      "blocks": [
+        { "kind": "mistake", "title": "×2 her şeyi ikiye katlar mı?", "text": "Hayır. Yalnızca sayı kartlarının toplamını katlar. + kartları bundan sonra eklenir; yedi sayının 15 puanı da hiçbir zaman katlanmaz." },
+        { "kind": "mistake", "title": "Biri 200'e ulaştı. Oyun hemen biter mi?", "text": "Hayır. Tur sonuna kadar oynanır, sonra toplamı en yüksek olan kazanır. Bu, 200'e ilk ulaşan oyuncu olmayabilir. En öndekiler eşitse, biri öne geçene kadar herkes tur tur oynamaya devam eder." },
+        { "kind": "mistake", "title": "Kartlar her turdan sonra desteye geri döner mi?", "text": "Hayır. Kenara ayrılırlar ve sonraki tur destenin kalanından dağıtılır. Ancak deste bitince karıştırılırlar. Bu bir turun ortasında olursa oyuncuların önündeki kartlar yerinde kalır; batanlarınki de." },
+        { "kind": "mistake", "title": "Başkası yedi sayıyı tamamladı. Benim kartlarım yanar mı?", "text": "Hayır. Tur herkes için biter ve batmamış herkes önündekilerin puanını alır. 15 puanı yalnızca yediyi tamamlayan alır." },
+        { "kind": "mistake", "title": "Turda tek ben kaldım ve Freeze ya da Flip Three çektim.", "text": "Kart senindir. Aksiyon kartı turda kalan bir oyuncuya oynanır, kalan tek oyuncu da sensin. Freeze turunu elindeki puanla bitirir; Flip Three sana üç kart daha aldırır." },
+        { "kind": "mistake", "title": "Flip Three'nin ortasında Freeze ya da bir Flip Three daha çıktı.", "text": "Önce üç kartın hepsini al. Sonra, batmadıysan o kartı uygula: turda kalan herhangi bir oyuncuya ya da kendine. Üç kartın arasında çıkan Second Chance ise farklıdır: hemen senin olur ve aynı üç kartın içinde bile seni kurtarabilir." },
+        { "kind": "mistake", "title": "Second Chance neleri yapmaz?", "text": "Seni bir kez, tekrar gelen tek bir sayıdan kurtarır. Yerine yeni kart almazsın: sıradaki kartın bir sonraki sıranda gelir. Freeze'i durdurmaz. Önünde yalnızca bir tane tutabilirsin: ikincisi turda kalan başka bir oyuncuya verilir, alabilecek kimse yoksa atılır. Hiç kullanmadığın kart da tur sonunda atılır." },
+        { "kind": "mistake", "title": "0 kartı bir işe yarar mı?", "text": "Puan getirmez ama sayı kartıdır: yedi karta sayılır. Destede yalnızca bir tane olduğu için seni asla batırmaz." },
+        { "kind": "mistake", "title": "Önümde yalnızca bir + kartı varken durabilir miyim?", "text": "Evet. Önünde herhangi bir kart varken durabilirsin; + kartları sayı kartı olmadan da puan verir. Tek başına ×2 ise hiçbir şey etmez: katlanacak bir toplam yoktur." }
+      ]
+    }
+  ]
+}

@@ -33,6 +33,7 @@ private struct CounterSetup: View {
 
     @State private var picked: Set<String> = []
     @State private var prepared = false
+    @State private var showGuide = false
 
     /// Those picked, in the roster's order: the order they are listed in all game.
     private var table: [String] { players.map(\.name).filter(picked.contains) }
@@ -54,6 +55,11 @@ private struct CounterSetup: View {
                             .type(14)
                             .foregroundStyle(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
+                        // The rules, for a table that is new to the game or out of practice.
+                        Button { showGuide = true } label: { PrintLabel("How to play", icon: .sheet, size: 16) }
+                            .buttonStyle(SmallButtonStyle(wide: false))
+                            .padding(.top, 5)
+                            .accessibilityIdentifier("guide.open")
                     }
                 }
                 .padding(14)
@@ -89,6 +95,7 @@ private struct CounterSetup: View {
             let last = party.visible(memories).first { $0.players != nil }.map { Set($0.table).intersection(roster) } ?? []
             picked = last.count >= 2 ? last : roster
         }
+        .sheet(isPresented: $showGuide) { GuideSheet(kind: .flip7) }
     }
 }
 
@@ -107,6 +114,7 @@ private struct CounterRound: View {
     @State private var entering: Seat?
     @State private var askEnd = false
     @State private var askEmpty = false
+    @State private var showGuide = false
 
     var body: some View {
         let photos = players.photos
@@ -187,6 +195,12 @@ private struct CounterRound: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    // A rule in doubt is looked up without leaving the round.
+                    Button {
+                        showGuide = true
+                    } label: {
+                        MenuLabel("How to play", icon: .sheet)
+                    }
                     if !game.rounds.isEmpty {
                         Button {
                             counter.reopenRound()
@@ -210,6 +224,7 @@ private struct CounterRound: View {
         .sheet(item: $entering) { seat in
             HandSheet(seat: seat.id, hand: game.current[seat.id])
         }
+        .sheet(isPresented: $showGuide) { GuideSheet(kind: .flip7) }
         .alert("Nobody scored this round?", isPresented: $askEmpty) {
             Button("End round") {
                 withAnimation(.snappy(duration: 0.25)) { counter.closeRound() }

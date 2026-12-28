@@ -8,7 +8,8 @@ let package = Package(
         .library(name: "BoardCore", targets: ["BoardCore"])
     ],
     targets: [
-        .target(name: "BoardCore"),
+        // The games' guides are words, kept as files: see `Guide`.
+        .target(name: "BoardCore", resources: [.process("Guides")]),
         .testTarget(
             name: "BoardCoreTests",
             dependencies: ["BoardCore"]
