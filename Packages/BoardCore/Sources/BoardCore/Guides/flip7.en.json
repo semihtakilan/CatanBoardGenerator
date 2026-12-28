@@ -1,0 +1,95 @@
+{
+  "game": "flip7",
+  "summary": "A card game of pushing your luck. Turn up number cards one at a time and stop before a number comes a second time: that costs you the round.",
+  "facts": [
+    { "kind": "players", "text": "3 or more" },
+    { "kind": "time", "text": "20 minutes" },
+    { "kind": "goal", "text": "200 points" }
+  ],
+  "sections": [
+    {
+      "id": "idea",
+      "title": "The idea",
+      "blocks": [
+        { "kind": "text", "text": "Each round you collect face-up cards in front of you. Every **different** number is worth its points. A number you already have **busts** you: the round brings you nothing. Stop in time and you keep what lies in front of you." },
+        { "kind": "text", "text": "The points of all rounds are added up. The game ends with the round in which somebody reaches **200**." },
+        { "kind": "text", "text": "The deck has 94 cards:" },
+        { "kind": "points", "items": [
+          "**79 number cards.** The higher the number, the more of it there are: twelve 12s, eleven 11s and so on, down to two 2s, a single 1 and a single 0. High cards bring the most and come twice the most often.",
+          "**6 score cards:** +2, +4, +6, +8, +10 and ×2, one of each.",
+          "**9 action cards:** three each of Freeze, Flip Three and Second Chance."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "Setup",
+      "blocks": [
+        { "kind": "steps", "items": [
+          "Shuffle all the cards well and pick a dealer for the round.",
+          "The dealer gives every player in turn one card, face up, themself included.",
+          "If an action card comes up while dealing, stop and carry it out at once. Then go on until everybody has been dealt a card."
+        ] },
+        { "kind": "text", "text": "After the deal not everybody has a number card. An action card may have left one player with several cards and another with none." }
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "A round",
+      "blocks": [
+        { "kind": "text", "text": "The dealer goes round the table, again and again, and asks each player who is still in the round:" },
+        { "kind": "points", "items": [
+          "**Hit:** you get one more card, face up.",
+          "**Stay:** you leave the round and keep your points. You may stay as soon as there is a card in front of you."
+        ] },
+        { "kind": "text", "text": "Number cards lie in one row. Score cards and action cards go above it." },
+        { "kind": "term", "title": "Bust", "cards": ["Bust"], "text": "A number you already have comes again. You are out of the round with **no points**, whatever lay in front of you." },
+        { "kind": "cards", "cards": ["0", "2", "4", "5", "8", "10", "12"], "text": "**Flip 7:** seven different numbers. The round ends **at once for everybody**, and you get 15 points on top." },
+        { "kind": "text", "text": "Otherwise the round ends when nobody is left in it: everybody has stayed, gone bust or been frozen." }
+      ]
+    },
+    {
+      "id": "cards",
+      "title": "The special cards",
+      "blocks": [
+        { "kind": "term", "title": "+2 · +4 · +6 · +8 · +10", "cards": ["Plus4"], "text": "Added to your points at the end of the round. They are not numbers: they cannot bust you and do not count towards the seven." },
+        { "kind": "term", "title": "×2", "cards": ["Double"], "text": "Doubles the sum of your number cards, and nothing else." },
+        { "kind": "term", "title": "Freeze", "text": "Whoever gets it keeps the points they have and is **out of the round** at once." },
+        { "kind": "term", "title": "Flip Three", "text": "Whoever gets it **must** take the next three cards, one at a time. It stops early if they go bust or reach seven different numbers." },
+        { "kind": "term", "title": "Second Chance", "text": "Keep it in front of you. When a number comes a second time, discard that card together with the Second Chance: you are **not** bust." },
+        { "kind": "text", "text": "**Who gets an action card?** The player it was dealt to decides: any player still in the round, or themself. If they are the only one left in the round, it has to be themself." }
+      ]
+    },
+    {
+      "id": "scoring",
+      "title": "Scoring",
+      "blocks": [
+        { "kind": "steps", "items": [
+          "Add up your number cards.",
+          "If you have ×2, double that sum.",
+          "Add your + cards.",
+          "Seven different numbers: add 15."
+        ] },
+        { "kind": "cards", "cards": ["3", "7", "12", "Double", "Plus6"], "text": "(3 + 7 + 12) × 2 + 6 = **50**" },
+        { "kind": "text", "text": "A bust is 0 for the round." },
+        { "kind": "text", "text": "**The next round.** All cards of the round are put aside. They are **not** shuffled back in. What is left of the deck goes to the player on the left, who deals the next round. Only when the deck runs out are the cards put aside shuffled into a new one." },
+        { "kind": "text", "text": "**The end.** The round in which somebody reaches 200 is played to its end. Then the highest total wins." }
+      ]
+    },
+    {
+      "id": "mistakes",
+      "title": "Often played wrong",
+      "blocks": [
+        { "kind": "mistake", "title": "Does ×2 double everything?", "text": "No. It doubles only the sum of your number cards. The + cards are added after that, and the 15 for seven numbers is never doubled." },
+        { "kind": "mistake", "title": "Somebody reached 200. Is the game over right away?", "text": "No. The round is played to its end, and then the highest total wins. That need not be the player who got to 200 first. If the leaders are level, everybody plays on, round after round, until one of them is ahead." },
+        { "kind": "mistake", "title": "Do the cards go back into the deck after every round?", "text": "No. They are put aside, and the next round is dealt from what is left. They are shuffled only when the deck runs out. If that happens in the middle of a round, the cards in front of the players stay where they are, those of bust players too." },
+        { "kind": "mistake", "title": "Somebody else turned up seven numbers. Are my cards lost?", "text": "No. The round ends for everybody, and everybody who is not bust scores what lies in front of them. Only the player with the seven gets the 15." },
+        { "kind": "mistake", "title": "I am the last one in the round and draw a Freeze or a Flip Three.", "text": "It is yours. An action card goes to a player who is still in the round, and you are the only one. A Freeze ends your round with what you have; a Flip Three makes you take three more cards." },
+        { "kind": "mistake", "title": "A Freeze or another Flip Three came up in the middle of my Flip Three.", "text": "First take all three cards. Then, if you are not bust, carry it out: on any player still in the round, or on yourself. A Second Chance among the three is different: it is yours at once and can already save you within the same three cards." },
+        { "kind": "mistake", "title": "What Second Chance does not do", "text": "It saves you once, from one repeated number. You do not get a card in its place: your next card comes on your next turn. It does not stop a Freeze. You may hold only one: a second one goes to another player still in the round, and if nobody can take it, it is discarded. One you never used is discarded at the end of the round." },
+        { "kind": "mistake", "title": "Is the 0 worth anything?", "text": "It brings no points, but it is a number card: it counts towards the seven. There is only one in the deck, so it can never bust you." },
+        { "kind": "mistake", "title": "Can I stay with nothing but a + card?", "text": "Yes. You may stay with any card in front of you, and + cards score without a number card too. A ×2 alone is worth nothing: there is nothing to double." }
+      ]
+    }
+  ]
+}
