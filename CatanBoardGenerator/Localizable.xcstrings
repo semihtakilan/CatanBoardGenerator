@@ -1022,6 +1022,26 @@
         }
       }
     },
+    "Goal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef"
+          }
+        }
+      }
+    },
+    "How to play" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasıl oynanır"
+          }
+        }
+      }
+    },
     "Tablefolk is an unofficial companion, not made or endorsed by the games' makers. Game names belong to their owners." : {
       "localizations" : {
         "tr" : {
@@ -4086,6 +4106,16 @@
         }
       }
     },
+    "Time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
+          }
+        }
+      }
+    },
     "Title" : {
       "localizations" : {
         "tr" : {
@@ -4492,6 +4522,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bize yaz"
+          }
+        }
+      }
+    },
+    "Written in Tablefolk's own words, not the publisher's. Where the rulebook in your box says otherwise, the rulebook is right." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tablefolk'un kendi cümleleriyle yazıldı; yayıncının metni değildir. Kutundaki kural kitapçığı farklı söylüyorsa kitapçık haklıdır."
           }
         }
       }
