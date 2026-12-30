@@ -69,3 +69,20 @@ begin
 end $$;
 
 grant execute on all functions in schema test to anon, authenticated;
+
+-- Storage, as far as the photo rules lean on it: the two tables and the function that
+-- splits a file's name into its folders. The service that keeps the files is not here.
+create schema storage;
+grant usage on schema storage to anon, authenticated, service_role;
+create table storage.buckets (id text primary key, name text not null, public boolean default false,
+    file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id),
+    name text, owner uuid, unique (bucket_id, name));
+alter table storage.objects enable row level security;
+grant all on storage.objects to authenticated;
+
+create function storage.foldername(name text) returns text[] language plpgsql immutable as $$
+declare parts text[] := string_to_array(name, '/');
+begin
+    return parts[1 : array_length(parts, 1) - 1];
+end $$;
