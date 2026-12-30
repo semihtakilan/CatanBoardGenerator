@@ -135,6 +135,14 @@ final class GameMemory {
     /// this phone's own; nil until it first hangs there.
     var hook: Int?
 
+    // Who the names are. Optional too: memories from before ids were kept get them at launch.
+
+    /// The lasting ids of `players`, in the same order: "" where the roster had nobody
+    /// of that name. Read and set them through `seats`.
+    var playerIDs: [String]?
+    /// The lasting id of `winner`.
+    var winnerID: String?
+
     init(date: Date, winner: String, players: [String]? = nil, title: String = "", note: String = "", photo: Data? = nil, board: IslandConfig? = nil) {
         self.date = date
         self.winner = winner
@@ -185,6 +193,28 @@ final class GameMemory {
     var table: [String] { result.players }
 
     var result: GameResult { GameResult(winners: winners, players: players ?? []) }
+
+    /// The names of the table with the players' lasting ids beside them.
+    var seats: Seats {
+        Seats(winner: winner, winnerID: winnerID, players: players, playerIDs: playerIDs)
+    }
+
+    /// The game as the standings count it: every player under the name the roster has
+    /// for them now, found by id where the memory still carries an older name.
+    func result(at seating: Seating) -> GameResult {
+        seating.result(of: seats, winners: winners)
+    }
+
+    /// Keeps the ids of today's roster beside the names; `afresh` when the names were
+    /// just set anew. True when that changed the memory.
+    @discardableResult
+    func seat(at seating: Seating, afresh: Bool = false) -> Bool {
+        let stamped = seating.stamped(seats, afresh: afresh)
+        guard stamped != seats else { return false }
+        playerIDs = stamped.playerIDs
+        winnerID = stamped.winnerID
+        return true
+    }
 }
 
 /// A few words under a shared memory, from someone in the party.
@@ -214,11 +244,18 @@ final class MemoryComment {
 extension Standings {
     /// The roster's records over these memories, whatever order they come in.
     static func records(of roster: [Player], in memories: [GameMemory]) -> [PlayerRecord] {
-        records(roster: roster.map(\.name), games: oldestFirst(memories).map(\.result))
+        let seating = Seating(roster: roster)
+        return records(roster: roster.map(\.name), games: oldestFirst(memories).map { $0.result(at: seating) })
     }
 
     /// The order the standings count in: by day, then by when the memory was written.
     static func oldestFirst(_ memories: [GameMemory]) -> [GameMemory] {
         memories.sorted { $0.date != $1.date ? $0.date < $1.date : $0.createdAt < $1.createdAt }
+    }
+}
+
+extension Seating {
+    init(roster: [Player]) {
+        self.init(roster: roster.map(\.entry))
     }
 }
