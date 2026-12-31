@@ -18,6 +18,7 @@ struct PartyCard: View {
     @State private var showCode = false
     @State private var showSignIn = false
     @State private var askRemove = false
+    @State private var showAccount = false
 
     /// Where the app is found, for friends who do not have it yet.
     private static let storePage = "https://apps.apple.com/app/id6850456974"
@@ -101,6 +102,13 @@ struct PartyCard: View {
                             }
                         }
                     }
+                    if info.onServer == true, account.isSignedIn {
+                        Button {
+                            showAccount = true
+                        } label: {
+                            MenuLabel("Your account", icon: .me)
+                        }
+                    }
                     Button(role: .destructive) {
                         askLeave = true
                     } label: {
@@ -182,8 +190,11 @@ struct PartyCard: View {
         .sheet(isPresented: $showSignIn) {
             SignInSheet(title: "Sign in again", words: "Your changes wait on this phone until you sign in.") {
                 showSignIn = false
-                Task { await party.refresh() }
+                Task { await party.signedInAgain() }
             }
+        }
+        .sheet(isPresented: $showAccount) {
+            AccountSheet()
         }
         .alert(info.isOwner ? "Close the party for everyone?" : "Leave the party?", isPresented: $askLeave) {
             Button(info.isOwner ? "Close the party" : "Leave the party", role: .destructive) {
@@ -308,6 +319,73 @@ struct SignInSheet: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .presentationDetents([.medium])
+    }
+}
+
+/// Signing out, and deleting the account with what it shared.
+struct AccountSheet: View {
+    @EnvironmentObject private var party: PartyStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var askDelete = false
+    @State private var working = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Text("Your account")
+                    .sheetTitle()
+                HStack {
+                    Spacer()
+                    Button("Done") { dismiss() }
+                        .type(17, .semibold)
+                        .foregroundStyle(Theme.accent)
+                        .frame(minHeight: 44)
+                }
+            }
+                .onPicture()
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 2)
+
+            VStack(spacing: 14) {
+                Text(party.inParty ? "The account is how the party knows this phone. Signed out, your changes wait here until you sign in again."
+                     : "The account is how a party knows this phone. It holds the name and photo you show there, nothing else.")
+                    .type(15)
+                    .foregroundStyle(Theme.soft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Sign out") {
+                    working = true
+                    Task {
+                        await Account.shared.signOut()
+                        dismiss()
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                Button("Delete account") { askDelete = true }
+                    .buttonStyle(WarnButtonStyle())
+                if working { ProgressView() }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .disabled(working)
+            Spacer(minLength: 0)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .presentationDetents([.medium])
+        .confirmationDialog("Delete your account?", isPresented: $askDelete, titleVisibility: .visible) {
+            Button("Delete account", role: .destructive) {
+                working = true
+                Task {
+                    let gone = await party.deleteAccount()
+                    working = false
+                    if gone { dismiss() }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The memories and comments you shared leave the party, and a party you started closes for everyone. What is on this phone stays. This cannot be undone.")
+        }
     }
 }
 
@@ -468,6 +546,7 @@ struct PartySetupSheet: View {
     @State private var draft = ProfileDraft()
     @State private var availability: PartyAvailability?
     @State private var working = false
+    @State private var showAccount = false
 
     private var canStart: Bool {
         availability == .ready && draft.profile != nil && !working
@@ -525,15 +604,15 @@ struct PartySetupSheet: View {
                         HStack(spacing: 6) {
                             Text("You are signed in.")
                                 .foregroundStyle(Theme.muted)
-                            Button("Sign out") {
-                                Task {
-                                    await Account.shared.signOut()
-                                    availability = await party.availability()
-                                }
-                            }
-                            .foregroundStyle(Theme.accent)
+                            Button("Your account") { showAccount = true }
+                                .foregroundStyle(Theme.accent)
                         }
                         .type(14, .medium)
+                        .sheet(isPresented: $showAccount, onDismiss: {
+                            Task { availability = await party.availability() }
+                        }) {
+                            AccountSheet()
+                        }
                     } else if let availability, availability != .ready {
                         HStack(spacing: 8) {
                             PrintIcon(.cloudAlert, size: 22)

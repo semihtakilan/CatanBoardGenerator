@@ -341,6 +341,41 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         }
     }
 
+    // MARK: The account
+
+    /// Somebody signed in on a phone that is in a party. The party knows this phone by
+    /// the account it joined with: another one cannot carry on in its place.
+    func signedInAgain() async {
+        guard let current = info, current.onServer == true else { return }
+        if let now = Account.shared.userID, now != current.me {
+            await Account.shared.signOut()
+            notice = Notice(title: String(localized: "This is another account"),
+                            message: String(localized: "This phone joined the party with a different account. Sign in with that one, or leave the party first."))
+            return
+        }
+        await link().refresh()
+    }
+
+    /// Deletes the account on the server with what it shared there: its memories and
+    /// comments leave the party, and a party it founded closes. What is on this phone
+    /// stays on this phone. True when it worked.
+    func deleteAccount() async -> Bool {
+        guard let server = Account.shared.server, Account.shared.isSignedIn else { return false }
+        do {
+            try await server.deleteAccount()
+        } catch {
+            notice = Notice(title: String(localized: "The account could not be deleted"),
+                            message: String(localized: "Check your connection and try again."))
+            return false
+        }
+        Account.shared.lost()
+        if info?.onServer == true {
+            (transport as? ServerParty)?.forget()
+            detach()
+        }
+        return true
+    }
+
     // MARK: The founder's tools, in a party on the server
 
     var canManage: Bool { info?.onServer == true && info?.isOwner == true }

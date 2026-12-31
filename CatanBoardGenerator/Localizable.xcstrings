@@ -1230,6 +1230,26 @@
         }
       }
     },
+    "Delete account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabı sil"
+          }
+        }
+      }
+    },
+    "Delete your account?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın silinsin mi?"
+          }
+        }
+      }
+    },
     "Each alone" : {
       "localizations" : {
         "tr" : {
@@ -4564,6 +4584,36 @@
         }
       }
     },
+    "The account could not be deleted" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap silinemedi"
+          }
+        }
+      }
+    },
+    "The account is how a party knows this phone. It holds the name and photo you show there, nothing else." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti bu telefonu hesabından tanır. Hesapta yalnızca partide gösterdiğin ad ve fotoğraf durur."
+          }
+        }
+      }
+    },
+    "The account is how the party knows this phone. Signed out, your changes wait here until you sign in again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti bu telefonu hesabından tanır. Çıkış yaparsan değişikliklerin, yeniden giriş yapana kadar burada bekler."
+          }
+        }
+      }
+    },
     "The chosen game photo" : {
       "localizations" : {
         "tr" : {
@@ -4640,6 +4690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Üye çıkarılamadı"
+          }
+        }
+      }
+    },
+    "The memories and comments you shared leave the party, and a party you started closes for everyone. What is on this phone stays. This cannot be undone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaştığın anılar ve yorumlar partiden çıkar; kurduğun parti herkes için kapanır. Bu telefondakiler kalır. Bu işlem geri alınamaz."
           }
         }
       }
@@ -4924,6 +4984,16 @@
         }
       }
     },
+    "This is another account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu başka bir hesap"
+          }
+        }
+      }
+    },
     "This is me" : {
       "localizations" : {
         "tr" : {
@@ -4940,6 +5010,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu senin kendi partin"
+          }
+        }
+      }
+    },
+    "This phone joined the party with a different account. Sign in with that one, or leave the party first." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefon partiye başka bir hesapla katılmıştı. O hesapla giriş yap ya da önce partiden ayrıl."
           }
         }
       }

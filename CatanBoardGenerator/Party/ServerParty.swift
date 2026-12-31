@@ -107,6 +107,12 @@ final class ServerParty: PartyTransport {
         end()
     }
 
+    /// The account is gone, and its place in the party with it: nothing is left to say
+    /// to the server.
+    func forget() {
+        end()
+    }
+
     // MARK: Plumbing
 
     private var stateURL: URL {
