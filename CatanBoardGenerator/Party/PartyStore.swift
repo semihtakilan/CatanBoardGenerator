@@ -61,6 +61,7 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         info = known
         hidden = known == nil ? [] : Set(defaults.stringArray(forKey: PartyStore.hiddenKey) ?? [])
         giveLastingIDs()
+        if seatEveryone() { save() }
         if let info {
             link().resume(info)
             watchConnection()
@@ -318,6 +319,8 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
 
     /// A memory was added or edited. `share` is what the form's switch said.
     func saved(_ memory: GameMemory, share: Bool) {
+        // Its names were just written: the ids beside them are today's roster's.
+        if memory.seat(at: Seating(roster: players()), afresh: true) { save() }
         guard let current = info else { return }
         let key = PartyKey(.memory, memory.stableID)
         if share {
@@ -424,6 +427,8 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         for case .memory(let memory) in items { take(memory) }
         for case .comment(let comment) in items { take(comment) }
         for key in deleted { remove(key) }
+        // The party tells its tables by name: the ids are found here, on this roster.
+        seatEveryone()
         save()
         // A profile that was taken away (two phones claimed one player) is asked for again.
         if var current = info, let mine = current.myPlayerID, !players().contains(where: { $0.uuid == mine && $0.ownerID == current.me }) {
@@ -545,6 +550,11 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
             memory = GameMemory(date: item.date, winner: item.winner)
             memory.uuid = item.id
             context.insert(memory)
+        }
+        if memory.winner != item.winner || memory.players != item.players {
+            // Other names: the ids that stood beside the old ones say nothing about them.
+            memory.playerIDs = nil
+            memory.winnerID = nil
         }
         memory.date = item.date
         memory.winner = item.winner
@@ -704,6 +714,17 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
             changed = true
         }
         if changed { try? context.save() }
+    }
+
+    /// Every memory gets the ids of today's roster beside its names: those from before
+    /// ids were kept, those the party just sent, and those whose player took a new id
+    /// when the party's player and the phone's own became one. True when any changed.
+    @discardableResult
+    private func seatEveryone() -> Bool {
+        let seating = Seating(roster: players())
+        var changed = false
+        for memory in memories() where memory.seat(at: seating) { changed = true }
+        return changed
     }
 
     private func players() -> [Player] {

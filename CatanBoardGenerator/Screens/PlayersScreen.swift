@@ -439,8 +439,11 @@ struct PlayerScreen: View {
         let record = records.first { $0.name == player.name } ?? PlayerRecord(name: player.name)
         let rank = Standings.places(records).first { $0.record.name == player.name }?.rank ?? 1
         let leads = Standings.leaders(records).contains(player.name)
-        let games = memories.filter { $0.table.contains(player.name) }
-        let lastWin = games.first { $0.winners.contains(player.name) }
+        // Their games are found by id: one written under an older name is theirs too.
+        let seating = Seating(roster: players)
+        let games = memories.filter { $0.result(at: seating).players.contains(player.name) }
+        let won = Set(games.filter { $0.result(at: seating).winners.contains(player.name) }.map(\.persistentModelID))
+        let lastWin = games.first { won.contains($0.persistentModelID) }
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(spacing: 8) {
@@ -492,7 +495,7 @@ struct PlayerScreen: View {
                     VStack(spacing: 8) {
                         ForEach(games) { memory in
                             NavigationLink(value: memory) {
-                                GameRow(memory: memory, won: memory.winners.contains(player.name))
+                                GameRow(memory: memory, won: won.contains(memory.persistentModelID))
                             }
                             .buttonStyle(.plain)
                         }
