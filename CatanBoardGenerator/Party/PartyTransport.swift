@@ -15,11 +15,16 @@ struct PartyInfo: Codable, Equatable {
     var inviteURL: URL?
     /// The player that is this member's profile. Nil until they have said who they are.
     var myPlayerID: String?
+    /// The party lives on the app's server and not in iCloud. Then `zoneName` is the
+    /// party's id there, `zoneOwner` its founder and `me` this account's profile.
+    var onServer: Bool?
 }
 
 /// An invitation link the user opened.
 enum PartyInvitation {
     case cloud(CKShare.Metadata)
+    /// To a party on the app's server: what its link carries.
+    case server(String)
     /// The stand-in invitation of the tests.
     case test
 

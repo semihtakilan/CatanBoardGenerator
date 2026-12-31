@@ -409,7 +409,8 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
                                  title: memory.title, note: memory.note, photo: memory.photo, board: memory.boardData,
                                  createdAt: memory.createdAt, authorID: memory.authorID, authorName: memory.authorName,
                                  modifiedAt: memory.modifiedAt, meta: memory.cloudMeta,
-                                 game: memory.game, scores: memory.scoreData))
+                                 game: memory.game, scores: memory.scoreData,
+                                 playerIDs: memory.playerIDs, winnerID: memory.winnerID))
         case .player:
             guard let player = players().first(where: { $0.uuid == key.id }), player.isShared else { return nil }
             return .player(.init(id: key.id, name: player.name, photo: player.photo, createdAt: player.createdAt,
@@ -551,7 +552,11 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
             memory.uuid = item.id
             context.insert(memory)
         }
-        if memory.winner != item.winner || memory.players != item.players {
+        if item.playerIDs != nil || item.winnerID != nil {
+            // A party on the server tells its tables by id: the same on every phone.
+            memory.playerIDs = item.playerIDs
+            memory.winnerID = item.winnerID
+        } else if memory.winner != item.winner || memory.players != item.players {
             // Other names: the ids that stood beside the old ones say nothing about them.
             memory.playerIDs = nil
             memory.winnerID = nil
