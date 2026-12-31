@@ -407,13 +407,31 @@ final class PartyServerLiveTests: XCTestCase {
             let closed = try await ada.parties()
             XCTAssertEqual(closed, [])
             try await twoPhones(ada, bora)
+
+            // An account that goes takes the photos of its own memories with it, and no others.
+            let last = try await ada.createParty(title: "Sunday")
+            _ = try await bora.joinParty(invite: last.invite)
+            let hers = bytes(20_000), his = bytes(21_000), hisSmall = bytes(3_000)
+            try await ada.addPhoto(hers, name: name(hers, "heic"), contentType: "image/heic", to: last.id)
+            try await bora.addPhoto(his, name: name(his, "heic"), contentType: "image/heic", to: last.id)
+            try await bora.addPhoto(hisSmall, name: name(hisSmall, "heic"), contentType: "image/heic", to: last.id)
+            let now = Date()
+            _ = try await ada.store(PartyServer.Memory(partyID: last.id, id: "memory-hers", authorID: a, date: now, winner: "Ada", photo: name(hers, "heic"), createdAt: now, modifiedAt: now), over: nil)
+            _ = try await bora.store(PartyServer.Memory(partyID: last.id, id: "memory-his", authorID: b, date: now, winner: "Bora", photo: name(his, "heic"), thumb: name(hisSmall, "heic"), createdAt: now, modifiedAt: now), over: nil)
+            _ = try await bora.store(PartyServer.Memory(partyID: last.id, id: "memory-same", authorID: b, date: now, winner: "Bora", photo: name(hers, "heic"), createdAt: now, modifiedAt: now), over: nil)
+            try await bora.deleteAccount()
+            let kept = try await ada.photos(in: last.id)
+            XCTAssertEqual(kept, [name(hers, "heic")], "The picture another member's memory shows stays")
+            let remaining = try await ada.changes(in: last.id, since: 0)?.memories ?? []
+            XCTAssertEqual(remaining.filter { $0.deletedAt != nil }.map(\.id).sorted(), ["memory-his", "memory-same"])
+            XCTAssertEqual(remaining.first { $0.id == "memory-hers" }?.photo, name(hers, "heic"))
         } catch {
             XCTFail("\(error)")
         }
 
         // Cleaning up, whatever happened above.
         do {
-            try await bora.deleteAccount()
+            if await bora.session != nil { try await bora.deleteAccount() }
             try await ada.deleteAccount()
         } catch {
             XCTFail("The accounts were not deleted: \(error)")

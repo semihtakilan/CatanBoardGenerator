@@ -132,16 +132,31 @@ public actor PartyServer {
     }
 
     /// The account, its profile, its comments and the memories it shared go; a party it
-    /// founded closes. The photos of such a party are removed first: once the party is
-    /// gone no member can reach them.
+    /// founded closes. The photos go first, while the account can still reach them: all
+    /// of a party it founded, and in the other parties those of its own memories.
     public func deleteAccount() async throws {
         if let me = session?.userID {
-            for party in try await parties() where party.founder == me {
-                try await removePhotos(try await photos(in: party.id), in: party.id)
+            for party in try await parties() {
+                let names = party.founder == me ? try await photos(in: party.id) : try await photosOnlyMine(in: party.id, me: me)
+                try await removePhotos(names, in: party.id)
             }
         }
         _ = try await rpc("delete_account", [:])
         keep(nil)
+    }
+
+    /// The files only this account's memories show. A picture another member's memory
+    /// shows too stays, and so do the faces: the players stay on the roster.
+    private func photosOnlyMine(in party: String, me: String) async throws -> [String] {
+        struct Shown: Decodable {
+            var author_id: String?
+            var photo: String?
+            var thumb: String?
+        }
+        let memories = try decode([Shown].self, try await call("GET", "/rest/v1/memories", query: [("party_id", "eq." + party), ("select", "author_id,photo,thumb"), ("photo", "not.is.null")]))
+        let faces = try decode([Shown].self, try await call("GET", "/rest/v1/players", query: [("party_id", "eq." + party), ("select", "photo"), ("photo", "not.is.null")]))
+        func names(_ rows: [Shown]) -> Set<String> { Set(rows.flatMap { [$0.photo, $0.thumb].compactMap { $0 } }) }
+        return names(memories.filter { $0.author_id == me }).subtracting(names(memories.filter { $0.author_id != me })).subtracting(names(faces)).sorted()
     }
 
     // MARK: The profile

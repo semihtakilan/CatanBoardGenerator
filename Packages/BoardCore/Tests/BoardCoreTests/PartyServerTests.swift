@@ -482,7 +482,14 @@ final class PartyServerTests: XCTestCase {
 
     func testDeletingAnAccountRemovesThePhotosOfThePartiesItFounded() async throws {
         let fake = FakeWire(), vault = MemoryVault()
-        let other = "1c1c1c1c-0000-4000-8000-000000000001"
+        let other = "1c1c1c1c-0000-4000-8000-000000000001", bora = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        // In the party of someone else: two memories of its own, one of them with a picture
+        // another member's memory shows too, and one that carries the picture of a face.
+        fake.when("GET", "/rest/v1/memories", 200, "[{\"author_id\":\"\(me)\",\"photo\":\"mine.heic\",\"thumb\":\"mine-small.heic\"},"
+            + "{\"author_id\":\"\(me)\",\"photo\":\"both.heic\",\"thumb\":\"face.heic\"},"
+            + "{\"author_id\":\"\(bora)\",\"photo\":\"both.heic\",\"thumb\":\"theirs-small.heic\"},"
+            + "{\"author_id\":null,\"photo\":\"old.heic\",\"thumb\":null}]")
+        fake.when("GET", "/rest/v1/players", 200, "[{\"photo\":\"face.heic\"}]")
         fake.when("GET", "/rest/v1/parties", 200, "[{\"id\":\"\(party)\",\"title\":\"Mine\",\"founder\":\"\(me)\",\"invite\":\"a\",\"seq\":3},"
             + "{\"id\":\"\(other)\",\"title\":\"Theirs\",\"founder\":\"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb\",\"invite\":\"b\",\"seq\":9}]")
         fake.when("POST", "/storage/v1/object/list/party", 200, "[{\"name\":\"3f2a.heic\"}]")
@@ -490,8 +497,12 @@ final class PartyServerTests: XCTestCase {
         fake.when("POST", "/rest/v1/rpc/delete_account", 204, "")
         try await signedIn(fake, vault: vault).deleteAccount()
 
-        XCTAssertEqual(fake.asked.map(\.path), ["/rest/v1/parties", "/storage/v1/object/list/party", "/storage/v1/object/party", "/rest/v1/rpc/delete_account"])
-        XCTAssertEqual(fake.asked[1].fields["prefix"], .string(party + "/"), "Only the folder of the party that closes")
+        XCTAssertEqual(fake.asked.map(\.path), ["/rest/v1/parties", "/storage/v1/object/list/party", "/storage/v1/object/party",
+                                                "/rest/v1/memories", "/rest/v1/players", "/storage/v1/object/party", "/rest/v1/rpc/delete_account"])
+        XCTAssertEqual(fake.asked[1].fields["prefix"], .string(party + "/"), "The whole folder only of the party that closes")
+        XCTAssertEqual(fake.asked[3].query["party_id"], "eq." + other)
+        XCTAssertEqual(fake.asked[5].fields, ["prefixes": .array([.string(other + "/mine-small.heic"), .string(other + "/mine.heic")])],
+                       "In another's party only what its own memories alone show")
         XCTAssertNil(vault.load())
     }
 }
