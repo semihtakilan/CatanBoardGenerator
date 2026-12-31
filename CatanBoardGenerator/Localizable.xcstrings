@@ -681,6 +681,16 @@
         }
       }
     },
+    "A friend points their camera at this and opens the link. Whoever has it can join, so show it only to the people you want in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşın kamerasını buna tutar ve bağlantıyı açar. Elinde olan herkes katılabilir; yalnızca partide olmasını istediğin kişilere göster."
+          }
+        }
+      }
+    },
     "A map generator: a fair island, laid out piece by piece." : {
       "localizations" : {
         "tr" : {
@@ -717,6 +727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aynı sayı iki kez geldi: puan yok."
+          }
+        }
+      }
+    },
+    "A party knows its members by their accounts. Sign in to start one; players without the app stay on the roster as guests." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti, üyelerini hesaplarından tanır. Kurmak için giriş yap; uygulaması olmayan oyuncular listede misafir olarak kalır."
           }
         }
       }
@@ -1130,6 +1150,36 @@
         }
       }
     },
+    "Check your connection and open the link again. If it still fails, ask for a new link." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantını kontrol edip bağlantıyı yeniden aç. Yine olmazsa yeni bir bağlantı iste."
+          }
+        }
+      }
+    },
+    "Continue with Google" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ile devam et"
+          }
+        }
+      }
+    },
+    "Could not sign in. Check your connection and try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yapılamadı. Bağlantını kontrol edip yeniden dene."
+          }
+        }
+      }
+    },
     "Count the hawks with no hawk beside them." : {
       "localizations" : {
         "tr" : {
@@ -1340,6 +1390,26 @@
         }
       }
     },
+    "Invitation code" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet kodu"
+          }
+        }
+      }
+    },
+    "Join the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiye katıl"
+          }
+        }
+      }
+    },
     "Largest" : {
       "localizations" : {
         "tr" : {
@@ -1450,6 +1520,16 @@
         }
       }
     },
+    "Player" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyuncu"
+          }
+        }
+      }
+    },
     "Points for the largest habitats" : {
       "localizations" : {
         "tr" : {
@@ -1500,6 +1580,16 @@
         }
       }
     },
+    "Scan to join" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katılmak için tara"
+          }
+        }
+      }
+    },
     "Score pad" : {
       "localizations" : {
         "tr" : {
@@ -1516,6 +1606,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kazananı gör"
+          }
+        }
+      }
+    },
+    "Show the code" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodu göster"
+          }
+        }
+      }
+    },
+    "Sign in again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden giriş yap"
+          }
+        }
+      }
+    },
+    "Sign in to join your friends' party. They will see the name and photo you choose next." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşlarının partisine katılmak için giriş yap. Birazdan seçeceğin adı ve fotoğrafı görecekler."
           }
         }
       }
@@ -4474,6 +4594,16 @@
         }
       }
     },
+    "The party is kept on the app's server, so friends on any phone can join." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti uygulamanın sunucusunda tutulur; böylece her telefondan arkadaşların katılabilir."
+          }
+        }
+      }
+    },
     "The party's memories stay on this phone but stop updating. Your friends keep theirs." : {
       "localizations" : {
         "tr" : {
@@ -4700,6 +4830,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu senin kendi partin"
+          }
+        }
+      }
+    },
+    "This version of the app cannot open this link yet." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamanın bu sürümü bu bağlantıyı henüz açamıyor."
           }
         }
       }
@@ -5310,6 +5450,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arkadaşlarına bir bağlantı gönderirsin, onunla katılırlar."
+          }
+        }
+      }
+    },
+    "Your account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın"
+          }
+        }
+      }
+    },
+    "Your changes wait on this phone until you sign in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişikliklerin, sen giriş yapana kadar bu telefonda bekler."
           }
         }
       }

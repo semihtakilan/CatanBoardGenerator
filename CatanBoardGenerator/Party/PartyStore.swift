@@ -27,7 +27,9 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
     @Published var notice: Notice?
 
     enum Joining: String, Identifiable {
-        /// Talking to iCloud.
+        /// A link to a party on the server was opened and nobody is signed in yet.
+        case signingIn
+        /// Talking to iCloud, or to the server.
         case working
         /// "Which one are you?"
         case choosing
@@ -50,6 +52,9 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
     private let context: ModelContext
     private let defaults: UserDefaults
     private var transport: PartyTransport?
+    private var transportOnServer = false
+    /// An invitation that waits for its guest to sign in.
+    private var waiting: PartyInvitation?
     private var monitor: NWPathMonitor?
     private static let key = "party.v1"
     private static let hiddenKey = "party.hidden.v1"
@@ -84,6 +89,8 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
     // MARK: State
 
     var inParty: Bool { info != nil }
+    /// The party is, or a party started now would be, on the app's server.
+    var usesServer: Bool { info?.onServer ?? (Account.shared.server != nil) }
     var me: String? { info?.me }
 
     /// This member's own player.
@@ -213,6 +220,7 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
             let mine = player(for: profile, me: made.me)
             made.myPlayerID = mine.stableID
             info = made
+            if made.onServer == true { Task { await Account.shared.rename(to: mine.name) } }
             // The whole roster goes to the party: the friends find themselves on it.
             let roster = players()
             let now = Date()
@@ -228,7 +236,8 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         } catch {
             drop()
             notice = Notice(title: String(localized: "The party could not be started"),
-                            message: String(localized: "Check your connection and that you are signed in to iCloud, then try again."))
+                            message: usesServer ? String(localized: "Check your connection and try again.")
+                                : String(localized: "Check your connection and that you are signed in to iCloud, then try again."))
             return false
         }
     }
@@ -238,15 +247,28 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         guard let invitation else { return }
         if let info {
             // The link of the party this phone is already in changes nothing.
-            if invitation.zoneName != info.zoneName {
+            if !invitation.leads(to: info) {
                 notice = Notice(title: String(localized: "You are already in a party"),
                                 message: String(localized: "Leave your party first to join another one."))
             }
             return
         }
+        if invitation.isToServer {
+            guard Account.shared.server != nil else {
+                notice = Notice(title: String(localized: "Could not join the party"),
+                                message: String(localized: "This version of the app cannot open this link yet."))
+                return
+            }
+            // The party has to know who is joining.
+            guard Account.shared.isSignedIn else {
+                waiting = invitation
+                joining = .signingIn
+                return
+            }
+        }
         joining = .working
         do {
-            var joined = try await link().join(invitation)
+            var joined = try await link(onServer: invitation.isToServer).join(invitation)
             // Someone who was in this party before finds their profile waiting.
             if let mine = players().first(where: { $0.isShared && $0.ownerID == joined.me }) {
                 joined.myPlayerID = mine.stableID
@@ -264,8 +286,17 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
             joining = nil
             drop()
             notice = Notice(title: String(localized: "Could not join the party"),
-                            message: String(localized: "Check your connection and that you are signed in to iCloud, then open the link again."))
+                            message: invitation.isToServer ? String(localized: "Check your connection and open the link again. If it still fails, ask for a new link.")
+                                : String(localized: "Check your connection and that you are signed in to iCloud, then open the link again."))
         }
+    }
+
+    /// The guest of a waiting invitation has signed in.
+    func signedIn() async {
+        let invitation = waiting
+        waiting = nil
+        if invitation == nil { joining = nil }
+        await open(invitation)
     }
 
     /// "This is me."
@@ -276,6 +307,7 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         info = current
         save()
         link().send(saves: [PartyKey(.player, mine.stableID)], deletes: [])
+        if current.onServer == true { Task { await Account.shared.rename(to: mine.name) } }
         joining = nil
     }
 
@@ -661,18 +693,25 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         online = true
     }
 
-    private func link() -> PartyTransport {
-        if let transport { return transport }
-        let made: PartyTransport
+    /// The storage of the party this phone is in. Outside a party it is the one a new
+    /// party would get: the app's server where there is one, iCloud otherwise, or the
+    /// kind `wanted` by an invitation.
+    private func link(onServer wanted: Bool? = nil) -> PartyTransport {
+        if let transport, info != nil || wanted == nil || wanted == transportOnServer { return transport }
+        var made: PartyTransport?
         #if DEBUG
         // The tests' party lives in memory: no account, no network.
-        made = ProcessInfo.processInfo.environment["PARTY_TEST"] != nil ? FakeParty() : CloudParty()
-        #else
-        made = CloudParty()
+        if ProcessInfo.processInfo.environment["PARTY_TEST"] != nil { made = FakeParty() }
         #endif
-        made.delegate = self
-        transport = made
-        return made
+        transportOnServer = false
+        if made == nil, info?.onServer ?? wanted ?? true, let server = Account.shared.server {
+            made = ServerParty(server: server)
+            transportOnServer = true
+        }
+        let chosen = made ?? CloudParty()
+        chosen.delegate = self
+        transport = chosen
+        return chosen
     }
 
     /// Whether there is a connection, so the party's card can say why changes wait.

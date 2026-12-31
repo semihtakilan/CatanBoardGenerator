@@ -33,6 +33,20 @@ enum PartyInvitation {
         if case .cloud(let metadata) = self { return metadata.share.recordID.zoneID.zoneName }
         return nil
     }
+
+    var isToServer: Bool {
+        if case .server = self { return true }
+        return false
+    }
+
+    /// It is the link of the party this phone is in already.
+    func leads(to info: PartyInfo) -> Bool {
+        switch self {
+        case .cloud: return zoneName == info.zoneName
+        case .server(let invite): return info.inviteURL.flatMap(ServerParty.invite(in:)) == invite
+        case .test: return false
+        }
+    }
 }
 
 /// Invitations arrive from the system before the screens are up, and while they are.

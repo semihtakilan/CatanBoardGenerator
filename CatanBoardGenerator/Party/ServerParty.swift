@@ -23,6 +23,7 @@ final class ServerParty: PartyTransport {
     init(server: PartyServer) {
         self.server = server
         sync = PartySync(backend: server, photos: .pressed)
+        sync.signedOut = { Account.shared.lost() }
         sync.keep = { [stateURL] state in
             if let state, let data = try? JSONEncoder().encode(state) {
                 try? data.write(to: stateURL, options: .atomic)
@@ -32,16 +33,20 @@ final class ServerParty: PartyTransport {
         }
     }
 
-    /// The link a friend opens to get in. What lets them in is after the "#", which a
-    /// browser keeps to itself: the site that shows the page never sees it.
-    static func link(invite: String) -> URL? {
-        URL(string: "https://semihtakilan.github.io/join/#" + invite)
+    /// The link a friend opens to get in: a page of the app's site with a button that
+    /// opens the app. What lets them in is after the "#", which a browser keeps to
+    /// itself: the site that shows the page never sees it.
+    nonisolated static func link(invite: String) -> URL? {
+        URL(string: "https://semihtakilan.github.io/CatanBoardGenerator/join/#" + invite)
     }
 
-    /// What a link of the party carries, if this is one.
-    static func invite(in link: URL) -> String? {
-        guard link.host == "semihtakilan.github.io" || link.scheme == "tablefolk", link.path.hasPrefix("/join") || link.host == "join",
-              let invite = link.fragment, !invite.isEmpty, invite.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
+    /// What a link of the party carries, if this is one: the page's address, or the
+    /// app's own "tablefolk://join#…" that the page's button opens.
+    nonisolated static func invite(in link: URL) -> String? {
+        let page = link.scheme == "https" && link.host == "semihtakilan.github.io" && link.path.contains("/join")
+        let own = link.scheme == "tablefolk" && link.host == "join"
+        guard page || own, let invite = link.fragment, !invite.isEmpty, invite.count <= 64,
+              invite.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
         return invite
     }
 
@@ -52,6 +57,7 @@ final class ServerParty: PartyTransport {
     }
 
     func create(title: String) async throws -> PartyInfo {
+        try await Account.shared.ensureProfile()
         let party = try await server.createParty(title: title)
         let info = try await self.info(of: party)
         begin(.init(party: party.id))
@@ -61,6 +67,7 @@ final class ServerParty: PartyTransport {
     func join(_ invitation: PartyInvitation) async throws -> PartyInfo {
         guard case .server(let invite) = invitation else { throw PartyError.badInvitation }
         // The founder's own link on another phone of theirs opens the party there too.
+        try await Account.shared.ensureProfile()
         let party = try await server.joinParty(invite: invite)
         let info = try await self.info(of: party)
         begin(.init(party: party.id))
