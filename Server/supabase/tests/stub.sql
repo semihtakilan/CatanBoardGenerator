@@ -71,15 +71,27 @@ end $$;
 grant execute on all functions in schema test to anon, authenticated;
 
 -- Storage, as far as the photo rules lean on it: the two tables and the function that
--- splits a file's name into its folders. The service that keeps the files is not here.
+-- splits a file's name into its folders. The service that keeps the files is not here:
+-- it is the one that writes `owner_id`, whoever sent the file, so the tests write it.
 create schema storage;
 grant usage on schema storage to anon, authenticated, service_role;
 create table storage.buckets (id text primary key, name text not null, public boolean default false,
     file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id),
-    name text, owner uuid, unique (bucket_id, name));
+    name text, owner uuid, owner_id text, unique (bucket_id, name));
 alter table storage.objects enable row level security;
 grant all on storage.objects to authenticated;
+
+-- The service refuses a file's row deleted behind its back, even by a statement that
+-- finds none. It says so itself before it deletes.
+create function storage.protect_delete() returns trigger language plpgsql as $$
+begin
+    if coalesce(current_setting('storage.allow_delete_query', true), 'false') != 'true' then
+        raise exception 'Direct deletion from storage tables is not allowed. Use the Storage API instead.' using errcode = '42501';
+    end if;
+    return null;
+end $$;
+create trigger protect_objects_delete before delete on storage.objects for each statement execute function storage.protect_delete();
 
 create function storage.foldername(name text) returns text[] language plpgsql immutable as $$
 declare parts text[] := string_to_array(name, '/');
