@@ -382,9 +382,24 @@ struct AccountSheet: View {
                     if gone { dismiss() }
                 }
             }
+            if party.info?.onServer == true, party.info?.isOwner == false {
+                // Leaving keeps what was shared where the friends can see it.
+                Button("Leave the party") {
+                    working = true
+                    Task {
+                        let left = await party.leave()
+                        working = false
+                        if left { dismiss() }
+                    }
+                }
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The memories and comments you shared leave the party, and a party you started closes for everyone. What is on this phone stays. This cannot be undone.")
+            if party.info?.onServer == true {
+                Text("Memories you shared with the party: \(party.sharedByMe). They and your comments leave it, and a party you started closes for everyone. Leaving the party instead keeps them there. What is on this phone stays. This cannot be undone.")
+            } else {
+                Text("The memories and comments you shared leave the party, and a party you started closes for everyone. What is on this phone stays. This cannot be undone.")
+            }
         }
     }
 }

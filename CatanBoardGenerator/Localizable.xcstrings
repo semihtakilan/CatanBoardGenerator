@@ -1480,6 +1480,16 @@
         }
       }
     },
+    "Memories you shared with the party: %lld. They and your comments leave it, and a party you started closes for everyone. Leaving the party instead keeps them there. What is on this phone stays. This cannot be undone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyle paylaştığın anı sayısı: %lld. Bunlar ve yorumların partiden çıkar; kurduğun parti herkes için kapanır. Hesabı silmek yerine partiden ayrılırsan partide kalırlar. Bu telefondakiler kalır. Bu işlem geri alınamaz."
+          }
+        }
+      }
+    },
     "Nature tokens left" : {
       "localizations" : {
         "tr" : {

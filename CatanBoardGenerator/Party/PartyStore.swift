@@ -356,6 +356,13 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         await link().refresh()
     }
 
+    /// How many memories this member shared with the party on the server: what
+    /// deleting the account would take out of it.
+    var sharedByMe: Int {
+        guard let current = info, current.onServer == true else { return 0 }
+        return memories().filter { $0.isShared && $0.authorID == current.me }.count
+    }
+
     /// Deletes the account on the server with what it shared there: its memories and
     /// comments leave the party, and a party it founded closes. What is on this phone
     /// stays on this phone. True when it worked.
