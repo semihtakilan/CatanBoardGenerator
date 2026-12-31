@@ -6,3 +6,5 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 .claude/worktrees/
+# Where the party's server is and the key to it: each machine has its own.
+CatanBoardGenerator/Server.plist

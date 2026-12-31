@@ -1,6 +1,7 @@
 import Foundation
 import CloudKit
 import os
+import BoardCore
 
 /// A party kept in iCloud.
 ///

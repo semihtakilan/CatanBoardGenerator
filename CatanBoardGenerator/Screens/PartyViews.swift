@@ -1,3 +1,5 @@
+import AuthenticationServices
+import CoreImage.CIFilterBuiltins
 import SwiftUI
 import SwiftData
 import BoardCore
@@ -8,10 +10,15 @@ import BoardCore
 /// how its copy compares with this phone's, and the way to invite and to leave.
 struct PartyCard: View {
     @EnvironmentObject private var party: PartyStore
+    @ObservedObject private var account = Account.shared
     @Query(sort: \Player.createdAt) private var players: [Player]
     @State private var showSetup = false
     @State private var askLeave = false
     @State private var leaving = false
+    @State private var showCode = false
+    @State private var showSignIn = false
+    @State private var askRemove = false
+    @State private var showAccount = false
 
     /// Where the app is found, for friends who do not have it yet.
     private static let storePage = "https://apps.apple.com/app/id6850456974"
@@ -81,6 +88,27 @@ struct PartyCard: View {
                             MenuLabel("Show hidden members", icon: .eye)
                         }
                     }
+                    if party.canManage {
+                        Button {
+                            Task { await party.renewInvitation() }
+                        } label: {
+                            MenuLabel("Renew the invitation link", icon: .shuffle)
+                        }
+                        if members.contains(where: { !party.isMe($0) }) {
+                            Button {
+                                askRemove = true
+                            } label: {
+                                MenuLabel("Remove a member", icon: .people)
+                            }
+                        }
+                    }
+                    if info.onServer == true, account.isSignedIn {
+                        Button {
+                            showAccount = true
+                        } label: {
+                            MenuLabel("Your account", icon: .me)
+                        }
+                    }
                     Button(role: .destructive) {
                         askLeave = true
                     } label: {
@@ -115,11 +143,33 @@ struct PartyCard: View {
                 .buttonStyle(SmallButtonStyle())
             }
 
+            if info.onServer == true, !account.isSignedIn {
+                // The server no longer knows this phone: changes wait until it does.
+                Button {
+                    showSignIn = true
+                } label: {
+                    PrintLabel("Sign in again", icon: .me)
+                }
+                .buttonStyle(SmallButtonStyle(strong: true))
+            }
+
             if let link = info.inviteURL {
                 ShareLink(item: invitation(link)) {
                     PrintLabel("Invite friends", icon: .share)
                 }
                 .buttonStyle(SmallButtonStyle())
+                if info.onServer == true {
+                    // Friends at the same table point a camera at it.
+                    Button {
+                        showCode = true
+                    } label: {
+                        PrintLabel("Show the code", icon: .grid)
+                    }
+                    .buttonStyle(SmallButtonStyle())
+                    .sheet(isPresented: $showCode) {
+                        InviteCodeSheet(link: link)
+                    }
+                }
             }
         }
         .foregroundStyle(Theme.text)
@@ -127,6 +177,25 @@ struct PartyCard: View {
         .card(radius: 18)
         .opacity(leaving ? 0.5 : 1)
         .disabled(leaving)
+        .confirmationDialog("Remove a member", isPresented: $askRemove, titleVisibility: .visible) {
+            ForEach(members.filter { !party.isMe($0) }) { member in
+                Button(member.name, role: .destructive) {
+                    Task { await party.remove(member: member) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("They keep what the party shared so far on their phone, and their player stays on the roster as a guest.")
+        }
+        .sheet(isPresented: $showSignIn) {
+            SignInSheet(title: "Sign in again", words: "Your changes wait on this phone until you sign in.") {
+                showSignIn = false
+                Task { await party.signedInAgain() }
+            }
+        }
+        .sheet(isPresented: $showAccount) {
+            AccountSheet()
+        }
         .alert(info.isOwner ? "Close the party for everyone?" : "Leave the party?", isPresented: $askLeave) {
             Button(info.isOwner ? "Close the party" : "Leave the party", role: .destructive) {
                 leaving = true
@@ -147,6 +216,250 @@ struct PartyCard: View {
     /// only opens on a phone that has the app.
     private func invitation(_ link: URL) -> String {
         String(localized: "Join our Tablefolk party. Get the app first: \(PartyCard.storePage) Then open this link: \(link.absoluteString)")
+    }
+}
+
+// MARK: Signing in
+
+/// Apple's own button and, where the app has one, Google's. `done` is called once
+/// somebody is signed in.
+struct SignInButtons: View {
+    @ObservedObject private var account = Account.shared
+    @Environment(\.colorScheme) private var scheme
+    let done: () -> Void
+    @State private var working = false
+    @State private var failed = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            SignInWithAppleButton(.continue) { request in
+                account.prepare(request)
+            } onCompletion: { result in
+                run { try await account.finish(result) }
+            }
+            .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
+            .frame(height: 50)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            if account.offersGoogle {
+                Button {
+                    run { try await account.signInWithGoogle() }
+                } label: {
+                    Text("Continue with Google")
+                }
+                .buttonStyle(SecondaryButtonStyle())
+            }
+
+            if working {
+                ProgressView()
+            } else if failed {
+                Text("Could not sign in. Check your connection and try again.")
+                    .type(13, .medium)
+                    .foregroundStyle(Theme.warn)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .disabled(working)
+    }
+
+    private func run(_ signIn: @escaping () async throws -> Void) {
+        working = true
+        failed = false
+        Task {
+            do {
+                try await signIn()
+                working = false
+                done()
+            } catch is Account.Cancelled {
+                working = false
+            } catch {
+                working = false
+                failed = true
+            }
+        }
+    }
+}
+
+/// A page with nothing on it but why to sign in, and the buttons.
+struct SignInSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: LocalizedStringKey
+    let words: LocalizedStringKey
+    let done: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Text(title)
+                    .sheetTitle()
+                HStack {
+                    Button("Later") { dismiss() }
+                        .type(17)
+                        .foregroundStyle(Theme.muted)
+                        .frame(minHeight: 44)
+                    Spacer()
+                }
+            }
+                .onPicture()
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 2)
+
+            VStack(spacing: 18) {
+                Text(words)
+                    .type(15)
+                    .foregroundStyle(Theme.soft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                SignInButtons(done: done)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            Spacer(minLength: 0)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .presentationDetents([.medium])
+    }
+}
+
+/// Signing out, and deleting the account with what it shared.
+struct AccountSheet: View {
+    @EnvironmentObject private var party: PartyStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var askDelete = false
+    @State private var working = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Text("Your account")
+                    .sheetTitle()
+                HStack {
+                    Spacer()
+                    Button("Done") { dismiss() }
+                        .type(17, .semibold)
+                        .foregroundStyle(Theme.accent)
+                        .frame(minHeight: 44)
+                }
+            }
+                .onPicture()
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 2)
+
+            VStack(spacing: 14) {
+                Text(party.inParty ? "The account is how the party knows this phone. Signed out, your changes wait here until you sign in again."
+                     : "The account is how a party knows this phone. It holds the name and photo you show there, nothing else.")
+                    .type(15)
+                    .foregroundStyle(Theme.soft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Sign out") {
+                    working = true
+                    Task {
+                        await Account.shared.signOut()
+                        dismiss()
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                Button("Delete account") { askDelete = true }
+                    .buttonStyle(WarnButtonStyle())
+                if working { ProgressView() }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .disabled(working)
+            Spacer(minLength: 0)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .presentationDetents([.medium])
+        .confirmationDialog("Delete your account?", isPresented: $askDelete, titleVisibility: .visible) {
+            Button("Delete account", role: .destructive) {
+                working = true
+                Task {
+                    let gone = await party.deleteAccount()
+                    working = false
+                    if gone { dismiss() }
+                }
+            }
+            if party.info?.onServer == true, party.info?.isOwner == false {
+                // Leaving keeps what was shared where the friends can see it.
+                Button("Leave the party") {
+                    working = true
+                    Task {
+                        let left = await party.leave()
+                        working = false
+                        if left { dismiss() }
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            if party.info?.onServer == true {
+                Text("Memories you shared with the party: \(party.sharedByMe). They and your comments leave it, and a party you started closes for everyone. Leaving the party instead keeps them there. What is on this phone stays. This cannot be undone.")
+            } else {
+                Text("The memories and comments you shared leave the party, and a party you started closes for everyone. What is on this phone stays. This cannot be undone.")
+            }
+        }
+    }
+}
+
+/// The invitation as a code a camera reads.
+struct InviteCodeSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let link: URL
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Text("Scan to join")
+                    .sheetTitle()
+                HStack {
+                    Spacer()
+                    Button("Done") { dismiss() }
+                        .type(17, .semibold)
+                        .foregroundStyle(Theme.accent)
+                        .frame(minHeight: 44)
+                }
+            }
+                .onPicture()
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            .padding(.bottom, 2)
+
+            VStack(spacing: 16) {
+                if let code = InviteCodeSheet.code(for: link) {
+                    Image(uiImage: code)
+                        .interpolation(.none)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 260)
+                        .padding(14)
+                        // A camera reads dark on white, whatever the phone's appearance.
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .accessibilityLabel("Invitation code")
+                }
+                Text("A friend points their camera at this and opens the link. Whoever has it can join, so show it only to the people you want in.")
+                    .type(14)
+                    .foregroundStyle(Theme.soft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 18)
+            Spacer(minLength: 0)
+        }
+        .background(Theme.bg.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+    }
+
+    static func code(for link: URL) -> UIImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(link.absoluteString.utf8)
+        filter.correctionLevel = "M"
+        guard let squares = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 12, y: 12)),
+              let image = CIContext().createCGImage(squares, from: squares.extent) else { return nil }
+        return UIImage(cgImage: image)
     }
 }
 
@@ -248,6 +561,7 @@ struct PartySetupSheet: View {
     @State private var draft = ProfileDraft()
     @State private var availability: PartyAvailability?
     @State private var working = false
+    @State private var showAccount = false
 
     private var canStart: Bool {
         availability == .ready && draft.profile != nil && !working
@@ -290,7 +604,31 @@ struct PartySetupSheet: View {
                         ProfilePicker(candidates: players, taken: [], draft: $draft)
                     }
 
-                    if let availability, availability != .ready {
+                    if party.usesServer, availability == .noAccount {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Your account").sectionLabel()
+                            Text("A party knows its members by their accounts. Sign in to start one; players without the app stay on the roster as guests.")
+                                .type(14)
+                                .foregroundStyle(Theme.soft)
+                                .fixedSize(horizontal: false, vertical: true)
+                            SignInButtons {
+                                Task { availability = await party.availability() }
+                            }
+                        }
+                    } else if party.usesServer, availability == .ready {
+                        HStack(spacing: 6) {
+                            Text("You are signed in.")
+                                .foregroundStyle(Theme.muted)
+                            Button("Your account") { showAccount = true }
+                                .foregroundStyle(Theme.accent)
+                        }
+                        .type(14, .medium)
+                        .sheet(isPresented: $showAccount, onDismiss: {
+                            Task { availability = await party.availability() }
+                        }) {
+                            AccountSheet()
+                        }
+                    } else if let availability, availability != .ready {
                         HStack(spacing: 8) {
                             PrintIcon(.cloudAlert, size: 22)
                             Text(PartySetupSheet.reason(availability))
@@ -309,7 +647,8 @@ struct PartySetupSheet: View {
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!canStart)
-                        Text("The party is kept in iCloud, in your own account. Nobody outside the party can read it.")
+                        Text(party.usesServer ? "The party is kept on the app's server, so friends on any phone can join."
+                             : "The party is kept in iCloud, in your own account. Nobody outside the party can read it.")
                             .type(13)
                             .foregroundStyle(Theme.muted)
                             .multilineTextAlignment(.center)
@@ -384,7 +723,11 @@ struct PartyJoinSheet: View {
 
     var body: some View {
         Group {
-            if party.joining == .working {
+            if party.joining == .signingIn {
+                SignInSheet(title: "Join the party", words: "Sign in to join your friends' party. They will see the name and photo you choose next.") {
+                    Task { await party.signedIn() }
+                }
+            } else if party.joining == .working {
                 VStack(spacing: 14) {
                     ProgressView()
                     Text("Joining the party…")

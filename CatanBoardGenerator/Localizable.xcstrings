@@ -4,6 +4,16 @@
     "" : {
 
     },
+    "%@ is out of the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ partiden çıkarıldı"
+          }
+        }
+      }
+    },
     "%@ · %@ win rate" : {
       "localizations" : {
         "tr" : {
@@ -681,6 +691,16 @@
         }
       }
     },
+    "A friend points their camera at this and opens the link. Whoever has it can join, so show it only to the people you want in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşın kamerasını buna tutar ve bağlantıyı açar. Elinde olan herkes katılabilir; yalnızca partide olmasını istediğin kişilere göster."
+          }
+        }
+      }
+    },
     "A map generator: a fair island, laid out piece by piece." : {
       "localizations" : {
         "tr" : {
@@ -717,6 +737,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aynı sayı iki kez geldi: puan yok."
+          }
+        }
+      }
+    },
+    "A party knows its members by their accounts. Sign in to start one; players without the app stay on the roster as guests." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti, üyelerini hesaplarından tanır. Kurmak için giriş yap; uygulaması olmayan oyuncular listede misafir olarak kalır."
           }
         }
       }
@@ -1130,6 +1160,36 @@
         }
       }
     },
+    "Check your connection and open the link again. If it still fails, ask for a new link." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantını kontrol edip bağlantıyı yeniden aç. Yine olmazsa yeni bir bağlantı iste."
+          }
+        }
+      }
+    },
+    "Continue with Google" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google ile devam et"
+          }
+        }
+      }
+    },
+    "Could not sign in. Check your connection and try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yapılamadı. Bağlantını kontrol edip yeniden dene."
+          }
+        }
+      }
+    },
     "Count the hawks with no hawk beside them." : {
       "localizations" : {
         "tr" : {
@@ -1166,6 +1226,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çiftleri say: tam iki ayılık gruplar."
+          }
+        }
+      }
+    },
+    "Delete account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabı sil"
+          }
+        }
+      }
+    },
+    "Delete your account?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın silinsin mi?"
           }
         }
       }
@@ -1340,6 +1420,26 @@
         }
       }
     },
+    "Invitation code" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet kodu"
+          }
+        }
+      }
+    },
+    "Join the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiye katıl"
+          }
+        }
+      }
+    },
     "Largest" : {
       "localizations" : {
         "tr" : {
@@ -1376,6 +1476,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kâğıttaki gibi: sayıları yaz, toplam hep hazır. En düşük toplam kazanır."
+          }
+        }
+      }
+    },
+    "Memories you shared with the party: %lld. They and your comments leave it, and a party you started closes for everyone. Leaving the party instead keeps them there. What is on this phone stays. This cannot be undone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiyle paylaştığın anı sayısı: %lld. Bunlar ve yorumların partiden çıkar; kurduğun parti herkes için kapanır. Hesabı silmek yerine partiden ayrılırsan partide kalırlar. Bu telefondakiler kalır. Bu işlem geri alınamaz."
           }
         }
       }
@@ -1450,6 +1560,16 @@
         }
       }
     },
+    "Player" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyuncu"
+          }
+        }
+      }
+    },
     "Points for the largest habitats" : {
       "localizations" : {
         "tr" : {
@@ -1466,6 +1586,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çayırlar"
+          }
+        }
+      }
+    },
+    "Remove a member" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üye çıkar"
+          }
+        }
+      }
+    },
+    "Renew the invitation link" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet bağlantısını yenile"
+          }
+        }
+      }
+    },
+    "Renew the invitation link too: the old one would let them back in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet bağlantısını da yenile: eskisiyle yeniden girebilir."
           }
         }
       }
@@ -1500,6 +1650,16 @@
         }
       }
     },
+    "Scan to join" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katılmak için tara"
+          }
+        }
+      }
+    },
     "Score pad" : {
       "localizations" : {
         "tr" : {
@@ -1516,6 +1676,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kazananı gör"
+          }
+        }
+      }
+    },
+    "Show the code" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodu göster"
+          }
+        }
+      }
+    },
+    "Sign in again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden giriş yap"
+          }
+        }
+      }
+    },
+    "Sign in to join your friends' party. They will see the name and photo you choose next." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşlarının partisine katılmak için giriş yap. Birazdan seçeceğin adı ve fotoğrafı görecekler."
+          }
+        }
+      }
+    },
+    "Sign out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkış yap"
           }
         }
       }
@@ -4394,6 +4594,36 @@
         }
       }
     },
+    "The account could not be deleted" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap silinemedi"
+          }
+        }
+      }
+    },
+    "The account is how a party knows this phone. It holds the name and photo you show there, nothing else." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti bu telefonu hesabından tanır. Hesapta yalnızca partide gösterdiğin ad ve fotoğraf durur."
+          }
+        }
+      }
+    },
+    "The account is how the party knows this phone. Signed out, your changes wait here until you sign in again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti bu telefonu hesabından tanır. Çıkış yaparsan değişikliklerin, yeniden giriş yapana kadar burada bekler."
+          }
+        }
+      }
+    },
     "The chosen game photo" : {
       "localizations" : {
         "tr" : {
@@ -4424,12 +4654,72 @@
         }
       }
     },
+    "The invitation link was renewed, so the old one lets nobody in. Send the new one to the others." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet bağlantısı yenilendi; eskisi artık kimseyi içeri almaz. Yenisini diğerlerine gönder."
+          }
+        }
+      }
+    },
     "The island is ready" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ada hazır"
+          }
+        }
+      }
+    },
+    "The link could not be renewed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı yenilenemedi"
+          }
+        }
+      }
+    },
+    "The link is renewed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı yenilendi"
+          }
+        }
+      }
+    },
+    "The member could not be removed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üye çıkarılamadı"
+          }
+        }
+      }
+    },
+    "The memories and comments you shared leave the party, and a party you started closes for everyone. What is on this phone stays. This cannot be undone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaştığın anılar ve yorumlar partiden çıkar; kurduğun parti herkes için kapanır. Bu telefondakiler kalır. Bu işlem geri alınamaz."
+          }
+        }
+      }
+    },
+    "The old link and code no longer let anyone in. Send the new one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski bağlantı ve kod artık kimseyi içeri almaz. Yenisini gönder."
           }
         }
       }
@@ -4470,6 +4760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parti iCloud'da, kendi hesabında saklanır. Parti dışından kimse okuyamaz."
+          }
+        }
+      }
+    },
+    "The party is kept on the app's server, so friends on any phone can join." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti uygulamanın sunucusunda tutulur; böylece her telefondan arkadaşların katılabilir."
           }
         }
       }
@@ -4654,6 +4954,16 @@
         }
       }
     },
+    "They keep what the party shared so far on their phone, and their player stays on the roster as a guest." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partinin o güne kadar paylaştıkları telefonunda kalır; oyuncusu listede misafir olarak durur."
+          }
+        }
+      }
+    },
     "They leave the roster and the standings for everyone in the party. Their games and name stay in the memories." : {
       "localizations" : {
         "tr" : {
@@ -4684,6 +4994,16 @@
         }
       }
     },
+    "This is another account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu başka bir hesap"
+          }
+        }
+      }
+    },
     "This is me" : {
       "localizations" : {
         "tr" : {
@@ -4700,6 +5020,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu senin kendi partin"
+          }
+        }
+      }
+    },
+    "This phone joined the party with a different account. Sign in with that one, or leave the party first." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefon partiye başka bir hesapla katılmıştı. O hesapla giriş yap ya da önce partiden ayrıl."
+          }
+        }
+      }
+    },
+    "This version of the app cannot open this link yet." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamanın bu sürümü bu bağlantıyı henüz açamıyor."
           }
         }
       }
@@ -5304,12 +5644,42 @@
         }
       }
     },
+    "You are signed in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yaptın."
+          }
+        }
+      }
+    },
     "You send your friends a link. They join with it." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arkadaşlarına bir bağlantı gönderirsin, onunla katılırlar."
+          }
+        }
+      }
+    },
+    "Your account" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın"
+          }
+        }
+      }
+    },
+    "Your changes wait on this phone until you sign in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişikliklerin, sen giriş yapana kadar bu telefonda bekler."
           }
         }
       }

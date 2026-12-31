@@ -1,5 +1,6 @@
 import Foundation
 import CloudKit
+import BoardCore
 
 /// The party this phone is in. Kept between launches.
 struct PartyInfo: Codable, Equatable {
@@ -14,88 +15,16 @@ struct PartyInfo: Codable, Equatable {
     var inviteURL: URL?
     /// The player that is this member's profile. Nil until they have said who they are.
     var myPlayerID: String?
-}
-
-/// One thing the party shares, by kind and lasting id.
-struct PartyKey: Hashable {
-    enum Kind: String {
-        case memory, player, comment
-    }
-
-    let kind: Kind
-    let id: String
-
-    init(_ kind: Kind, _ id: String) {
-        self.kind = kind
-        self.id = id
-    }
-}
-
-/// What travels between the phones of a party.
-enum PartyItem {
-    case memory(Memory)
-    case player(Player)
-    case comment(Comment)
-
-    struct Memory {
-        var id: String
-        var date: Date
-        var winner: String
-        var players: [String]?
-        var title: String
-        var note: String
-        var photo: Data?
-        var board: Data?
-        var createdAt: Date
-        var authorID: String?
-        var authorName: String?
-        var modifiedAt: Date?
-        var meta: Data?
-        /// A counted game: which one, and its scoreboard.
-        var game: String?
-        var scores: Data?
-    }
-
-    struct Player {
-        var id: String
-        var name: String
-        var photo: Data?
-        var createdAt: Date
-        var ownerID: String?
-        var modifiedAt: Date?
-        var meta: Data?
-    }
-
-    struct Comment {
-        var id: String
-        var memoryID: String
-        var authorID: String?
-        var authorName: String
-        var text: String
-        var createdAt: Date
-        var meta: Data?
-    }
-
-    var key: PartyKey {
-        switch self {
-        case .memory(let memory): return PartyKey(.memory, memory.id)
-        case .player(let player): return PartyKey(.player, player.id)
-        case .comment(let comment): return PartyKey(.comment, comment.id)
-        }
-    }
-
-    var meta: Data? {
-        switch self {
-        case .memory(let memory): return memory.meta
-        case .player(let player): return player.meta
-        case .comment(let comment): return comment.meta
-        }
-    }
+    /// The party lives on the app's server and not in iCloud. Then `zoneName` is the
+    /// party's id there, `zoneOwner` its founder and `me` this account's profile.
+    var onServer: Bool?
 }
 
 /// An invitation link the user opened.
 enum PartyInvitation {
     case cloud(CKShare.Metadata)
+    /// To a party on the app's server: what its link carries.
+    case server(String)
     /// The stand-in invitation of the tests.
     case test
 
@@ -103,6 +32,20 @@ enum PartyInvitation {
     var zoneName: String? {
         if case .cloud(let metadata) = self { return metadata.share.recordID.zoneID.zoneName }
         return nil
+    }
+
+    var isToServer: Bool {
+        if case .server = self { return true }
+        return false
+    }
+
+    /// It is the link of the party this phone is in already.
+    func leads(to info: PartyInfo) -> Bool {
+        switch self {
+        case .cloud: return zoneName == info.zoneName
+        case .server(let invite): return info.inviteURL.flatMap(ServerParty.invite(in:)) == invite
+        case .test: return false
+        }
     }
 }
 
@@ -136,23 +79,6 @@ enum PartyError: Error {
     /// The invitation is to the party this account founded.
     case ownParty
     case badInvitation
-}
-
-/// What the party's storage tells the app. All of it arrives on the main thread.
-@MainActor
-protocol PartyTransportDelegate: AnyObject {
-    /// The thing as this phone has it now. Nil when it is gone or no longer shared.
-    func partyItem(for key: PartyKey) -> PartyItem?
-    /// Changes made on the other phones.
-    func partyReceived(_ items: [PartyItem], deleted: [PartyKey])
-    /// The party has taken this phone's version; `meta` is its bookkeeping for the next change.
-    func partyStored(_ key: PartyKey, meta: Data?)
-    /// Another phone changed the same thing first. True when this phone's version should
-    /// be sent again over it.
-    func partyConflict(with item: PartyItem) -> Bool
-    /// The party is gone: closed by its founder, or this phone's account changed.
-    func partyEnded()
-    func partyActivity(busy: Bool, pending: Int)
 }
 
 /// The storage a party lives in. The app talks to iCloud through `CloudParty`; the tests
