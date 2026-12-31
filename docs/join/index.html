@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Tablefolk – Join a party</title>
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<h1>Join a party</h1>
+<p class="note">Tablefolk · <a href="#tr">Türkçe</a></p>
+
+<section lang="en">
+<p>A friend invited you to their Tablefolk party.</p>
+<p><a class="open" href="https://apps.apple.com/app/id6850456974"><strong>1. Get the app</strong></a> if you do not have it yet.</p>
+<p><a class="open join" href="#"><strong>2. Open the invitation in Tablefolk</strong></a></p>
+<p class="note missing" hidden>This link carries no invitation. Ask your friend to send it again.</p>
+<p class="note">The invitation is the part of this link after the “#”. Your browser keeps that part to itself: it is not sent to this site.</p>
+</section>
+
+<section lang="tr" id="tr">
+<h2>Partiye katıl</h2>
+<p>Bir arkadaşın seni Tablefolk partisine davet etti.</p>
+<p><a class="open" href="https://apps.apple.com/app/id6850456974"><strong>1. Uygulamayı indir</strong></a> (sende yoksa).</p>
+<p><a class="open join" href="#"><strong>2. Daveti Tablefolk'ta aç</strong></a></p>
+<p class="note missing" hidden>Bu bağlantıda davet yok. Arkadaşından yeniden göndermesini iste.</p>
+<p class="note">Davet, bağlantının “#” işaretinden sonraki kısmıdır. Tarayıcın o kısmı kendine saklar; bu siteye gönderilmez.</p>
+</section>
+</main>
+<script>
+(function () {
+  var invite = location.hash.slice(1);
+  var good = /^[0-9A-Za-z]{8,64}$/.test(invite);
+  document.querySelectorAll("a.join").forEach(function (link) {
+    if (good) { link.href = "tablefolk://join#" + invite; } else { link.parentNode.hidden = true; }
+  });
+  document.querySelectorAll(".missing").forEach(function (note) { note.hidden = good; });
+})();
+</script>
+</body>
+</html>
