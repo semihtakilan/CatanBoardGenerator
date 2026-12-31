@@ -17,6 +17,7 @@ struct PartyCard: View {
     @State private var leaving = false
     @State private var showCode = false
     @State private var showSignIn = false
+    @State private var askRemove = false
 
     /// Where the app is found, for friends who do not have it yet.
     private static let storePage = "https://apps.apple.com/app/id6850456974"
@@ -84,6 +85,20 @@ struct PartyCard: View {
                             party.showAll()
                         } label: {
                             MenuLabel("Show hidden members", icon: .eye)
+                        }
+                    }
+                    if party.canManage {
+                        Button {
+                            Task { await party.renewInvitation() }
+                        } label: {
+                            MenuLabel("Renew the invitation link", icon: .shuffle)
+                        }
+                        if members.contains(where: { !party.isMe($0) }) {
+                            Button {
+                                askRemove = true
+                            } label: {
+                                MenuLabel("Remove a member", icon: .people)
+                            }
                         }
                     }
                     Button(role: .destructive) {
@@ -154,6 +169,16 @@ struct PartyCard: View {
         .card(radius: 18)
         .opacity(leaving ? 0.5 : 1)
         .disabled(leaving)
+        .confirmationDialog("Remove a member", isPresented: $askRemove, titleVisibility: .visible) {
+            ForEach(members.filter { !party.isMe($0) }) { member in
+                Button(member.name, role: .destructive) {
+                    Task { await party.remove(member: member) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("They keep what the party shared so far on their phone, and their player stays on the roster as a guest.")
+        }
         .sheet(isPresented: $showSignIn) {
             SignInSheet(title: "Sign in again", words: "Your changes wait on this phone until you sign in.") {
                 showSignIn = false
@@ -496,6 +521,19 @@ struct PartySetupSheet: View {
                                 Task { availability = await party.availability() }
                             }
                         }
+                    } else if party.usesServer, availability == .ready {
+                        HStack(spacing: 6) {
+                            Text("You are signed in.")
+                                .foregroundStyle(Theme.muted)
+                            Button("Sign out") {
+                                Task {
+                                    await Account.shared.signOut()
+                                    availability = await party.availability()
+                                }
+                            }
+                            .foregroundStyle(Theme.accent)
+                        }
+                        .type(14, .medium)
                     } else if let availability, availability != .ready {
                         HStack(spacing: 8) {
                             PrintIcon(.cloudAlert, size: 22)

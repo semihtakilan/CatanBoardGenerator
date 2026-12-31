@@ -4,6 +4,16 @@
     "" : {
 
     },
+    "%@ is out of the party" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ partiden çıkarıldı"
+          }
+        }
+      }
+    },
     "%@ · %@ win rate" : {
       "localizations" : {
         "tr" : {
@@ -1550,6 +1560,36 @@
         }
       }
     },
+    "Remove a member" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üye çıkar"
+          }
+        }
+      }
+    },
+    "Renew the invitation link" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet bağlantısını yenile"
+          }
+        }
+      }
+    },
+    "Renew the invitation link too: the old one would let them back in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet bağlantısını da yenile: eskisiyle yeniden girebilir."
+          }
+        }
+      }
+    },
     "Rivers" : {
       "localizations" : {
         "tr" : {
@@ -1636,6 +1676,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arkadaşlarının partisine katılmak için giriş yap. Birazdan seçeceğin adı ve fotoğrafı görecekler."
+          }
+        }
+      }
+    },
+    "Sign out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkış yap"
           }
         }
       }
@@ -4544,12 +4594,62 @@
         }
       }
     },
+    "The invitation link was renewed, so the old one lets nobody in. Send the new one to the others." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet bağlantısı yenilendi; eskisi artık kimseyi içeri almaz. Yenisini diğerlerine gönder."
+          }
+        }
+      }
+    },
     "The island is ready" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ada hazır"
+          }
+        }
+      }
+    },
+    "The link could not be renewed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı yenilenemedi"
+          }
+        }
+      }
+    },
+    "The link is renewed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı yenilendi"
+          }
+        }
+      }
+    },
+    "The member could not be removed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üye çıkarılamadı"
+          }
+        }
+      }
+    },
+    "The old link and code no longer let anyone in. Send the new one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski bağlantı ve kod artık kimseyi içeri almaz. Yenisini gönder."
           }
         }
       }
@@ -4780,6 +4880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu isimde bir oyuncu zaten var."
+          }
+        }
+      }
+    },
+    "They keep what the party shared so far on their phone, and their player stays on the roster as a guest." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partinin o güne kadar paylaştıkları telefonunda kalır; oyuncusu listede misafir olarak durur."
           }
         }
       }
@@ -5440,6 +5550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partidesin"
+          }
+        }
+      }
+    },
+    "You are signed in." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yaptın."
           }
         }
       }

@@ -341,6 +341,49 @@ final class PartyStore: ObservableObject, PartyTransportDelegate {
         }
     }
 
+    // MARK: The founder's tools, in a party on the server
+
+    var canManage: Bool { info?.onServer == true && info?.isOwner == true }
+
+    /// The party gets a new link; the old one and its code let nobody in any more.
+    func renewInvitation() async {
+        guard canManage, let current = info, let server = Account.shared.server else { return }
+        do {
+            let invite = try await server.renewInvite(of: current.zoneName)
+            guard var renewed = info, renewed.zoneName == current.zoneName else { return }
+            renewed.inviteURL = ServerParty.link(invite: invite)
+            info = renewed
+            notice = Notice(title: String(localized: "The link is renewed"),
+                            message: String(localized: "The old link and code no longer let anyone in. Send the new one."))
+        } catch {
+            notice = Notice(title: String(localized: "The link could not be renewed"),
+                            message: String(localized: "Check your connection and try again."))
+        }
+    }
+
+    /// Takes a member out of the party. Their player stays on the roster as a guest,
+    /// and the link is renewed: the one they hold would let them straight back in.
+    func remove(member player: Player) async {
+        guard canManage, let current = info, let member = player.ownerID, member != current.me,
+              let server = Account.shared.server else { return }
+        let name = player.name
+        do {
+            try await server.removeMember(member, from: current.zoneName)
+            let invite = try? await server.renewInvite(of: current.zoneName)
+            if let invite, var renewed = info, renewed.zoneName == current.zoneName {
+                renewed.inviteURL = ServerParty.link(invite: invite)
+                info = renewed
+            }
+            await link().refresh()
+            notice = Notice(title: String(localized: "\(name) is out of the party"),
+                            message: invite == nil ? String(localized: "Renew the invitation link too: the old one would let them back in.")
+                                : String(localized: "The invitation link was renewed, so the old one lets nobody in. Send the new one to the others."))
+        } catch {
+            notice = Notice(title: String(localized: "The member could not be removed"),
+                            message: String(localized: "Check your connection and try again."))
+        }
+    }
+
     /// Fetches and sends now: when the app comes to the front.
     func refresh() async {
         guard info != nil else { return }
